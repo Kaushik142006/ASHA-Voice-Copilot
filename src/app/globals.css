@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-inter: 'Inter', system-ui, sans-serif;
+  }
+
+  /* Tabular numerals for medical readings */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Minimum 18px for medical numbers on mobile */
+  @media (max-width: 768px) {
+    .medical-num {
+      font-size: 1.125rem !important;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+}
+
+@layer utilities {
+  .sidebar-gradient {
+    background: linear-gradient(180deg, #0B3B3F 0%, #0F766E 100%);
+  }
+}

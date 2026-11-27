@@ -1,0 +1,129 @@
+{
+  "nav": {
+    "dashboard": "Dashboard",
+    "alerts": "Alerts",
+    "patients": "Patients",
+    "reports": "Reports",
+    "settings": "Settings",
+    "logout": "Log Out",
+    "newVisit": "New Visit",
+    "myVisits": "My Visits",
+    "sync": "Sync"
+  },
+  "risk": {
+    "Normal": "Normal",
+    "Refer": "Refer",
+    "Urgent": "Urgent",
+    "disclaimer": "Flags only. Does not diagnose.",
+    "normalNote": "No flags raised. Continue routine care.",
+    "referNote": "High-risk reading detected. Please refer to ANM.",
+    "urgentNote": "Critical reading. Refer immediately. Do not delay.",
+    "ifaAdvice": "Mild anaemia noted. Advise IFA tablets and monitor at next visit."
+  },
+  "readback": {
+    "title": "Please confirm the recorded details",
+    "confirm": "Yes, correct",
+    "correct": "No, correct it",
+    "bpLabel": "Blood Pressure",
+    "hbLabel": "Haemoglobin",
+    "gestationLabel": "Months pregnant",
+    "symptomsLabel": "Symptoms reported",
+    "confirmPrompt": "Blood pressure {bp}, Haemoglobin {hb}, {gestation} months. Is this correct?"
+  },
+  "referral": {
+    "Normal": {
+      "instruction": "Continue routine antenatal care. Schedule next visit in 4 weeks.",
+      "spoken": "Readings are normal. Please continue taking iron tablets and attend next check-up."
+    },
+    "Refer": {
+      "instruction": "Blood pressure is elevated. Please refer to ANM or PHC within 24 hours.",
+      "spoken": "Some readings need attention. Please visit the health centre today or tomorrow."
+    },
+    "Urgent": {
+      "instruction": "Critical readings detected. Refer immediately to PHC or higher facility. Alert ANM now.",
+      "spoken": "This is urgent. Please go to the hospital right now. I am informing the nurse."
+    }
+  },
+  "visit": {
+    "new": "New Visit",
+    "startRecording": "Tap to start recording",
+    "stopRecording": "Tap to stop",
+    "processing": "Processing your recording…",
+    "extracting": "Extracting health data…",
+    "readingBack": "Reading back for confirmation",
+    "confirmed": "Visit confirmed and saved",
+    "synced": "Synced to server",
+    "pendingSync": "Saved offline — will sync when connected",
+    "gestation": "{months} months",
+    "bp": "BP {systolic}/{diastolic}",
+    "hb": "Hb {value} g/dL"
+  },
+  "dashboard": {
+    "welcome": "Welcome, {name}",
+    "phc": "Primary Health Centre, {phc}",
+    "totalBeneficiaries": "Total Beneficiaries",
+    "visitsThisMonth": "Visits This Month",
+    "highRiskCases": "High Risk Cases",
+    "syncSuccessRate": "Sync Success Rate",
+    "highRiskAlerts": "High Risk Alerts",
+    "viewAll": "View All",
+    "recentVisits": "Recent Visits",
+    "visitCoverage": "Visit Coverage",
+    "stateOverview": "State Overview",
+    "languageDistribution": "Language Distribution",
+    "last30Days": "Last 30 Days",
+    "visitsCompleted": "Visits Completed"
+  },
+  "table": {
+    "time": "Time",
+    "ashaWorker": "ASHA Worker",
+    "beneficiary": "Beneficiary",
+    "village": "Village",
+    "gestation": "Gestation",
+    "bp": "BP",
+    "hb": "Hb",
+    "status": "Status",
+    "action": "Action"
+  },
+  "alert": {
+    "new": "New",
+    "acknowledged": "Acknowledged",
+    "referred": "Referred",
+    "closed": "Closed",
+    "acknowledgeBtn": "Acknowledge",
+    "referBtn": "Mark Referred",
+    "escalateIn": "Escalates in {time}"
+  },
+  "sync": {
+    "online": "Online",
+    "offline": "Offline",
+    "syncing": "Syncing…",
+    "lastSync": "Last sync {time}",
+    "pendingCount": "{count} pending"
+  },
+  "common": {
+    "loading": "Loading…",
+    "error": "Something went wrong",
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "save": "Save",
+    "close": "Close",
+    "back": "Back",
+    "next": "Next",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "months": "{count} months",
+    "noData": "No data yet",
+    "noAlerts": "No alerts right now",
+    "noVisits": "No visits recorded yet",
+    "emptyState": "Nothing here yet",
+    "errorState": "Could not load data"
+  },
+  "language": {
+    "en": "EN",
+    "hi": "हिं",
+    "mr": "मरा",
+    "kn": "ಕನ್ನ",
+    "ta": "தமி"
+  }
+}

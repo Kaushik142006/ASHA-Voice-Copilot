@@ -1,0 +1,47 @@
+import { NextRequest, NextResponse } from "next/server";
+import { transcribeWithFallback, MockSttAdapter } from "@/lib/stt";
+
+export async function POST(req: NextRequest) {
+  try {
+    const contentType = req.headers.get("content-type") || "";
+
+    let language = "mr";
+    let preferredProvider = process.env.STT_PROVIDER || "mock";
+    let scenario = "sunita";
+    let audioBuffer: ArrayBuffer | null = null;
+
+    if (contentType.includes("multipart/form-data")) {
+      const formData = await req.formData();
+      const file = formData.get("audio") as Blob | null;
+      language = (formData.get("language") as string) || "mr";
+      preferredProvider = (formData.get("provider") as string) || preferredProvider;
+      scenario = (formData.get("scenario") as string) || "sunita";
+
+      if (file) {
+        audioBuffer = await file.arrayBuffer();
+      }
+    } else {
+      // JSON body option for text/mock testing
+      const body = await req.json().catch(() => ({}));
+      language = body.language || "mr";
+      preferredProvider = body.provider || preferredProvider;
+      scenario = body.scenario || "sunita";
+    }
+
+    if (!audioBuffer) {
+      // Use mock adapter directly with requested scenario
+      const mockAdapter = new MockSttAdapter(scenario as "sunita" | "anita" | "kavita" | "pooja" | "generic");
+      const result = await mockAdapter.transcribe(new ArrayBuffer(0), language);
+      return NextResponse.json(result);
+    }
+
+    const result = await transcribeWithFallback(audioBuffer, language, preferredProvider);
+    return NextResponse.json(result);
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "STT Processing Failed";
+    return NextResponse.json(
+      { error: message, provider: "failed" },
+      { status: 500 }
+    );
+  }
+}

@@ -1,0 +1,31 @@
+import { NextRequest, NextResponse } from "next/server";
+import { MockExtractAdapter, ClaudeExtractAdapter } from "@/lib/llm";
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const { transcript, language = "mr", provider = process.env.LLM_PROVIDER || "mock" } = body;
+
+    if (!transcript || typeof transcript !== "string") {
+      return NextResponse.json(
+        { error: "transcript is required and must be a string." },
+        { status: 400 }
+      );
+    }
+
+    const adapter =
+      provider.toLowerCase() === "claude" && process.env.ANTHROPIC_API_KEY
+        ? new ClaudeExtractAdapter()
+        : new MockExtractAdapter();
+
+    const result = await adapter.extract(transcript, language);
+
+    return NextResponse.json({
+      ...result,
+      provider: adapter instanceof ClaudeExtractAdapter ? "claude" : "mock",
+    });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Entity Extraction Failed";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}

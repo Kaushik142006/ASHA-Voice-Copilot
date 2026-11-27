@@ -1,0 +1,129 @@
+{
+  "nav": {
+    "dashboard": "डैशबोर्ड",
+    "alerts": "अलर्ट",
+    "patients": "मरीज़",
+    "reports": "रिपोर्ट",
+    "settings": "सेटिंग",
+    "logout": "लॉग आउट",
+    "newVisit": "नई विज़िट",
+    "myVisits": "मेरी विज़िट",
+    "sync": "सिंक"
+  },
+  "risk": {
+    "Normal": "सामान्य",
+    "Refer": "रेफर करें",
+    "Urgent": "तुरंत रेफर",
+    "disclaimer": "केवल संकेतक। निदान नहीं।",
+    "normalNote": "कोई संकेतक नहीं। नियमित देखभाल जारी रखें।",
+    "referNote": "उच्च जोखिम संकेत मिला। कृपया ANM को रेफर करें।",
+    "urgentNote": "गंभीर रीडिंग। तुरंत रेफर करें। देरी न करें।",
+    "ifaAdvice": "हल्का खून की कमी। IFA गोलियाँ दें और अगली विज़िट में जाँच करें।"
+  },
+  "readback": {
+    "title": "कृपया दर्ज जानकारी की पुष्टि करें",
+    "confirm": "हाँ, सही है",
+    "correct": "नहीं, सुधारें",
+    "bpLabel": "ब्लड प्रेशर",
+    "hbLabel": "हीमोग्लोबिन",
+    "gestationLabel": "महीने गर्भवती",
+    "symptomsLabel": "बताए गए लक्षण",
+    "confirmPrompt": "ब्लड प्रेशर {bp}, हीमोग्लोबिन {hb}, {gestation} महीने। क्या यह सही है?"
+  },
+  "referral": {
+    "Normal": {
+      "instruction": "नियमित प्रसव पूर्व देखभाल जारी रखें। अगली विज़िट 4 हफ्ते में।",
+      "spoken": "रीडिंग सामान्य है। कृपया आयरन की गोलियाँ लेती रहें और अगली जाँच में आएं।"
+    },
+    "Refer": {
+      "instruction": "ब्लड प्रेशर बढ़ा हुआ है। 24 घंटे में ANM या PHC में रेफर करें।",
+      "spoken": "कुछ रीडिंग पर ध्यान देना ज़रूरी है। आज या कल स्वास्थ्य केंद्र जाएं।"
+    },
+    "Urgent": {
+      "instruction": "गंभीर रीडिंग मिली। तुरंत PHC या बड़े अस्पताल जाएं। अभी ANM को बताएं।",
+      "spoken": "यह ज़रूरी है। अभी अस्पताल जाएं। मैं नर्स को सूचित कर रही हूँ।"
+    }
+  },
+  "visit": {
+    "new": "नई विज़िट",
+    "startRecording": "रिकॉर्ड करने के लिए दबाएं",
+    "stopRecording": "रोकने के लिए दबाएं",
+    "processing": "रिकॉर्डिंग प्रोसेस हो रही है…",
+    "extracting": "स्वास्थ्य जानकारी निकाली जा रही है…",
+    "readingBack": "पुष्टि के लिए पढ़ा जा रहा है",
+    "confirmed": "विज़िट सेव हो गई",
+    "synced": "सर्वर पर सिंक हो गया",
+    "pendingSync": "ऑफलाइन सेव — कनेक्ट होने पर सिंक होगा",
+    "gestation": "{months} महीने",
+    "bp": "BP {systolic}/{diastolic}",
+    "hb": "Hb {value} g/dL"
+  },
+  "dashboard": {
+    "welcome": "स्वागत है, {name}",
+    "phc": "प्राथमिक स्वास्थ्य केंद्र, {phc}",
+    "totalBeneficiaries": "कुल लाभार्थी",
+    "visitsThisMonth": "इस महीने की विज़िट",
+    "highRiskCases": "उच्च जोखिम मामले",
+    "syncSuccessRate": "सिंक सफलता दर",
+    "highRiskAlerts": "उच्च जोखिम अलर्ट",
+    "viewAll": "सभी देखें",
+    "recentVisits": "हाल की विज़िट",
+    "visitCoverage": "विज़िट कवरेज",
+    "stateOverview": "राज्य सारांश",
+    "languageDistribution": "भाषा वितरण",
+    "last30Days": "पिछले 30 दिन",
+    "visitsCompleted": "पूर्ण विज़िट"
+  },
+  "table": {
+    "time": "समय",
+    "ashaWorker": "ASHA कार्यकर्ता",
+    "beneficiary": "लाभार्थी",
+    "village": "गाँव",
+    "gestation": "गर्भावस्था",
+    "bp": "BP",
+    "hb": "Hb",
+    "status": "स्थिति",
+    "action": "कार्रवाई"
+  },
+  "alert": {
+    "new": "नया",
+    "acknowledged": "देखा गया",
+    "referred": "रेफर किया",
+    "closed": "बंद",
+    "acknowledgeBtn": "स्वीकार करें",
+    "referBtn": "रेफर्ड मार्क करें",
+    "escalateIn": "{time} में बढ़ेगा"
+  },
+  "sync": {
+    "online": "ऑनलाइन",
+    "offline": "ऑफलाइन",
+    "syncing": "सिंक हो रहा है…",
+    "lastSync": "आखिरी सिंक {time}",
+    "pendingCount": "{count} बाकी"
+  },
+  "common": {
+    "loading": "लोड हो रहा है…",
+    "error": "कुछ गड़बड़ हो गई",
+    "retry": "फिर कोशिश करें",
+    "cancel": "रद्द करें",
+    "save": "सेव करें",
+    "close": "बंद करें",
+    "back": "वापस",
+    "next": "आगे",
+    "today": "आज",
+    "yesterday": "कल",
+    "months": "{count} महीने",
+    "noData": "अभी डेटा नहीं",
+    "noAlerts": "अभी कोई अलर्ट नहीं",
+    "noVisits": "अभी कोई विज़िट नहीं",
+    "emptyState": "यहाँ अभी कुछ नहीं",
+    "errorState": "डेटा लोड नहीं हो सका"
+  },
+  "language": {
+    "en": "EN",
+    "hi": "हिं",
+    "mr": "मरा",
+    "kn": "ಕನ್ನ",
+    "ta": "தமி"
+  }
+}

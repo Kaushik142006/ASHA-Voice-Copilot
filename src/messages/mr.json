@@ -1,0 +1,129 @@
+{
+  "nav": {
+    "dashboard": "डॅशबोर्ड",
+    "alerts": "अलर्ट",
+    "patients": "रुग्ण",
+    "reports": "अहवाल",
+    "settings": "सेटिंग",
+    "logout": "बाहेर पडा",
+    "newVisit": "नवीन भेट",
+    "myVisits": "माझ्या भेटी",
+    "sync": "सिंक"
+  },
+  "risk": {
+    "Normal": "सामान्य",
+    "Refer": "रेफर करा",
+    "Urgent": "तातडीने रेफर",
+    "disclaimer": "केवळ संकेत. निदान नाही.",
+    "normalNote": "कोणतेही संकेत नाहीत. नियमित काळजी सुरू ठेवा.",
+    "referNote": "उच्च जोखीम संकेत आढळला. कृपया ANM कडे रेफर करा.",
+    "urgentNote": "गंभीर वाचन. तातडीने रेफर करा. उशीर करू नका.",
+    "ifaAdvice": "सौम्य अशक्तपणा. IFA गोळ्या द्या आणि पुढील भेटीत तपासा."
+  },
+  "readback": {
+    "title": "कृपया नोंदवलेली माहिती तपासा",
+    "confirm": "हो, बरोबर आहे",
+    "correct": "नाही, दुरुस्त करा",
+    "bpLabel": "रक्तदाब",
+    "hbLabel": "हिमोग्लोबिन",
+    "gestationLabel": "महिने गर्भवती",
+    "symptomsLabel": "सांगितलेली लक्षणे",
+    "confirmPrompt": "रक्तदाब {bp}, हिमोग्लोबिन {hb}, {gestation} महिने. हे बरोबर आहे का?"
+  },
+  "referral": {
+    "Normal": {
+      "instruction": "नियमित प्रसूतीपूर्व काळजी सुरू ठेवा. पुढील भेट ४ आठवड्यांनी.",
+      "spoken": "वाचन सामान्य आहे. कृपया लोह गोळ्या घेत राहा आणि पुढील तपासणीला या."
+    },
+    "Refer": {
+      "instruction": "रक्तदाब वाढलेला आहे. २४ तासांत ANM किंवा PHC कडे रेफर करा.",
+      "spoken": "काही वाचनांकडे लक्ष देणे गरजेचे आहे. आज किंवा उद्या आरोग्य केंद्रात जा."
+    },
+    "Urgent": {
+      "instruction": "गंभीर वाचन आढळले. ताबडतोब PHC किंवा मोठ्या रुग्णालयात जा. ANM ला आत्ताच सांगा.",
+      "spoken": "हे अत्यंत महत्त्वाचे आहे. आत्ताच रुग्णालयात जा. मी नर्सला सांगत आहे."
+    }
+  },
+  "visit": {
+    "new": "नवीन भेट",
+    "startRecording": "रेकॉर्ड करण्यासाठी दाबा",
+    "stopRecording": "थांबवण्यासाठी दाबा",
+    "processing": "रेकॉर्डिंग प्रक्रिया होत आहे…",
+    "extracting": "आरोग्य माहिती काढली जात आहे…",
+    "readingBack": "पुष्टीसाठी वाचले जात आहे",
+    "confirmed": "भेट जतन झाली",
+    "synced": "सर्व्हरवर सिंक झाले",
+    "pendingSync": "ऑफलाइन जतन — कनेक्ट झाल्यावर सिंक होईल",
+    "gestation": "{months} महिने",
+    "bp": "BP {systolic}/{diastolic}",
+    "hb": "Hb {value} g/dL"
+  },
+  "dashboard": {
+    "welcome": "स्वागत आहे, {name}",
+    "phc": "प्राथमिक आरोग्य केंद्र, {phc}",
+    "totalBeneficiaries": "एकूण लाभार्थी",
+    "visitsThisMonth": "या महिन्यातील भेटी",
+    "highRiskCases": "उच्च जोखीम प्रकरणे",
+    "syncSuccessRate": "सिंक यश दर",
+    "highRiskAlerts": "उच्च जोखीम अलर्ट",
+    "viewAll": "सर्व पहा",
+    "recentVisits": "अलीकडील भेटी",
+    "visitCoverage": "भेट कव्हरेज",
+    "stateOverview": "राज्य आढावा",
+    "languageDistribution": "भाषा वितरण",
+    "last30Days": "मागील ३० दिवस",
+    "visitsCompleted": "पूर्ण भेटी"
+  },
+  "table": {
+    "time": "वेळ",
+    "ashaWorker": "ASHA कार्यकर्ती",
+    "beneficiary": "लाभार्थी",
+    "village": "गाव",
+    "gestation": "गर्भावस्था",
+    "bp": "BP",
+    "hb": "Hb",
+    "status": "स्थिती",
+    "action": "कृती"
+  },
+  "alert": {
+    "new": "नवीन",
+    "acknowledged": "पाहिले",
+    "referred": "रेफर केले",
+    "closed": "बंद",
+    "acknowledgeBtn": "स्वीकार करा",
+    "referBtn": "रेफर्ड म्हणून चिन्हांकित करा",
+    "escalateIn": "{time} मध्ये वाढेल"
+  },
+  "sync": {
+    "online": "ऑनलाइन",
+    "offline": "ऑफलाइन",
+    "syncing": "सिंक होत आहे…",
+    "lastSync": "शेवटचा सिंक {time}",
+    "pendingCount": "{count} प्रलंबित"
+  },
+  "common": {
+    "loading": "लोड होत आहे…",
+    "error": "काहीतरी चुकले",
+    "retry": "पुन्हा प्रयत्न करा",
+    "cancel": "रद्द करा",
+    "save": "जतन करा",
+    "close": "बंद करा",
+    "back": "मागे",
+    "next": "पुढे",
+    "today": "आज",
+    "yesterday": "काल",
+    "months": "{count} महिने",
+    "noData": "अद्याप डेटा नाही",
+    "noAlerts": "आत्ता कोणतेही अलर्ट नाहीत",
+    "noVisits": "अद्याप कोणतीही भेट नाही",
+    "emptyState": "येथे अजून काही नाही",
+    "errorState": "डेटा लोड होऊ शकला नाही"
+  },
+  "language": {
+    "en": "EN",
+    "hi": "हिं",
+    "mr": "मरा",
+    "kn": "ಕನ್ನ",
+    "ta": "தமி"
+  }
+}
