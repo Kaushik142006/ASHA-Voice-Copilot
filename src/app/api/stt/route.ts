@@ -8,7 +8,7 @@ export async function POST(req: NextRequest) {
     let language = "mr";
     let preferredProvider = process.env.STT_PROVIDER || "mock";
     let scenario = "sunita";
-    let audioBuffer: ArrayBuffer | null = null;
+    let audioBlob: Blob | null = null;
 
     if (contentType.includes("multipart/form-data")) {
       const formData = await req.formData();
@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
       scenario = (formData.get("scenario") as string) || "sunita";
 
       if (file) {
-        audioBuffer = await file.arrayBuffer();
+        audioBlob = file;
       }
     } else {
       // JSON body option for text/mock testing
@@ -28,14 +28,14 @@ export async function POST(req: NextRequest) {
       scenario = body.scenario || "sunita";
     }
 
-    if (!audioBuffer) {
+    if (!audioBlob) {
       // Use mock adapter directly with requested scenario
       const mockAdapter = new MockSttAdapter(scenario as "sunita" | "anita" | "kavita" | "pooja" | "generic");
       const result = await mockAdapter.transcribe(new ArrayBuffer(0), language);
       return NextResponse.json(result);
     }
 
-    const result = await transcribeWithFallback(audioBuffer, language, preferredProvider);
+    const result = await transcribeWithFallback(audioBlob, language, preferredProvider);
     return NextResponse.json(result);
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "STT Processing Failed";

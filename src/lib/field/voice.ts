@@ -1,4 +1,4 @@
-import type { Field, Locale, Symptom, VisitInput } from "./types";
+import { SYMPTOMS, type Field, type Locale, type Symptom, type VisitInput } from "./types";
 import { languages } from "./i18n";
 // Deliberately bounded local extractor, not a claim of general multilingual STT.
 const words: Record<string, string> = {
@@ -178,15 +178,153 @@ declare global {
     webkitSpeechRecognition?: new () => Recognition;
   }
 }
-export function speechSupported() {
-  return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+export type ListenHandle = (() => void) & { abort?: () => void };
+
+export function mediaRecorderSupported(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    Boolean(navigator.mediaDevices?.getUserMedia) &&
+    typeof MediaRecorder !== "undefined"
+  );
 }
+
+export function speechSupported() {
+  return (
+    mediaRecorderSupported() ||
+    Boolean(window.SpeechRecognition || window.webkitSpeechRecognition)
+  );
+}
+
+let activeAudio: HTMLAudioElement | null = null;
+let ttsGeneration = 0;
+
+export function stopPlayback() {
+  ttsGeneration++;
+  if (activeAudio) {
+    activeAudio.pause();
+    activeAudio.src = "";
+    activeAudio = null;
+  }
+  if (typeof window !== "undefined" && "speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+}
+
 export function listen(
   locale: Locale,
   onText: (text: string) => void,
   onEnd: () => void,
   onError: () => void,
-) {
+): ListenHandle {
+  if (mediaRecorderSupported()) {
+    let aborted = false;
+    let finished = false;
+    let recorder: MediaRecorder | null = null;
+    let stream: MediaStream | null = null;
+    const chunks: Blob[] = [];
+
+    const releaseStream = () => {
+      if (stream) {
+        stream.getTracks().forEach((track) => track.stop());
+        stream = null;
+      }
+    };
+
+    const startCapture = async () => {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+          },
+        });
+        if (aborted) {
+          releaseStream();
+          return;
+        }
+        const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+          ? "audio/webm;codecs=opus"
+          : MediaRecorder.isTypeSupported("audio/webm")
+            ? "audio/webm"
+            : MediaRecorder.isTypeSupported("audio/mp4")
+              ? "audio/mp4"
+              : "";
+
+        recorder = mimeType
+          ? new MediaRecorder(stream, { mimeType })
+          : new MediaRecorder(stream);
+
+        recorder.ondataavailable = (event) => {
+          if (event.data && event.data.size > 0) chunks.push(event.data);
+        };
+
+        recorder.onstop = async () => {
+          releaseStream();
+          if (aborted) return;
+          const blob = new Blob(chunks, {
+            type: recorder?.mimeType || mimeType || "audio/webm",
+          });
+          if (!blob.size) {
+            onEnd();
+            onError();
+            return;
+          }
+          try {
+            const formData = new FormData();
+            formData.append("audio", blob, "visit.webm");
+            formData.append("language", locale);
+            const res = await fetch("/api/stt", {
+              method: "POST",
+              body: formData,
+            });
+            if (aborted) return;
+            if (!res.ok) throw new Error(`STT failed (${res.status})`);
+            const data = (await res.json()) as { transcript?: string };
+            const transcript = (data.transcript || "").trim();
+            onEnd();
+            if (transcript) onText(transcript);
+            else onError();
+          } catch {
+            if (!aborted) {
+              onEnd();
+              onError();
+            }
+          }
+        };
+
+        recorder.start(250);
+      } catch {
+        releaseStream();
+        if (!aborted) {
+          onEnd();
+          onError();
+        }
+      }
+    };
+
+    void startCapture();
+
+    const finish: ListenHandle = () => {
+      if (finished || aborted) return;
+      finished = true;
+      if (recorder && recorder.state !== "inactive") {
+        recorder.stop();
+      } else {
+        releaseStream();
+        onEnd();
+      }
+    };
+    finish.abort = () => {
+      aborted = true;
+      if (recorder && recorder.state !== "inactive") {
+        recorder.stop();
+      } else {
+        releaseStream();
+      }
+    };
+    return finish;
+  }
+
   const Constructor =
     window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!Constructor) {
@@ -212,9 +350,12 @@ export function listen(
   } catch {
     onError();
   }
-  return () => recognition.stop();
+  const stop: ListenHandle = () => recognition.stop();
+  stop.abort = () => recognition.abort();
+  return stop;
 }
-export function speak(
+
+function browserSpeak(
   text: string,
   locale: Locale,
   onEnd: (succeeded?: boolean) => void,
@@ -233,6 +374,70 @@ export function speak(
   speech.onerror = () => onEnd(false);
   window.speechSynthesis.speak(speech);
   return true;
+}
+
+export function speak(
+  text: string,
+  locale: Locale,
+  onEnd: (succeeded?: boolean) => void,
+): boolean {
+  if (
+    mediaRecorderSupported() &&
+    typeof navigator !== "undefined" &&
+    navigator.onLine &&
+    typeof fetch === "function"
+  ) {
+    const gen = ++ttsGeneration;
+    if (activeAudio) {
+      activeAudio.pause();
+      activeAudio.src = "";
+      activeAudio = null;
+    }
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+
+    void (async () => {
+      try {
+        const res = await fetch("/api/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, language: locale }),
+        });
+        if (gen !== ttsGeneration) return;
+        if (!res.ok) throw new Error(`TTS failed (${res.status})`);
+        const data = (await res.json()) as {
+          audioBase64?: string;
+          contentType?: string;
+        };
+        if (!data.audioBase64 || gen !== ttsGeneration) {
+          throw new Error("Missing audio");
+        }
+        const player = new Audio(
+          `data:${data.contentType || "audio/wav"};base64,${data.audioBase64}`,
+        );
+        activeAudio = player;
+        player.onended = () => {
+          if (activeAudio === player) activeAudio = null;
+          if (gen === ttsGeneration) onEnd(true);
+        };
+        player.onerror = () => {
+          if (activeAudio === player) activeAudio = null;
+          if (gen === ttsGeneration && !browserSpeak(text, locale, onEnd)) {
+            onEnd(false);
+          }
+        };
+        await player.play();
+      } catch {
+        if (gen !== ttsGeneration) return;
+        if (!browserSpeak(text, locale, onEnd)) {
+          onEnd(false);
+        }
+      }
+    })();
+
+    return true;
+  }
+
+  return browserSpeak(text, locale, onEnd);
 }
 
 /** Exact commands only: a correction containing 'yes' must never confirm a visit. */
@@ -294,4 +499,95 @@ export function isNotMeasured(text: string) {
   return /^(?:not measured|not available|मोजलं नाही|मोजले नाही|नहीं मापा|मापा नहीं|ಅಳೆದಿಲ್ಲ|ಅಳತೆ ಮಾಡಿಲ್ಲ|அளவிடவில்லை)[.!?।]*$/i.test(
     text.trim(),
   );
+}
+
+const SERVER_SYMPTOM_MAP: Record<string, Symptom> = {
+  bleeding: "bleeding",
+  antepartum_hemorrhage: "bleeding",
+  convulsions: "convulsions",
+  fits: "convulsions",
+  seizure: "convulsions",
+  eclampsia: "convulsions",
+  unconsciousness: "unconsciousness",
+  severe_headache: "severe_headache",
+  blurred_vision: "blurred_vision",
+  face_hands_swelling: "face_hands_swelling",
+  swelling_feet_face: "face_hands_swelling",
+  reduced_fetal_movement: "reduced_fetal_movement",
+  absent_fetal_movement: "reduced_fetal_movement",
+  feet_swelling: "feet_swelling",
+};
+
+export async function extractWithServer(
+  current: VisitInput,
+  text: string,
+  locale: Locale,
+  context?: Field,
+): Promise<VisitInput> {
+  const local = mergeTranscript(current, text, context);
+  const normalized = normalizeNumbers(text)
+    .trim()
+    .replace(/[.!?।]+$/, "");
+
+  if (
+    !mediaRecorderSupported() ||
+    typeof navigator === "undefined" ||
+    !navigator.onLine ||
+    typeof fetch !== "function" ||
+    (context && /^\d+(?:\.\d+)?$/.test(normalized))
+  ) {
+    return local;
+  }
+
+  try {
+    const res = await fetch("/api/extract", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ transcript: text, language: locale }),
+    });
+    if (!res.ok) return local;
+
+    const data = (await res.json()) as {
+      fields?: {
+        gestation_months?: number | null;
+        bp_systolic?: number | null;
+        bp_diastolic?: number | null;
+        hemoglobin?: number | null;
+        symptoms?: string[];
+        fetal_movement?: "reduced" | "normal" | "absent" | null;
+      };
+    };
+    const f = data.fields;
+    if (!f) return local;
+
+    const patch: Partial<VisitInput> = {};
+    if (typeof f.gestation_months === "number") patch.gestation = f.gestation_months;
+    if (typeof f.bp_systolic === "number") patch.systolic = f.bp_systolic;
+    if (typeof f.bp_diastolic === "number") patch.diastolic = f.bp_diastolic;
+    if (typeof f.hemoglobin === "number") patch.hb = f.hemoglobin;
+
+    const nextSymptoms: VisitInput["symptoms"] = { ...local.symptoms };
+    for (const rawSym of f.symptoms || []) {
+      const mapped = SERVER_SYMPTOM_MAP[rawSym];
+      if (mapped && SYMPTOMS.includes(mapped) && nextSymptoms[mapped] !== "absent") {
+        nextSymptoms[mapped] = "present";
+      }
+    }
+    if (
+      (f.fetal_movement === "reduced" || f.fetal_movement === "absent") &&
+      nextSymptoms.reduced_fetal_movement !== "absent"
+    ) {
+      nextSymptoms.reduced_fetal_movement = "present";
+    }
+
+    const resolved = Object.keys(patch) as Field[];
+    return {
+      ...local,
+      ...patch,
+      symptoms: nextSymptoms,
+      unclear: local.unclear.filter((item) => !resolved.includes(item)),
+    };
+  } catch {
+    return local;
+  }
 }

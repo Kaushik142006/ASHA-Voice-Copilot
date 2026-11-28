@@ -1,0 +1,73 @@
+import { NextRequest, NextResponse } from "next/server";
+
+const LANG_CODE_MAP: Record<string, string> = {
+  mr: "mr-IN",
+  hi: "hi-IN",
+  kn: "kn-IN",
+  ta: "ta-IN",
+  en: "en-IN",
+};
+
+export async function POST(req: NextRequest) {
+  try {
+    const provider = (process.env.TTS_PROVIDER || "browser").toLowerCase();
+    const apiKey = process.env.SARVAM_API_KEY || "";
+
+    if (provider !== "sarvam" || !apiKey) {
+      return NextResponse.json(
+        { error: "Sarvam TTS is not configured" },
+        { status: 503 },
+      );
+    }
+
+    const body = await req.json();
+    const text = typeof body.text === "string" ? body.text.trim() : "";
+    const language = typeof body.language === "string" ? body.language : "mr";
+
+    if (!text) {
+      return NextResponse.json({ error: "text is required" }, { status: 400 });
+    }
+
+    const res = await fetch("https://api.sarvam.ai/text-to-speech", {
+      method: "POST",
+      headers: {
+        "api-subscription-key": apiKey,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        inputs: [text],
+        target_language_code: LANG_CODE_MAP[language] || "mr-IN",
+        model: "bulbul:v3",
+        speaker: "kavya",
+        pace: 0.95,
+      }),
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      return NextResponse.json(
+        { error: `Sarvam TTS failed (${res.status}): ${errText}` },
+        { status: 502 },
+      );
+    }
+
+    const data = await res.json();
+    const audioBase64 = data.audios?.[0];
+    if (!audioBase64) {
+      return NextResponse.json(
+        { error: "Sarvam TTS returned no audio" },
+        { status: 502 },
+      );
+    }
+
+    return NextResponse.json({
+      audioBase64,
+      contentType: "audio/wav",
+      provider: "sarvam",
+    });
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message : "TTS processing failed";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}

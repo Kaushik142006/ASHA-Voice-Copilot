@@ -162,7 +162,14 @@ export class SarvamSttAdapter implements SttAdapter {
 
     const formData = new FormData();
     const audioBlob = audio instanceof Blob ? audio : new Blob([audio], { type: "audio/webm" });
-    formData.append("file", audioBlob, "visit.webm");
+    const ext = audioBlob.type.includes("mp4")
+      ? "mp4"
+      : audioBlob.type.includes("ogg")
+        ? "ogg"
+        : audioBlob.type.includes("wav")
+          ? "wav"
+          : "webm";
+    formData.append("file", audioBlob, `visit.${ext}`);
     formData.append("model", "saaras:v4");
     formData.append("language_code", bcpCode);
     formData.append("mode", "codemix");
@@ -212,7 +219,14 @@ export class WhisperSttAdapter implements SttAdapter {
 
     const formData = new FormData();
     const audioBlob = audio instanceof Blob ? audio : new Blob([audio], { type: "audio/webm" });
-    formData.append("file", audioBlob, "visit.webm");
+    const ext = audioBlob.type.includes("mp4")
+      ? "mp4"
+      : audioBlob.type.includes("ogg")
+        ? "ogg"
+        : audioBlob.type.includes("wav")
+          ? "wav"
+          : "webm";
+    formData.append("file", audioBlob, `visit.${ext}`);
     formData.append("model", "whisper-1");
     formData.append("language", language);
 

@@ -58,12 +58,14 @@ import {
 } from "@/lib/field/storage";
 import {
   extractReadings,
-  mergeTranscript,
+  extractWithServer,
   isNotMeasured,
   confirmationReply,
   listen,
   speak,
   speechSupported,
+  stopPlayback,
+  type ListenHandle,
 } from "@/lib/field/voice";
 
 type Copy = (key: MessageKey) => string;
@@ -222,7 +224,7 @@ export default function FieldWorkspace() {
   );
   const [voicePrompt, setVoicePrompt] = useState("");
   const draftTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const stopMic = useRef<(() => void) | null>(null);
+  const stopMic = useRef<ListenHandle | null>(null);
   const draftWrites = useRef<Promise<void>>(Promise.resolve());
   const refresh = useCallback(async () => {
     try {
@@ -318,8 +320,10 @@ export default function FieldWorkspace() {
     voiceEpoch.current++;
     autoReview.current = false;
     setVoicePrompt("");
-    stopMic.current?.();
-    window.speechSynthesis?.cancel();
+    if (stopMic.current?.abort) stopMic.current.abort();
+    else stopMic.current?.();
+    stopMic.current = null;
+    stopPlayback();
     setListening(false);
     setAudio(false);
   };
@@ -368,17 +372,37 @@ export default function FieldWorkspace() {
     );
     setChecked(false);
   };
-  const applyTranscript = (text: string) => {
-    const parsed = extractReadings(text);
-    if (!Object.keys(parsed.patch).length && !parsed.unclear.length) {
-      setError("unclearAudio");
-      return;
+  const applyTranscript = async (text: string) => {
+    if (!draft) return;
+    const nextInput = await extractWithServer(
+      { ...draft.input, transcript: "" },
+      text,
+      locale,
+    );
+    const hasFields =
+      fields.some(
+        (f) => nextInput[f] !== null && nextInput[f] !== draft.input[f],
+      ) ||
+      Object.keys(nextInput.symptoms).length >
+        Object.keys(draft.input.symptoms).length ||
+      nextInput.unclear.length > 0;
+    if (!hasFields) {
+      const localCheck = extractReadings(text);
+      if (!Object.keys(localCheck.patch).length && !localCheck.unclear.length) {
+        setError("unclearAudio");
+        return;
+      }
     }
     setDraft((prev) =>
       prev
         ? {
             ...prev,
-            input: mergeTranscript({ ...prev.input, transcript: "" }, text),
+            input: {
+              ...nextInput,
+              transcript: prev.input.transcript
+                ? `${prev.input.transcript}\n${text}`
+                : text,
+            },
           }
         : prev,
     );
@@ -437,9 +461,9 @@ export default function FieldWorkspace() {
       setListening(true);
       stopMic.current = listen(
         locale,
-        (text) => {
+        async (text) => {
           if (epoch !== voiceEpoch.current) return;
-          stopMic.current?.();
+          stopMic.current = null;
           setListening(false);
           if (context && isNotMeasured(text)) {
             working = {
@@ -449,7 +473,13 @@ export default function FieldWorkspace() {
             };
             skipped.add(context);
           } else {
-            const next = mergeTranscript(working, text, context);
+            const next = await extractWithServer(
+              working,
+              text,
+              locale,
+              context,
+            );
+            if (epoch !== voiceEpoch.current) return;
             const changed =
               fields.some((f) => working[f] !== next[f]) ||
               JSON.stringify(working.symptoms) !==
@@ -517,7 +547,9 @@ export default function FieldWorkspace() {
   };
   const mic = (forCorrection = false) => {
     if (listening) {
-      stopVoice();
+      setListening(false);
+      stopMic.current?.();
+      stopMic.current = null;
       return;
     }
     if (!speechConsent) {
@@ -1284,7 +1316,7 @@ export default function FieldWorkspace() {
                           className="field-secondary"
                           onClick={() => {
                             if (audio) {
-                              window.speechSynthesis.cancel();
+                              stopPlayback();
                               setAudio(false);
                             } else readback();
                           }}
@@ -1296,9 +1328,17 @@ export default function FieldWorkspace() {
                       <button
                         className="field-secondary field-wide field-voice-confirm"
                         disabled={saving}
-                        onClick={() => voiceConfirmation()}
+                        onClick={() => {
+                          if (listening) {
+                            setListening(false);
+                            stopMic.current?.();
+                            stopMic.current = null;
+                          } else {
+                            voiceConfirmation();
+                          }
+                        }}
                       >
-                        <Mic size={18} />
+                        {listening ? <Square size={18} /> : <Mic size={18} />}
                         {t(listening ? "listening" : "voiceConfirm")}
                       </button>
                       {audioNotice && (
@@ -1760,10 +1800,10 @@ export default function FieldWorkspace() {
             />
             <button
               className="field-icon"
-              aria-label={t("startMic")}
+              aria-label={t(listening ? "stopMic" : "startMic")}
               onClick={() => mic(true)}
             >
-              <Mic size={19} />
+              {listening ? <Square size={19} /> : <Mic size={19} />}
             </button>
           </div>
           {error && (
