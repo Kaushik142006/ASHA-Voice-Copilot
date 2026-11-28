@@ -164,7 +164,7 @@ export class SarvamSttAdapter implements SttAdapter {
     const audioBlob = audio instanceof Blob ? audio : new Blob([audio], { type: "audio/webm" });
     formData.append("file", audioBlob, "visit.webm");
     formData.append("model", "saaras:v4");
-    formData.append("language-code", bcpCode);
+    formData.append("language_code", bcpCode);
     formData.append("mode", "codemix");
 
     const res = await fetch("https://api.sarvam.ai/speech-to-text", {

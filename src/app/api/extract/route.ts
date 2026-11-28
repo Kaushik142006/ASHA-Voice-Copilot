@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { MockExtractAdapter, ClaudeExtractAdapter } from "@/lib/llm";
+import {
+  MockExtractAdapter,
+  ClaudeExtractAdapter,
+  SarvamExtractAdapter,
+} from "@/lib/llm";
 
 export async function POST(req: NextRequest) {
   try {
@@ -13,16 +17,24 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const normalizedProvider = String(provider).toLowerCase();
     const adapter =
-      provider.toLowerCase() === "claude" && process.env.ANTHROPIC_API_KEY
-        ? new ClaudeExtractAdapter()
-        : new MockExtractAdapter();
+      normalizedProvider === "sarvam" && process.env.SARVAM_API_KEY
+        ? new SarvamExtractAdapter()
+        : normalizedProvider === "claude" && process.env.ANTHROPIC_API_KEY
+          ? new ClaudeExtractAdapter()
+          : new MockExtractAdapter();
 
     const result = await adapter.extract(transcript, language);
 
     return NextResponse.json({
       ...result,
-      provider: adapter instanceof ClaudeExtractAdapter ? "claude" : "mock",
+      provider:
+        adapter instanceof SarvamExtractAdapter
+          ? "sarvam"
+          : adapter instanceof ClaudeExtractAdapter
+            ? "claude"
+            : "mock",
     });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Entity Extraction Failed";

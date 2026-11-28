@@ -195,6 +195,131 @@ export class MockExtractAdapter implements ExtractAdapter {
   }
 }
 
+function buildExtractionResponse(
+  parsed: Record<string, unknown>,
+  language: string,
+): ExtractionResponse {
+  const bpSystolic =
+    typeof parsed.bp_systolic === "number" ? parsed.bp_systolic : null;
+  const bpDiastolic =
+    typeof parsed.bp_diastolic === "number" ? parsed.bp_diastolic : null;
+  const hemoglobin =
+    typeof parsed.hemoglobin === "number" ? parsed.hemoglobin : null;
+  const gestationMonths =
+    typeof parsed.gestation_months === "number"
+      ? parsed.gestation_months
+      : null;
+
+  return ExtractionResponseSchema.parse({
+    fields: {
+      name: parsed.name ?? null,
+      village: parsed.village ?? null,
+      gestation_months: gestationMonths,
+      bp_systolic: bpSystolic,
+      bp_diastolic: bpDiastolic,
+      hemoglobin,
+      weight: parsed.weight ?? null,
+      symptoms: Array.isArray(parsed.symptoms) ? parsed.symptoms : [],
+      fetal_movement: parsed.fetal_movement ?? null,
+      out_of_range_flags: Array.isArray(parsed.out_of_range_flags)
+        ? parsed.out_of_range_flags
+        : [],
+    },
+    confidence:
+      parsed.confidence && typeof parsed.confidence === "object"
+        ? parsed.confidence
+        : {},
+    missing_required: [
+      ...(!bpSystolic || !bpDiastolic ? ["bp"] : []),
+      ...(!hemoglobin ? ["hemoglobin"] : []),
+      ...(!gestationMonths ? ["gestation_months"] : []),
+    ],
+    language,
+    rawOutput: JSON.stringify(parsed),
+  });
+}
+
+function parseJsonObject(raw: string): Record<string, unknown> {
+  const trimmed = raw
+    .trim()
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/i, "");
+  const start = trimmed.indexOf("{");
+  const end = trimmed.lastIndexOf("}");
+  if (start === -1 || end === -1 || end < start) {
+    throw new Error("Sarvam response did not contain a valid JSON object");
+  }
+  return JSON.parse(trimmed.slice(start, end + 1)) as Record<string, unknown>;
+}
+
+/**
+ * Sarvam AI Chat Completions Extractor using sarvam-105b-conversations.
+ */
+export class SarvamExtractAdapter implements ExtractAdapter {
+  private apiKey: string;
+
+  constructor(apiKey?: string) {
+    this.apiKey = apiKey || process.env.SARVAM_API_KEY || "";
+  }
+
+  async extract(transcript: string, language: string): Promise<ExtractionResponse> {
+    if (!this.apiKey) {
+      throw new Error("SarvamExtractAdapter: SARVAM_API_KEY is not set.");
+    }
+
+    const systemPrompt = `${EXTRACTION_PROMPT_V1}
+
+Instead of calling a tool, respond ONLY with a single valid JSON object (no markdown fences or extra text) matching:
+{
+  "name": string | null,
+  "village": string | null,
+  "gestation_months": integer | null,
+  "bp_systolic": integer | null,
+  "bp_diastolic": integer | null,
+  "hemoglobin": number | null,
+  "weight": number | null,
+  "symptoms": string[],
+  "fetal_movement": "reduced" | "normal" | "absent" | null,
+  "confidence": Record<string, number>,
+  "out_of_range_flags": string[]
+}`;
+
+    const res = await fetch("https://api.sarvam.ai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "api-subscription-key": this.apiKey,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: "sarvam-105b-conversations",
+        temperature: 0,
+        max_tokens: 1024,
+        messages: [
+          { role: "system", content: systemPrompt },
+          {
+            role: "user",
+            content: `Transcript (${language}):\n"${transcript}"\n\nExtract the structured maternal health fields as JSON.`,
+          },
+        ],
+      }),
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`Sarvam API failed (${res.status}): ${errText}`);
+    }
+
+    const data = await res.json();
+    const content: string | undefined = data.choices?.[0]?.message?.content;
+    if (!content) {
+      throw new Error("Sarvam API returned an empty completion");
+    }
+
+    const parsed = parseJsonObject(content);
+    return buildExtractionResponse(parsed, language);
+  }
+}
+
 /**
  * Real Claude LLM Extractor using Anthropic tool calling / strict JSON structure.
  */
@@ -279,36 +404,18 @@ export class ClaudeExtractAdapter implements ExtractAdapter {
       throw new Error("Claude did not return tool_use for extract_health_record");
     }
 
-    const parsed = toolCall.input;
-    const validated = ExtractionResponseSchema.parse({
-      fields: {
-        name: parsed.name ?? null,
-        village: parsed.village ?? null,
-        gestation_months: parsed.gestation_months ?? null,
-        bp_systolic: parsed.bp_systolic ?? null,
-        bp_diastolic: parsed.bp_diastolic ?? null,
-        hemoglobin: parsed.hemoglobin ?? null,
-        weight: parsed.weight ?? null,
-        symptoms: parsed.symptoms ?? [],
-        fetal_movement: parsed.fetal_movement ?? null,
-        out_of_range_flags: parsed.out_of_range_flags ?? [],
-      },
-      confidence: parsed.confidence ?? {},
-      missing_required: [
-        ...(!parsed.bp_systolic || !parsed.bp_diastolic ? ["bp"] : []),
-        ...(!parsed.hemoglobin ? ["hemoglobin"] : []),
-        ...(!parsed.gestation_months ? ["gestation_months"] : []),
-      ],
+    return buildExtractionResponse(
+      toolCall.input as Record<string, unknown>,
       language,
-      rawOutput: JSON.stringify(parsed),
-    });
-
-    return validated;
+    );
   }
 }
 
 export function createExtractAdapter(): ExtractAdapter {
   const provider = (process.env.LLM_PROVIDER || "mock").toLowerCase();
+  if (provider === "sarvam" && process.env.SARVAM_API_KEY) {
+    return new SarvamExtractAdapter();
+  }
   if (provider === "claude" && process.env.ANTHROPIC_API_KEY) {
     return new ClaudeExtractAdapter();
   }

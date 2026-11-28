@@ -127,8 +127,8 @@ export class SarvamTtsAdapter implements TtsAdapter {
         body: JSON.stringify({
           inputs: [text],
           target_language_code: langCodeMap[language] || "mr-IN",
-          speaker: "meera",
-          pitch: 0,
+          model: "bulbul:v3",
+          speaker: "kavya",
           pace: 0.95,
         }),
       });
