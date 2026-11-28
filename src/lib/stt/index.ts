@@ -14,11 +14,16 @@ export interface SttExecutionResult extends SttResult {
 export class MockSttAdapter implements SttAdapter {
   private scenario: "sunita" | "anita" | "kavita" | "pooja" | "generic";
 
-  constructor(scenario: "sunita" | "anita" | "kavita" | "pooja" | "generic" = "sunita") {
+  constructor(
+    scenario: "sunita" | "anita" | "kavita" | "pooja" | "generic" = "sunita",
+  ) {
     this.scenario = scenario;
   }
 
-  async transcribe(_audio: Blob | ArrayBuffer, language: string): Promise<SttExecutionResult> {
+  async transcribe(
+    _audio: Blob | ArrayBuffer,
+    language: string,
+  ): Promise<SttExecutionResult> {
     const startTime = Date.now();
     // Simulate real network delay for STT
     await new Promise((r) => setTimeout(r, 650));
@@ -61,12 +66,14 @@ export class MockSttAdapter implements SttAdapter {
       },
     };
 
-    const transcript = scriptDatabase[this.scenario]?.[language] || scriptDatabase.sunita[language] || scriptDatabase.sunita.mr;
+    const transcript =
+      scriptDatabase[this.scenario]?.[language] ||
+      scriptDatabase.sunita[language] ||
+      scriptDatabase.sunita.mr;
 
     return {
       transcript,
       language,
-      confidence: 0.95,
       durationMs: 3800,
       provider: "mock",
       latencyMs: Date.now() - startTime,
@@ -89,7 +96,10 @@ export class WisprFlowSttAdapter implements SttAdapter {
     this.apiKey = apiKey || process.env.WISPR_FLOW_API_KEY || "";
   }
 
-  async transcribe(audio: Blob | ArrayBuffer, language: string): Promise<SttExecutionResult> {
+  async transcribe(
+    audio: Blob | ArrayBuffer,
+    language: string,
+  ): Promise<SttExecutionResult> {
     if (!this.apiKey) {
       throw new Error("WisprFlowSttAdapter: WISPR_FLOW_API_KEY is not set.");
     }
@@ -100,18 +110,30 @@ export class WisprFlowSttAdapter implements SttAdapter {
 
     const payload = {
       audio: base64Audio,
-      language: language === "mr" ? "marathi" : language === "kn" ? "kannada" : language === "ta" ? "tamil" : language === "hi" ? "hindi" : "english",
+      language:
+        language === "mr"
+          ? "marathi"
+          : language === "kn"
+            ? "kannada"
+            : language === "ta"
+              ? "tamil"
+              : language === "hi"
+                ? "hindi"
+                : "english",
       task: "transcribe",
     };
 
-    const res = await fetch("https://platform-api.wisprflow.ai/api/v1/dash/api", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${this.apiKey}`,
-        "Content-Type": "application/json",
+    const res = await fetch(
+      "https://platform-api.wisprflow.ai/api/v1/dash/api",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${this.apiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
       },
-      body: JSON.stringify(payload),
-    });
+    );
 
     if (!res.ok) {
       const err = await res.text();
@@ -122,7 +144,8 @@ export class WisprFlowSttAdapter implements SttAdapter {
     return {
       transcript: data.text || data.transcript || "",
       language,
-      confidence: data.confidence || 0.92,
+      confidence:
+        typeof data.confidence === "number" ? data.confidence : undefined,
       durationMs: data.duration_ms,
       provider: "wispr",
       latencyMs: Date.now() - startTime,
@@ -145,7 +168,10 @@ export class SarvamSttAdapter implements SttAdapter {
     this.apiKey = apiKey || process.env.SARVAM_API_KEY || "";
   }
 
-  async transcribe(audio: Blob | ArrayBuffer, language: string): Promise<SttExecutionResult> {
+  async transcribe(
+    audio: Blob | ArrayBuffer,
+    language: string,
+  ): Promise<SttExecutionResult> {
     if (!this.apiKey) {
       throw new Error("SarvamSttAdapter: SARVAM_API_KEY is not set.");
     }
@@ -161,10 +187,14 @@ export class SarvamSttAdapter implements SttAdapter {
     const bcpCode = langCodeMap[language] || "mr-IN";
 
     const formData = new FormData();
-    const rawBlob = audio instanceof Blob ? audio : new Blob([audio], { type: "audio/webm" });
+    const rawBlob =
+      audio instanceof Blob ? audio : new Blob([audio], { type: "audio/webm" });
     // Strip codec parameters (e.g. "audio/webm;codecs=opus" -> "audio/webm") because Sarvam rejects parameterized MIME types.
     const cleanMime = (rawBlob.type.split(";")[0] || "audio/webm").trim();
-    const audioBlob = rawBlob.type === cleanMime ? rawBlob : new Blob([rawBlob], { type: cleanMime });
+    const audioBlob =
+      rawBlob.type === cleanMime
+        ? rawBlob
+        : new Blob([rawBlob], { type: cleanMime });
     const ext = cleanMime.includes("mp4")
       ? "mp4"
       : cleanMime.includes("ogg")
@@ -192,7 +222,6 @@ export class SarvamSttAdapter implements SttAdapter {
         return {
           transcript: "",
           language,
-          confidence: 0,
           provider: "sarvam",
           latencyMs: Date.now() - startTime,
         };
@@ -204,7 +233,8 @@ export class SarvamSttAdapter implements SttAdapter {
     return {
       transcript: data.transcript || "",
       language,
-      confidence: 0.93,
+      confidence:
+        typeof data.confidence === "number" ? data.confidence : undefined,
       provider: "sarvam",
       latencyMs: Date.now() - startTime,
     };
@@ -224,17 +254,24 @@ export class WhisperSttAdapter implements SttAdapter {
     this.apiKey = apiKey || process.env.OPENAI_API_KEY || "";
   }
 
-  async transcribe(audio: Blob | ArrayBuffer, language: string): Promise<SttExecutionResult> {
+  async transcribe(
+    audio: Blob | ArrayBuffer,
+    language: string,
+  ): Promise<SttExecutionResult> {
     if (!this.apiKey) {
       throw new Error("WhisperSttAdapter: OPENAI_API_KEY is not set.");
     }
     const startTime = Date.now();
 
     const formData = new FormData();
-    const rawBlob = audio instanceof Blob ? audio : new Blob([audio], { type: "audio/webm" });
+    const rawBlob =
+      audio instanceof Blob ? audio : new Blob([audio], { type: "audio/webm" });
     // Strip codec parameters (e.g. "audio/webm;codecs=opus" -> "audio/webm") because Sarvam rejects parameterized MIME types.
     const cleanMime = (rawBlob.type.split(";")[0] || "audio/webm").trim();
-    const audioBlob = rawBlob.type === cleanMime ? rawBlob : new Blob([rawBlob], { type: cleanMime });
+    const audioBlob =
+      rawBlob.type === cleanMime
+        ? rawBlob
+        : new Blob([rawBlob], { type: cleanMime });
     const ext = cleanMime.includes("mp4")
       ? "mp4"
       : cleanMime.includes("ogg")
@@ -263,7 +300,6 @@ export class WhisperSttAdapter implements SttAdapter {
     return {
       transcript: data.text || "",
       language,
-      confidence: 0.88,
       provider: "whisper",
       latencyMs: Date.now() - startTime,
     };
@@ -277,9 +313,13 @@ export class WhisperSttAdapter implements SttAdapter {
 export async function transcribeWithFallback(
   audio: Blob | ArrayBuffer,
   language: string,
-  preferredProvider?: string
+  preferredProvider?: string,
 ): Promise<SttExecutionResult> {
-  const attempts: Array<{ provider: string; error?: string; latencyMs: number }> = [];
+  const attempts: Array<{
+    provider: string;
+    error?: string;
+    latencyMs: number;
+  }> = [];
 
   // Determine order of providers to try
   const order: string[] = [];

@@ -8,7 +8,8 @@
 export interface SttResult {
   transcript: string;
   language: string;
-  confidence: number;
+  /** Provider-reported confidence (0–1). Omitted when the provider gives none; never invented. */
+  confidence?: number;
   durationMs?: number;
 }
 

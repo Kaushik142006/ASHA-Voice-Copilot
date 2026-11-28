@@ -99,11 +99,7 @@ export default function DemoStudioPage() {
             hemoglobin: 9.2,
             symptoms: ["severe_headache"],
           },
-          field_confidence: {
-            bp_systolic: 0.99,
-            bp_diastolic: 0.98,
-            hemoglobin: 0.95,
-          },
+          field_confidence: {},
           confirmed_at: new Date().toISOString(),
         }),
       });
