@@ -423,3 +423,9 @@ it("keeps an off-list 'symptom' from the server as a complaint", () => {
   );
   expect(next.complaints).toEqual([{ en: "fever", said: "காய்ச்சல் இருக்கு" }]);
 });
+
+it("reads Hindi 90s in both spellings and ड़ in either encoding", () => {
+  expect(extractReadings("बीपी एक सौ अड़तालीस बाय चौरानवे").patch).toMatchObject({ systolic: 148, diastolic: 94 });
+  expect(extractReadings("बीपी एक सौ अड़तालीस बाय चौरानबे").patch).toMatchObject({ systolic: 148, diastolic: 94 });
+  expect(extractReadings("बीपी एक सौ अड़तालीस बाय नब्बे").patch).toMatchObject({ systolic: 148, diastolic: 90 });
+});

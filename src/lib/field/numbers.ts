@@ -65,10 +65,19 @@ type Token =
   | { kind: "and" };
 
 const LEXICON = new Map<string, Token>();
+// NFC keeps "ड़" written as one code point (U+095C) or as ड + nukta equal.
 const add = (word: string, token: Token) => {
-  if (!LEXICON.has(word)) LEXICON.set(word, token);
+  const key = word.normalize("NFC");
+  if (!LEXICON.has(key)) LEXICON.set(key, token);
 };
-HINDI_1_99.split(" ").forEach((w, i) => add(w, { kind: "num", value: i + 1 }));
+HINDI_1_99.split(" ").forEach((w, i) => {
+  add(w, { kind: "num", value: i + 1 });
+  // The 90s are written with either ब or व: चौरानबे / चौरानवे, पचानबे / पचानवे / पंचानवे.
+  if (w.endsWith("नबे")) {
+    add(w.replace(/नबे$/, "नवे"), { kind: "num", value: i + 1 });
+    add(w.replace(/नबे$/, "नवें"), { kind: "num", value: i + 1 });
+  }
+});
 MARATHI_1_99.split(" ").forEach((w, i) =>
   add(w, { kind: "num", value: i + 1 }),
 );
@@ -91,6 +100,10 @@ for (const [w, v] of Object.entries({
   अट्ठासी: 88,
   अठासी: 88,
   नब्बे: 90,
+  पंचानबे: 95,
+  पंचानवे: 95,
+  बानवे: 92,
+  इक्यानवे: 91,
   चौसठ: 64,
   बावन्न: 52,
   पंचावन: 55,
@@ -341,7 +354,7 @@ const AMBIGUOUS = new Set([
 ]);
 
 function lookup(raw: string): Token | null {
-  const w = raw.toLowerCase();
+  const w = raw.toLowerCase().normalize("NFC");
   return LEXICON.get(w) ?? LEXICON.get(romanKey(w)) ?? null;
 }
 

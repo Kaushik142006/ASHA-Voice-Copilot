@@ -534,21 +534,24 @@ export default function FieldWorkspace() {
       );
     };
     /** "the month of pregnancy, BP and haemoglobin", in the visit language. */
-    const spokenFields = (list: Field[]) =>
-      joinList(
+    // Both BP numbers missing -> "BP"; only one -> name that number ("BP · lower number").
+    const spokenFields = (list: Field[]) => {
+      const bothBp = list.includes("systolic") && list.includes("diastolic");
+      return joinList(
         [
           ...new Set(
             list.map((f) =>
-              t(
-                (f === "systolic" || f === "diastolic"
-                  ? "voice_f_bp"
-                  : `voice_f_${f}`) as MessageKey,
-              ),
+              f === "systolic" || f === "diastolic"
+                ? bothBp
+                  ? t("voice_f_bp")
+                  : t(f)
+                : t(`voice_f_${f}` as MessageKey),
             ),
           ),
         ],
         locale,
       );
+    };
     const appendTranscript = (text: string) => {
       working = {
         ...working,
