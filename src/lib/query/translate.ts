@@ -2,9 +2,15 @@
 // Safety rule: every number must survive translation unchanged; otherwise the English answer is used.
 export type AnswerLanguage = "en" | "hi" | "mr" | "kn" | "ta";
 
-const numbers = (text: string) =>
-  (text.match(/\d+(?:[./]\d+)*/g) ?? []).sort().join("|");
+import { wordsToDigits } from "@/lib/field/numbers";
 
+const numbers = (text: string) =>
+  (wordsToDigits(text).match(/\d+(?:[./]\d+)*/g) ?? []).sort().join("|");
+
+/**
+ * Same numbers before and after translation. Number words and native digits count as digits:
+ * "and 1 more" -> "और एक और" is preserved; "Hb 8.2" -> "Hb 8" is not.
+ */
 export function numbersPreserved(source: string, translated: string) {
   return numbers(source) === numbers(translated);
 }

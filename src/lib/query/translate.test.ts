@@ -54,3 +54,9 @@ describe("enquiry answer translation (B21)", () => {
     expect(numbersPreserved("Hb 8.2", "Hb 8")).toBe(false);
   });
 });
+
+it("accepts a translation that writes a number as a word or in native digits", () => {
+  expect(numbersPreserved("Asha More and 1 more.", "आशा मोरे और एक और।")).toBe(true);
+  expect(numbersPreserved("4 Urgent, 3 Refer", "४ तत्काल, ३ संदर्भित")).toBe(true);
+  expect(numbersPreserved("4 Urgent", "पाँच तत्काल")).toBe(false);
+});
