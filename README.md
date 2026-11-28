@@ -79,3 +79,8 @@ Over 160 unit and route tests cover the risk rules, extraction, negation, number
 - Optional Bhashini speech-to-text: server settings and live-verification limits are in `docs/CONFIGURATION.md`.
 - `/anm/rules` contains source/page references and test IDs with clinician review clearly pending.
 - The dashboard response/coverage panel uses confirmed visits and first acknowledgements, with explicit date windows and denominators. These fictional process metrics are not measured health impact.
+
+
+### Pitch PDF
+
+The current one-page submission pitch is `docs/pitch/ASHA-Voice-Copilot-pitch.pdf`; its editable text source is `docs/pitch/pitch.html`. Rebuild with `python3 scripts/build-pitch-pdf.py` (requires ReportLab and Arial fonts; `--font-dir` selects their directory). It covers the problem, users, dependencies/failure plans and proposed launch. Reports have a separate **Print / PDF** action using the selected stored-record date range.
