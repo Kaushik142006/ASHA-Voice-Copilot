@@ -130,7 +130,11 @@ export function makeDemoSeed(asOf = new Date()): Snapshot {
     const person = beneficiaries[i % 25],
       worker = ashas.find((a) => a.id === person.asha_id)!;
     const at = new Date(
-      asOf.getTime() - ((i * 17) % 60) * 86400000 - (i % 12) * 3600000,
+      // 30 min before the seed time, so every seeded acknowledgement is already in the past.
+      asOf.getTime() -
+        1800000 -
+        ((i * 17) % 60) * 86400000 -
+        (i % 12) * 3600000,
     ).toISOString();
     const structured = {
       bp_systolic: i % 10 === 0 ? 162 : i % 10 < 3 ? 142 : 118,
@@ -163,24 +167,37 @@ export function makeDemoSeed(asOf = new Date()): Snapshot {
   }).sort((a, b) => b.visit_date.localeCompare(a.visit_date));
   const alerts = visits
     .filter((v) => v.risk_level !== "Normal")
-    .map((v, i) => ({
-      id: id("a1000000", i + 1),
-      visit_id: v.id,
-      level: v.risk_level as "Refer" | "Urgent",
-      status: i < 3 ? ("new" as const) : ("closed" as const),
-      acknowledged_by: i < 3 ? null : MOCK_ANM_ID,
-      acknowledged_at:
-        i < 3
+    .map((v, i) => {
+      // The 3 newest alerts stay open for the demo: urgent ones already acknowledged
+      // (still open), refer ones waiting. Acknowledgement takes 2–8 min for urgent
+      // and 10–45 min for refer, so the impact panel reflects a responsive ANM.
+      const urgent = v.risk_level === "Urgent";
+      const waiting = i < 3 && !urgent;
+      const ackMinutes = urgent ? 2 + ((i * 5) % 7) : 10 + ((i * 7) % 36);
+      return {
+        id: id("a1000000", i + 1),
+        visit_id: v.id,
+        level: v.risk_level as "Refer" | "Urgent",
+        status: waiting
+          ? ("new" as const)
+          : i < 3
+            ? ("acknowledged" as const)
+            : ("closed" as const),
+        acknowledged_by: waiting ? null : MOCK_ANM_ID,
+        acknowledged_at: waiting
           ? null
-          : new Date(new Date(v.created_at).getTime() + 300000).toISOString(),
-      escalate_at: new Date(
-        new Date(v.created_at).getTime() +
-          (v.risk_level === "Urgent" ? 10 : 1440) * 60000,
-      ).toISOString(),
-      created_at: v.created_at,
-      updated_at: v.created_at,
-      delivery_status: "not_configured" as const,
-    }));
+          : new Date(
+              new Date(v.created_at).getTime() + ackMinutes * 60000,
+            ).toISOString(),
+        escalate_at: new Date(
+          new Date(v.created_at).getTime() +
+            (v.risk_level === "Urgent" ? 10 : 1440) * 60000,
+        ).toISOString(),
+        created_at: v.created_at,
+        updated_at: v.created_at,
+        delivery_status: "not_configured" as const,
+      };
+    });
   return {
     facilities: [
       {
