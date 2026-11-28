@@ -71,6 +71,17 @@ describe("repository contract", () => {
       repo.updateAlert(a.id, "close", "c0000000-0000-0000-0000-000000000002"),
     ).rejects.toThrow("Supervisor");
   });
+  it("audit rows carry a UUID, the actor and before/after values", async () => {
+    const r = await repo.confirm(visit());
+    await repo.updateAlert(r.alert!.id, "acknowledge", MOCK_ANM_ID);
+    const row = (await repo.snapshot()).audit.find(
+      (x) => x.record_id === r.alert!.id,
+    )!;
+    expect(row.id).toMatch(/^[0-9a-f-]{36}$/);
+    expect(row.user_id).toBe(MOCK_ANM_ID);
+    expect((row.old_data as { status: string }).status).toBe("new");
+    expect((row.new_data as { status: string }).status).toBe("acknowledged");
+  });
   it("never silently falls back on a Supabase write error", async () => {
     const remote = new SupabaseRepository({
       rpc: vi
