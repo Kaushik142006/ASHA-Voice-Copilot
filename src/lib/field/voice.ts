@@ -1,39 +1,9 @@
 import { SYMPTOMS, type Field, type Locale, type Presence, type Symptom, type VisitInput } from "./types";
 import { languages } from "./i18n";
+import { wordsToDigits } from "./numbers";
 // Deliberately bounded local extractor, not a claim of general multilingual STT.
-const words: Record<string, string> = {
-  "एकशे पस्तीस": "135",
-  अठ्ठ्याऐंशी: "88",
-  सातवा: "7",
-  छठा: "6",
-  पाचवा: "5",
-  सात: "7",
-  सहावा: "6",
-  आठवा: "8",
-  आठ: "8",
-  दोन: "2",
-  दो: "2",
-  ಎಂಟನೇ: "8",
-  ಐದನೇ: "5",
-  ஐந்தாவது: "5",
-  எட்டு: "8",
-  இரண்டு: "2",
-  ಎಂಟು: "8",
-  ಎರಡು: "2",
-};
 export function normalizeNumbers(text: string): string {
-  let value = text.toLowerCase().replace(/[०-९೦-೯௦-௯]/g, (char) => {
-    const c = char.charCodeAt(0);
-    return String(
-      c >= 0x0be6 && c <= 0x0bef
-        ? c - 0x0be6
-        : c >= 0x0ce6 && c <= 0x0cef
-          ? c - 0x0ce6
-          : c - 0x0966,
-    );
-  });
-  for (const [word, num] of Object.entries(words))
-    value = value.replaceAll(word, num);
+  const value = wordsToDigits(text.toLowerCase());
   return value.replace(
     /(\d+)\s*(?:पॉइंट|पॉईंट|दशमलव|दशांश|point|decimal|ಪಾಯಿಂಟ್|புள்ளி)\s*(\d+)/g,
     "$1.$2",
@@ -56,6 +26,43 @@ export function classifyMention(before: string, after: string): Presence {
   if (NEGATED_VERB.test(after)) return "uncertain";
   return "present";
 }
+/** Ranges that make a spoken number believable for each field (not clinical thresholds). */
+export const PLAUSIBLE: Record<Field, [number, number]> = {
+  systolic: [60, 260],
+  diastolic: [30, 160],
+  hb: [3, 20],
+  gestation: [1, 10],
+};
+const inRange = (field: Field, v: number) => v >= PLAUSIBLE[field][0] && v <= PLAUSIBLE[field][1];
+function plausibleBp(sys: number, dia: number) {
+  return inRange("systolic", sys) && inRange("diastolic", dia) && sys > dia;
+}
+
+/**
+ * Read the answer to ONE guided question ("What is the upper BP number?").
+ * Accepts "140", "140 है", "ऊपर वाला एक सौ चालीस", "one forty", "BP 140 by 90" (fills both).
+ * Returns null when the answer holds no single believable value.
+ */
+export function answerForField(text: string, context: Field): Partial<VisitInput> | null {
+  const labelled = extractReadings(text).patch;
+  if (labelled[context] != null) return labelled;
+  if (context === "systolic" || context === "diastolic") {
+    const asBp = extractReadings(`BP ${text}`).patch;
+    if (asBp.systolic != null && asBp.diastolic != null) return asBp;
+  }
+  const numbers = [
+    ...new Set(
+      [...normalizeNumbers(text).matchAll(/\d+(?:\.\d+)?/g)]
+        .map((m) => Number(m[0]))
+        .filter((v) => inRange(context, v)),
+    ),
+  ];
+  if (numbers.length === 1) return { [context]: numbers[0] };
+  if (context === "systolic" && numbers.length === 2 && plausibleBp(numbers[0], numbers[1]))
+    return { systolic: numbers[0], diastolic: numbers[1] };
+  return null;
+}
+
 export function extractReadings(text: string): {
   patch: Partial<VisitInput>;
   unclear: Field[];
@@ -68,24 +75,34 @@ export function extractReadings(text: string): {
     if (unique.length === 1) patch[field] = unique[0];
     else if (unique.length > 1) unclear.push(field);
   };
-  const bp = [
-    ...input.matchAll(
-      /(?:\bbp\b|blood pressure|बीपी|रक्तदाब|रक्तचाप|ಬಿಪಿ|இரத்த அழுத்தம்)\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(?:by|upon|over|बाय|ಬೈ|பை|\/|पर)\s*(\d+(?:\.\d+)?)/g,
-    ),
-  ];
-  assign(
-    "systolic",
-    bp.map((m) => Number(m[1])),
-  );
-  assign(
-    "diastolic",
-    bp.map((m) => Number(m[2])),
-  );
+  // Labelled BP: "BP 140 by 90", "BP 140/90", "BP 140 90", "BP hai 140 aur 90", or just "BP 140".
+  const BP_LABEL = "(?:\\bbp\\b|b\\.p\\.?|blood pressure|बीपी|बी\\.पी\\.?|रक्तदाब|रक्तचाप|ಬಿಪಿ|இரத்த அழுத்தம்|பிபி)";
+  const BP_SEP = "(?:by|upon|over|on|बाय|ಬೈ|பை|\\/|पर|aur|और|आणि|ani|and|to|-|,)";
+  const FILLER = "(?:\\s*(?:is|was|hai|है|था|थी|होता|आहे|ahe|aahe|कितना|reading))*";
+  const pairs: [number, number][] = [];
+  const singles: number[] = [];
+  for (const m of input.matchAll(
+    new RegExp(`${BP_LABEL}${FILLER}\\s*[:=]?\\s*(\\d{2,3})(?:\\s*${BP_SEP}?\\s*(\\d{2,3}))?`, "gu"),
+  )) {
+    const sys = Number(m[1]);
+    const dia = m[2] ? Number(m[2]) : null;
+    if (dia !== null && plausibleBp(sys, dia)) pairs.push([sys, dia]);
+    else singles.push(sys);
+  }
+  // Unlabelled pair, only when clearly a BP: "130 by 85", "130/85".
+  if (!pairs.length && !singles.length)
+    for (const m of input.matchAll(/(?<![\d.])(\d{2,3})\s*(?:by|over|upon|बाय|ಬೈ|பை|\/)\s*(\d{2,3})(?![\d.])/gu)) {
+      const sys = Number(m[1]);
+      const dia = Number(m[2]);
+      if (plausibleBp(sys, dia)) pairs.push([sys, dia]);
+    }
+  assign("systolic", [...pairs.map((p) => p[0]), ...singles]);
+  assign("diastolic", pairs.map((p) => p[1]));
   assign(
     "hb",
     [
       ...input.matchAll(
-        /(?:\bhb\b|ha?emoglobin|हिमोग्लोबिन|हीमोग्लोबिन|ಹಿಮೋಗ್ಲೋಬಿನ್|ஹீமோகுளோபின்)\s*[:=]?\s*(\d+(?:\.\d+)?)/g,
+        /(?:\bhb\b|ha?emoglobin|हिमोग्लोबिन|हीमोग्लोबिन|एचबी|ಹಿಮೋಗ್ಲೋಬಿನ್|ஹீமோகுளோபின்)(?:\s*(?:is|was|hai|है|था|आहे|ahe|level))*\s*[:=]?\s*(\d+(?:\.\d+)?)/gu,
       ),
     ].map((m) => Number(m[1])),
   );
@@ -93,7 +110,7 @@ export function extractReadings(text: string): {
     "gestation",
     [
       ...input.matchAll(
-        /(\d+)\s*(?:months?|महिना|महिने|महीना|महीने|ತಿಂಗಳು|ತಿಂಗಳ|மாதம்|மாத)/g,
+        /(\d+)\s*(?:months?|mahine|mahina|maheene|mahinay|महिना|महिने|महीना|महीने|महिन्यांची|ತಿಂಗಳು|ತಿಂಗಳ|மாதம்|மாத)/gu,
       ),
     ].map((m) => Number(m[1])),
   );
@@ -505,14 +522,9 @@ export function mergeTranscript(
   context?: Field,
 ): VisitInput {
   let parsed = extractReadings(text);
-  const normalized = normalizeNumbers(text)
-    .trim()
-    .replace(/[.!?।]+$/, "");
-  if (context && /^\d+(?:\.\d+)?$/.test(normalized))
-    parsed = { patch: { [context]: Number(normalized) }, unclear: [] };
-  else if (context === "systolic" || context === "diastolic") {
-    if (!Object.keys(parsed.patch).length)
-      parsed = extractReadings(`BP ${text}`);
+  if (context) {
+    const answer = answerForField(text, context);
+    if (answer) parsed = { patch: { ...parsed.patch, ...answer }, unclear: parsed.unclear.filter((f) => !(f in answer)) };
   }
   const resolved = Object.keys(parsed.patch) as Field[];
   return {
@@ -558,16 +570,16 @@ export async function extractWithServer(
   context?: Field,
 ): Promise<VisitInput> {
   const local = mergeTranscript(current, text, context);
-  const normalized = normalizeNumbers(text)
-    .trim()
-    .replace(/[.!?।]+$/, "");
+  // Answer to a guided question already understood locally: no network round trip.
+  const answeredLocally =
+    !!context && local[context] !== null && !local.unclear.includes(context);
 
   if (
     !mediaRecorderSupported() ||
     typeof navigator === "undefined" ||
     !navigator.onLine ||
     typeof fetch !== "function" ||
-    (context && /^\d+(?:\.\d+)?$/.test(normalized))
+    answeredLocally
   ) {
     return local;
   }
@@ -576,7 +588,10 @@ export async function extractWithServer(
     const res = await fetch("/api/extract", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ transcript: text, language: locale }),
+      body: JSON.stringify({
+        transcript: context ? `${CONTEXT_HINT[context]}: ${text}` : text,
+        language: locale,
+      }),
     });
     if (!res.ok) return local;
 
@@ -589,6 +604,14 @@ export async function extractWithServer(
     return local;
   }
 }
+
+/** Tells the extractor which question the worker was answering. */
+const CONTEXT_HINT: Record<Field, string> = {
+  systolic: "BP upper (systolic) number",
+  diastolic: "BP lower (diastolic) number",
+  hb: "Haemoglobin (Hb) g/dL",
+  gestation: "Month of pregnancy",
+};
 
 export interface ServerFields {
   gestation_months?: number | null;
@@ -621,6 +644,13 @@ export function reconcileServerFields(
   if (typeof f.bp_systolic === "number") serverValues.systolic = f.bp_systolic;
   if (typeof f.bp_diastolic === "number") serverValues.diastolic = f.bp_diastolic;
   if (typeof f.hemoglobin === "number") serverValues.hb = f.hemoglobin;
+  // Answering one question: accept only that field (and the lower BP if both BP numbers were said).
+  if (context)
+    for (const field of Object.keys(serverValues) as Field[])
+      if (field !== context && !(context === "systolic" && field === "diastolic"))
+        delete serverValues[field];
+  for (const field of Object.keys(serverValues) as Field[])
+    if (!inRange(field, serverValues[field]!)) delete serverValues[field];
 
   for (const [field, value] of Object.entries(serverValues) as [Field, number][]) {
     const localRead = local[field] !== current[field] && local[field] !== null;

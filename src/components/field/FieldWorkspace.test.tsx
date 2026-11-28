@@ -144,3 +144,32 @@ it("completes a guided voice visit, asks only missing Hb, then saves on explicit
   });
   expect(data.visits[0].share).toBe("queued");
 });
+
+it("accepts spoken-word answers, asks only what is missing, and re-asks a misheard number once", async () => {
+  await act(async () => click(".field-demo-cases button"));
+  await act(async () =>
+    click(".field-identity-list + .field-identity-confirm + button"),
+  );
+  await act(async () => click(".field-mic"));
+  await act(async () => click("dialog .field-primary"));
+  const next = async (text: string) => {
+    await act(async () =>
+      spoken.at(-1)?.onend?.(new Event("end") as SpeechSynthesisEvent),
+    );
+    await reply(text);
+  };
+  // Only the upper BP number is said first: the next question must be the LOWER number.
+  await reply("सातवा महिना, BP एकशे पस्तीस");
+  expect(spoken.at(-1)?.text).not.toContain("वरचा");
+  const lowerQuestion = spoken.at(-1)?.text;
+  await next("अठ्ठ्याऐंशी आहे");
+  expect(spoken.at(-1)?.text).not.toBe(lowerQuestion);
+  expect(spoken.at(-1)?.text).toContain("हिमोग्लोबिन किती");
+  // A misheard answer gets one retry with a hint, not an endless loop.
+  await next("काय?");
+  expect(spoken.at(-1)?.text).toContain("फक्त आकडा");
+  await next("आठ पॉइंट दोन");
+  expect(host.querySelector(".field-review-fields")?.textContent).toContain("8.2");
+  expect(host.querySelector(".field-review-fields")?.textContent).toContain("135");
+  expect(host.querySelector(".field-review-fields")?.textContent).toContain("88");
+});

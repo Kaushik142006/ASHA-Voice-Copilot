@@ -4,7 +4,9 @@ import {
   confirmationReply,
   mergeTranscript,
   reconcileServerFields,
+  answerForField,
 } from "./voice";
+import { wordsToDigits } from "./numbers";
 import { scenarios } from "./demo";
 import { emptyInput } from "./types";
 import { evaluateVisit, toStructured } from "./risk";
@@ -189,5 +191,68 @@ describe("local and server extraction are reconciled safely", () => {
     const local = mergeTranscript(base, text);
     const out = reconcileServerFields(base, local, text, { symptoms: [] });
     expect(out.symptoms.severe_headache).toBe("present");
+  });
+});
+
+describe("spoken numbers", () => {
+  it.each([
+    ["एक सौ बावन बाय एक सौ चार", "152 बाय 104"],
+    ["ek sau tees by pachasi", "130 by 85"],
+    ["ek sau tees / pachaasi", "130 / 85"],
+    ["एकशे पस्तीस बाय अठ्ठ्याऐंशी", "135 बाय 88"],
+    ["one forty by ninety", "140 by 90"],
+    ["one hundred and forty", "140"],
+    ["pain and swelling", "pain and swelling"],
+  ])("%s → %s", (spoken, digits) => {
+    expect(wordsToDigits(spoken)).toBe(digits);
+  });
+  it("keeps ordinary words that only look like numbers", () => {
+    expect(wordsToDigits("do you have pain")).toBe("do you have pain");
+  });
+});
+
+describe("answers to a single guided question", () => {
+  it.each([
+    ["140", "systolic", { systolic: 140 }],
+    ["140 है", "systolic", { systolic: 140 }],
+    ["ऊपर वाला 140", "systolic", { systolic: 140 }],
+    ["upper number is one forty", "systolic", { systolic: 140 }],
+    ["एक सौ चालीस", "systolic", { systolic: 140 }],
+    ["BP 140 by 90", "systolic", { systolic: 140, diastolic: 90 }],
+    ["140 90", "systolic", { systolic: 140, diastolic: 90 }],
+    ["नब्बे", "diastolic", { diastolic: 90 }],
+    ["neeche wala 90 hai", "diastolic", { diastolic: 90 }],
+    ["nau point paanch", "hb", { hb: 9.5 }],
+    ["हीमोग्लोबिन 9.5 है", "hb", { hb: 9.5 }],
+    ["आठवां महीना", "gestation", { gestation: 8 }],
+  ] as const)("%s (%s)", (text, field, want) => {
+    expect(answerForField(text, field)).toMatchObject(want);
+  });
+  it("refuses answers with no believable value", () => {
+    expect(answerForField("पता नहीं", "systolic")).toBeNull();
+    expect(answerForField("14", "systolic")).toBeNull();
+  });
+  it("fills the field in the guided merge instead of asking again", () => {
+    const base = emptyInput(scenarios[0].patient);
+    const next = mergeTranscript(base, "ऊपर वाला एक सौ चालीस है", "systolic");
+    expect(next.systolic).toBe(140);
+    expect(next.unclear).not.toContain("systolic");
+  });
+});
+
+describe("first-utterance BP formats", () => {
+  it.each([
+    ["BP 140 by 90", 140, 90],
+    ["BP 140/90", 140, 90],
+    ["BP 140 90", 140, 90],
+    ["BP hai 140 aur 90", 140, 90],
+    ["बीपी एक सौ चालीस बाय नब्बे", 140, 90],
+    ["130 by 85, 8 mahine", 130, 85],
+  ])("%s", (text, sys, dia) => {
+    expect(extractReadings(text).patch).toMatchObject({ systolic: sys, diastolic: dia });
+  });
+  it("keeps the upper number when only it is said, so only the lower one is asked", () => {
+    expect(extractReadings("BP 140, Hb 9").patch).toMatchObject({ systolic: 140, hb: 9 });
+    expect(extractReadings("BP 140, Hb 9").patch.diastolic).toBeUndefined();
   });
 });

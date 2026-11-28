@@ -472,7 +472,9 @@ export default function FieldWorkspace() {
     if (!draft) return;
     let working = draft.input;
     const skipped = new Set<Field>();
-    let failedAttempts = 0;
+    // Misheard answers per question: re-ask once with a hint, then leave that field for typing.
+    const failures: Partial<Record<Field, number>> = {};
+    let retryHint = false;
     const listenFor = (context?: Field) => {
       if (epoch !== voiceEpoch.current) return;
       setListening(true);
@@ -499,27 +501,17 @@ export default function FieldWorkspace() {
             );
             setTranscribing(false);
             if (epoch !== voiceEpoch.current) return;
-            const changed =
-              fields.some((f) => working[f] !== next[f]) ||
-              JSON.stringify(working.symptoms) !==
-                JSON.stringify(next.symptoms);
             working = next;
             setDraft((prev) => (prev ? { ...prev, input: working } : prev));
-            if (
-              !changed &&
-              !(
-                context &&
-                next[context] !== null &&
-                !next.unclear.includes(context)
-              )
-            ) {
-              failedAttempts++;
-              if (failedAttempts >= 2) {
+            const answered =
+              !!context && next[context] !== null && !next.unclear.includes(context);
+            if (context && !answered) {
+              failures[context] = (failures[context] ?? 0) + 1;
+              if (failures[context]! >= 2) {
+                skipped.add(context);
                 setError("unclearAudio");
-                setVoicePrompt("");
-                return;
-              }
-            } else failedAttempts = 0;
+              } else retryHint = true;
+            }
           }
           setDraft((prev) => (prev ? { ...prev, input: working } : prev));
           setChecked(false);
@@ -532,7 +524,10 @@ export default function FieldWorkspace() {
                 assessment.invalid.includes(f)),
           );
           if (nextField) {
-            const question = t(`ask_${nextField}` as MessageKey);
+            const question = retryHint
+              ? `${t("ask_retry")} ${t(`ask_${nextField}` as MessageKey)}`
+              : t(`ask_${nextField}` as MessageKey);
+            retryHint = false;
             setVoicePrompt(question);
             const started = speak(question, locale, (played) => {
               setAudio(false);

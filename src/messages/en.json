@@ -276,6 +276,7 @@
     "voiceQuestion": "Are these details correct? Say yes to save, or say the reading to correct.",
     "voiceRetry": "Please say yes, no, or the complete reading to correct. Nothing was saved.",
     "ask_gestation": "What month of pregnancy? Say not measured if unavailable.",
+    "ask_retry": "Sorry, I didn't catch that. Please say just the number.",
     "ask_systolic": "What is the upper BP number?",
     "ask_diastolic": "What is the lower BP number?",
     "ask_hb": "What is the haemoglobin reading? Say not measured if unavailable.",
