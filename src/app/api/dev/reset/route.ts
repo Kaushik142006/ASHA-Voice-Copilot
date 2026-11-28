@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { mockStore } from "@/lib/db/mockStore";
+import { getRepository, RepositoryError } from "@/lib/db/repository";
 import { realtimeHub } from "@/lib/realtime/hub";
 
 /**
@@ -8,7 +8,9 @@ import { realtimeHub } from "@/lib/realtime/hub";
  */
 export async function POST() {
   try {
-    mockStore.reset();
+    const repo = getRepository();
+    await repo.reset();
+    const data = await repo.snapshot();
     realtimeHub.publish("ALERT_UPDATE", { reset: true });
 
     return NextResponse.json({
@@ -16,13 +18,16 @@ export async function POST() {
       message: "Mock store successfully reset to initial clean seed state.",
       timestamp: new Date().toISOString(),
       counts: {
-        visits: mockStore.visits.length,
-        alerts: mockStore.alerts.length,
-        beneficiaries: mockStore.beneficiaries.length,
+        visits: data.visits.length,
+        alerts: data.alerts.length,
+        beneficiaries: data.beneficiaries.length,
       },
     });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Reset failed";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json(
+      { error: message },
+      { status: err instanceof RepositoryError ? err.status : 500 },
+    );
   }
 }

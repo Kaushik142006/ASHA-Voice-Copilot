@@ -1,10 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { evaluateVisit } from "@/lib/risk";
-import { mockStore } from "@/lib/db/mockStore";
+import { getRepository, RepositoryError } from "@/lib/db/repository";
+import { enrichAlerts } from "@/lib/db/views";
 import { realtimeHub } from "@/lib/realtime/hub";
-import { createNotifyAdapter } from "@/lib/notify";
-import { MOCK_ANM_ID, Visit, Alert } from "@/lib/db/schema";
-import { supabase, isMockMode } from "@/lib/db";
+import { MOCK_ANM_ID, type Visit } from "@/lib/db/schema";
 import { z } from "zod";
 import { ExtractedFieldsSchema } from "@/lib/llm/schema";
 const ConfirmBody = z.object({
@@ -27,22 +26,9 @@ const ConfirmBody = z.object({
   confirmed_at: z.string().datetime(),
 });
 
-/**
- * POST /api/visits/confirm
- *
- * Idempotent by client_id.
- * 1. Validates that visit was confirmed by ASHA.
- * 2. Runs deterministic evaluateVisit(record) -> risk_level, risk_reasons, rule_version.
- *    (The LLM NEVER computes risk).
- * 3. Saves the confirmed visit.
- * 4. Creates an alert for Refer or Urgent.
- * 5. Writes an audit_log row.
- * 6. Dispatches notification via NotifyAdapter.
- * 7. Publishes real-time event to Supabase Realtime / In-Memory Event Hub.
- */
 export async function POST(req: NextRequest) {
   try {
-    const parsed = ConfirmBody.safeParse(await req.json());
+    const parsed = ConfirmBody.safeParse(await req.json().catch(() => null));
     if (!parsed.success)
       return NextResponse.json(
         {
@@ -51,77 +37,41 @@ export async function POST(req: NextRequest) {
         },
         { status: 400 },
       );
-    const {
-      client_id,
-      beneficiary_id,
-      beneficiary_name,
-      village_name,
-      asha_id,
-      language,
-      raw_transcript,
-      structured,
-      field_confidence,
-      corrections,
-      confirmed_at,
-    } = parsed.data;
-
-    // Check idempotency in mockStore
-    const existingVisit = mockStore.visits.find(
-      (v) => v.client_id === client_id,
-    );
-    if (existingVisit) {
-      const existingAlert = mockStore.alerts.find(
-        (a) => a.visit_id === existingVisit.id,
-      );
-      return NextResponse.json({
-        visit: existingVisit,
-        alert: existingAlert || null,
-        message: "Visit already confirmed (idempotent)",
-      });
-    }
-
-    // 1. Deterministic clinical risk evaluation (NEVER judged by LLM)
-    const riskResult = evaluateVisit({
-      bp_systolic: structured.bp_systolic,
-      bp_diastolic: structured.bp_diastolic,
-      hemoglobin: structured.hemoglobin,
-      gestation_months: structured.gestation_months,
-      symptoms: structured.symptoms || [],
-      fetal_movement: structured.fetal_movement,
-    });
-
-    // Resolve the identity explicitly selected by the worker. Never create a guessed patient.
-    const matches = mockStore.beneficiaries.filter((b) =>
-      beneficiary_id
-        ? b.id === beneficiary_id
-        : b.full_name.toLowerCase() === beneficiary_name?.toLowerCase(),
+    const input = parsed.data,
+      repo = getRepository(),
+      data = await repo.snapshot();
+    const matches = data.beneficiaries.filter((b) =>
+      input.beneficiary_id
+        ? b.id === input.beneficiary_id
+        : b.full_name.toLowerCase() === input.beneficiary_name?.toLowerCase(),
     );
     if (matches.length !== 1)
       return NextResponse.json(
         { error: "Choose an existing beneficiary explicitly" },
         { status: 400 },
       );
-    const beneficiary = matches[0];
-
-    // 3. Construct Visit Record
-    const visitId = crypto.randomUUID
-      ? crypto.randomUUID()
-      : `visit-${Date.now()}`;
-    const nowIso = new Date().toISOString();
-
+    const person = matches[0];
+    if (person.asha_id !== input.asha_id)
+      return NextResponse.json(
+        { error: "Beneficiary is not assigned to this ASHA" },
+        { status: 400 },
+      );
+    const structured = input.structured;
+    const riskResult = evaluateVisit(structured);
+    const now = new Date().toISOString();
     const visit: Visit = {
-      id: visitId,
-      client_id,
-      beneficiary_id: beneficiary.id,
-      asha_id,
-      visit_date: confirmed_at,
-      raw_transcript,
-      language,
+      id: crypto.randomUUID(),
+      client_id: input.client_id,
+      beneficiary_id: person.id,
+      asha_id: input.asha_id,
+      visit_date: input.confirmed_at,
+      raw_transcript: input.raw_transcript,
+      language: input.language,
       audio_path: null,
       structured,
-      field_confidence,
-      corrections,
-      confirmed_at,
+      field_confidence: input.field_confidence,
+      corrections: input.corrections,
+      confirmed_at: input.confirmed_at,
       risk_level: riskResult.level,
       assessment_incomplete:
         !!riskResult.incomplete ||
@@ -130,161 +80,78 @@ export async function POST(req: NextRequest) {
         structured.symptoms.includes("face_hands_swelling"),
       risk_reasons: riskResult.reasons,
       rule_version: riskResult.ruleVersion,
-      created_at: nowIso,
-      synced_at: nowIso,
+      created_at: now,
+      synced_at: now,
     };
-
-    mockStore.visits.unshift(visit);
-
-    // 4. Create Alert if Refer or Urgent (Never for unconfirmed records)
-    let alert: Alert | null = null;
-    if (riskResult.level === "Refer" || riskResult.level === "Urgent") {
-      const alertId = crypto.randomUUID
-        ? crypto.randomUUID()
-        : `alert-${Date.now()}`;
-      // Urgent alerts escalate in 10 minutes if unacknowledged; Refer in 24 hours
-      const escalationMinutes = riskResult.level === "Urgent" ? 10 : 1440;
-      const escalateAt = new Date(
-        Date.now() + escalationMinutes * 60 * 1000,
-      ).toISOString();
-
-      alert = {
-        id: alertId,
-        visit_id: visitId,
-        level: riskResult.level,
-        status: "new",
-        acknowledged_by: null,
-        acknowledged_at: null,
-        escalate_at: escalateAt,
-        created_at: nowIso,
-        updated_at: nowIso,
-      };
-
-      mockStore.alerts.unshift(alert);
-
-      // 5. Notify ANM via NotifyAdapter
-      const notifier = createNotifyAdapter();
-      try {
-        await notifier.send({
-          to: "ANM Sunanda Jadhav (+91 98220 12345)",
-          level: riskResult.level,
-          patientName: beneficiary.full_name,
-          visitId: visitId,
-          message: `High risk antenatal reading flagged: ${beneficiary.full_name} (${village_name}). Risk: ${riskResult.level}. BP: ${structured.bp_systolic}/${structured.bp_diastolic}, Hb: ${structured.hemoglobin}`,
-        });
-      } catch {
-        /* Visit remains saved; external delivery is not guaranteed in this demo. */
-      }
-    }
-
-    // 6. Write Audit Log
-    mockStore.auditLogs.push({
-      id: `audit-${Date.now()}`,
-      user_id: asha_id,
-      action: "VISIT_CONFIRMED",
-      table_name: "visits",
-      record_id: visitId,
-      created_at: nowIso,
-      details: { risk_level: riskResult.level, reasons: riskResult.reasons },
-    });
-
-    // 7. Supabase write if connected
-    if (!isMockMode && supabase) {
-      try {
-        await supabase.from("visits").insert(visit);
-        if (alert) {
-          await supabase.from("alerts").insert(alert);
-        }
-      } catch (dbErr) {
-        console.warn("Supabase insert fallback to in-memory store:", dbErr);
-      }
-    }
-
-    // 8. Publish Realtime Event
-    const enrichedAlerts = mockStore.getEnrichedAlerts();
-    const currentEnrichedAlert = alert
-      ? enrichedAlerts.find((a) => a.id === alert?.id)
+    const result = await repo.confirm(visit);
+    const alert = result.alert
+      ? (enrichAlerts(await repo.snapshot()).find(
+          (a) => a.id === result.alert!.id,
+        ) ?? null)
       : null;
-
-    realtimeHub.publish("VISIT_CONFIRMED", {
-      visit,
-      alert: currentEnrichedAlert,
-      kpis: {
-        totalVisits: mockStore.visits.length,
-        highRiskCount: mockStore.alerts.filter(
-          (a) => a.status === "new" || a.status === "acknowledged",
-        ).length,
-      },
-    });
-
-    mockStore.notifyListeners();
-
+    if (result.created)
+      realtimeHub.publish("VISIT_CONFIRMED", { visit: result.visit, alert });
     return NextResponse.json({
       success: true,
-      notification_status: "demo_alert_logged_no_sms_sent",
-      assessment_incomplete: riskResult.incomplete,
-      visit,
-      alert: currentEnrichedAlert,
-      riskResult,
+      created: result.created,
+      storage: repo.mode,
+      notification_status: result.alert?.delivery_status ?? "not_configured",
+      assessment_incomplete: result.visit.assessment_incomplete,
+      visit: result.visit,
+      alert,
+      riskResult: {
+        level: result.visit.risk_level,
+        reasons: result.visit.risk_reasons,
+        ruleVersion: result.visit.rule_version,
+        incomplete: result.visit.assessment_incomplete,
+      },
     });
-  } catch (error: unknown) {
-    const msg =
-      error instanceof Error ? error.message : "Failed to confirm visit";
-    return NextResponse.json({ error: msg }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json(
+      {
+        error:
+          error instanceof RepositoryError
+            ? error.message
+            : "Unable to save visit; retry with the same visit ID",
+      },
+      { status: error instanceof RepositoryError ? error.status : 500 },
+    );
   }
 }
-
-// Endpoint to acknowledge alert
+const UpdateBody = z.object({
+  alert_id: z.string().uuid(),
+  action: z.enum(["acknowledge", "refer", "close"]).default("acknowledge"),
+});
 export async function PATCH(req: NextRequest) {
   try {
-    const body = await req.json();
-    const { alert_id, action = "acknowledge" } = body;
-    if (!["acknowledge", "refer", "close"].includes(action))
-      return NextResponse.json({ error: "Invalid action" }, { status: 400 });
-
-    const alert = mockStore.alerts.find((a) => a.id === alert_id);
-    if (!alert) {
-      return NextResponse.json({ error: "Alert not found" }, { status: 404 });
-    }
-
-    const nowIso = new Date().toISOString();
-    if (action === "acknowledge") {
-      alert.status = "acknowledged";
-      alert.acknowledged_by = MOCK_ANM_ID;
-      alert.acknowledged_at = nowIso;
-      alert.updated_at = nowIso;
-    } else if (action === "refer") {
-      alert.status = "referred";
-      alert.updated_at = nowIso;
-    } else if (action === "close") {
-      alert.status = "closed";
-      alert.updated_at = nowIso;
-    }
-
-    mockStore.auditLogs.push({
-      id: `audit-${Date.now()}`,
-      user_id: MOCK_ANM_ID,
-      action: `ALERT_${action.toUpperCase()}`,
-      table_name: "alerts",
-      record_id: alert.id,
-      created_at: nowIso,
-      details: { status: alert.status },
-    });
-
-    // Publish realtime event to update ASHA result screen & dashboard
+    const parsed = UpdateBody.safeParse(await req.json().catch(() => null));
+    if (!parsed.success)
+      return NextResponse.json(
+        { error: "Valid alert and action required" },
+        { status: 400 },
+      );
+    const repo = getRepository(),
+      alert = await repo.updateAlert(
+        parsed.data.alert_id,
+        parsed.data.action,
+        MOCK_ANM_ID,
+      );
     realtimeHub.publish("ALERT_STATUS_CHANGED", {
       alert_id: alert.id,
       visit_id: alert.visit_id,
       status: alert.status,
       acknowledged_at: alert.acknowledged_at,
     });
-
-    mockStore.notifyListeners();
-
-    return NextResponse.json({ success: true, alert });
-  } catch (error: unknown) {
-    const msg =
-      error instanceof Error ? error.message : "Failed to update alert";
-    return NextResponse.json({ error: msg }, { status: 500 });
+    return NextResponse.json({ success: true, alert, storage: repo.mode });
+  } catch (error) {
+    return NextResponse.json(
+      {
+        error:
+          error instanceof RepositoryError
+            ? error.message
+            : "Unable to update alert",
+      },
+      { status: error instanceof RepositoryError ? error.status : 500 },
+    );
   }
 }
