@@ -1,0 +1,45 @@
+name: Verify keyless prototype
+on:
+  push:
+  pull_request:
+concurrency:
+  group: prototype-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install -g pnpm@11.25.0
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm lint
+      - run: pnpm build
+      - run: docker compose up --build -d
+        env:
+          SARVAM_API_KEY: ""
+          STT_PROVIDER: mock
+          LLM_PROVIDER: mock
+          TTS_PROVIDER: mock
+      - name: Check keyless main screen and demo server
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://localhost:3000/asha > /tmp/asha.html; then break; fi
+            sleep 2
+          done
+          test -s /tmp/asha.html
+          curl --fail --silent http://localhost:3000/anm/dashboard > /dev/null
+          curl --fail --silent http://localhost:3000/anm/enquiry > /dev/null
+          curl --fail --silent http://localhost:3000/api/anm/data > /tmp/anm.json
+          node -e "const fs=require('fs');const d=JSON.parse(fs.readFileSync('/tmp/anm.json','utf8'));if(!Array.isArray(d.visits))process.exit(1)"
+      - if: always()
+        run: docker compose logs --tail=40
+      - if: always()
+        run: docker compose down
