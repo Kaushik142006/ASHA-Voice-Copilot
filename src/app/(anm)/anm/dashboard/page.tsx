@@ -31,6 +31,7 @@ export default function AnmDashboardPage() {
     syncSuccessRate: 0,
   });
   const [loadError, setLoadError] = useState(false);
+  const [storage, setStorage] = useState<"memory" | "supabase" | null>(null);
   const [showToast, setShowToast] = useState<{
     message: string;
     level: string;
@@ -63,6 +64,7 @@ export default function AnmDashboardPage() {
       }
       if (data.visits) setVisits(data.visits);
       if (data.kpis) setKpis(data.kpis);
+      if (data.storage) setStorage(data.storage);
     } catch {
       setLoadError(true);
     }
@@ -158,8 +160,13 @@ export default function AnmDashboardPage() {
 
       <div className="space-y-6 max-w-[1400px] mx-auto">
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-          Demo workspace · fictional data · alerts are logged here; no SMS is
-          sent. Server demo records reset on restart.
+          Demo workspace · fictional data · alerts appear on this dashboard; no
+          SMS is sent.{" "}
+          {storage === "supabase"
+            ? "Records are saved in the database."
+            : storage === "memory"
+              ? "Records are kept in server memory and reset on restart."
+              : ""}
         </div>
         {loadError && (
           <div
