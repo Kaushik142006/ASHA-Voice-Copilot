@@ -26,15 +26,22 @@ export async function POST(req: NextRequest) {
           : new MockExtractAdapter();
 
     const result = await adapter.extract(transcript, language);
+    const usedProvider =
+      adapter instanceof SarvamExtractAdapter
+        ? "sarvam"
+        : adapter instanceof ClaudeExtractAdapter
+          ? "claude"
+          : "mock";
+    console.info("[/api/extract]", {
+      provider: usedProvider,
+      language,
+      transcriptLen: transcript.length,
+      fields: result.fields,
+    });
 
     return NextResponse.json({
       ...result,
-      provider:
-        adapter instanceof SarvamExtractAdapter
-          ? "sarvam"
-          : adapter instanceof ClaudeExtractAdapter
-            ? "claude"
-            : "mock",
+      provider: usedProvider,
     });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Entity Extraction Failed";

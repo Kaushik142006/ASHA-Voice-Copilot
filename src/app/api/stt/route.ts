@@ -36,6 +36,12 @@ export async function POST(req: NextRequest) {
     }
 
     const result = await transcribeWithFallback(audioBlob, language, preferredProvider);
+    console.info("[/api/stt]", {
+      provider: result.provider,
+      language,
+      bytes: audioBlob.size,
+      transcriptLen: result.transcript.length,
+    });
     return NextResponse.json(result);
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "STT Processing Failed";

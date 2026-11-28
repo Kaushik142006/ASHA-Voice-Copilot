@@ -210,11 +210,18 @@ export function stopPlayback() {
   }
 }
 
+export type ListenErrorReason =
+  | "permission"
+  | "empty"
+  | "network"
+  | "unsupported";
+
 export function listen(
   locale: Locale,
   onText: (text: string) => void,
   onEnd: () => void,
-  onError: () => void,
+  onError: (reason?: ListenErrorReason) => void,
+  onProcessing?: () => void,
 ): ListenHandle {
   if (mediaRecorderSupported()) {
     let aborted = false;
@@ -266,9 +273,10 @@ export function listen(
           });
           if (!blob.size) {
             onEnd();
-            onError();
+            onError("empty");
             return;
           }
+          onProcessing?.();
           try {
             const formData = new FormData();
             formData.append("audio", blob, "visit.webm");
@@ -283,21 +291,30 @@ export function listen(
             const transcript = (data.transcript || "").trim();
             onEnd();
             if (transcript) onText(transcript);
-            else onError();
+            else onError("empty");
           } catch {
             if (!aborted) {
               onEnd();
-              onError();
+              onError("network");
             }
           }
         };
 
         recorder.start(250);
-      } catch {
+      } catch (err: unknown) {
         releaseStream();
         if (!aborted) {
           onEnd();
-          onError();
+          const name = err instanceof Error ? err.name : "";
+          if (
+            name === "NotAllowedError" ||
+            name === "PermissionDeniedError" ||
+            name === "NotFoundError"
+          ) {
+            onError("permission");
+          } else {
+            onError("unsupported");
+          }
         }
       }
     };
@@ -308,6 +325,9 @@ export function listen(
       if (finished || aborted) return;
       finished = true;
       if (recorder && recorder.state !== "inactive") {
+        try {
+          recorder.requestData();
+        } catch {}
         recorder.stop();
       } else {
         releaseStream();
@@ -328,7 +348,7 @@ export function listen(
   const Constructor =
     window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!Constructor) {
-    onError();
+    onError("unsupported");
     return () => {};
   }
   const recognition = new Constructor();
@@ -341,14 +361,14 @@ export function listen(
       if (event.results[i].isFinal)
         text += event.results[i][0].transcript + " ";
     if (text.trim()) onText(text.trim());
-    else onError();
+    else onError("empty");
   };
-  recognition.onerror = () => onError();
+  recognition.onerror = () => onError("unsupported");
   recognition.onend = onEnd;
   try {
     recognition.start();
   } catch {
-    onError();
+    onError("unsupported");
   }
   const stop: ListenHandle = () => recognition.stop();
   stop.abort = () => recognition.abort();

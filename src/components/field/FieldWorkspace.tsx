@@ -65,6 +65,7 @@ import {
   speak,
   speechSupported,
   stopPlayback,
+  type ListenErrorReason,
   type ListenHandle,
 } from "@/lib/field/voice";
 
@@ -210,6 +211,7 @@ export default function FieldWorkspace() {
   const [correctValue, setCorrectValue] = useState("");
   const [correctionText, setCorrectionText] = useState("");
   const [listening, setListening] = useState(false);
+  const [transcribing, setTranscribing] = useState(false);
   const [speechConsent, setSpeechConsent] = useState(false);
   const [audio, setAudio] = useState(false);
   const [audioNotice, setAudioNotice] = useState("");
@@ -325,7 +327,21 @@ export default function FieldWorkspace() {
     stopMic.current = null;
     stopPlayback();
     setListening(false);
+    setTranscribing(false);
     setAudio(false);
+  };
+  const handleListenError = (reason?: ListenErrorReason) => {
+    setListening(false);
+    setTranscribing(false);
+    if (reason === "permission") {
+      setError(
+        "Microphone permission was blocked by this browser. Allow mic access or open http://localhost:3000/asha in Chrome/Firefox.",
+      );
+    } else if (reason === "empty") {
+      setError("unclearAudio");
+    } else {
+      setError("micUnavailable");
+    }
   };
   const navigate = (next: typeof view) => {
     stopVoice();
@@ -442,13 +458,12 @@ export default function FieldWorkspace() {
       stopMic.current = listen(
         locale,
         (text) => {
+          setTranscribing(false);
           if (epoch === voiceEpoch.current) setCorrectionText(text);
         },
         () => setListening(false),
-        () => {
-          setListening(false);
-          setError("micUnavailable");
-        },
+        handleListenError,
+        () => setTranscribing(true),
       );
       return;
     }
@@ -472,6 +487,7 @@ export default function FieldWorkspace() {
               unclear: working.unclear.filter((f) => f !== context),
             };
             skipped.add(context);
+            setTranscribing(false);
           } else {
             const next = await extractWithServer(
               working,
@@ -479,11 +495,14 @@ export default function FieldWorkspace() {
               locale,
               context,
             );
+            setTranscribing(false);
             if (epoch !== voiceEpoch.current) return;
             const changed =
               fields.some((f) => working[f] !== next[f]) ||
               JSON.stringify(working.symptoms) !==
                 JSON.stringify(next.symptoms);
+            working = next;
+            setDraft((prev) => (prev ? { ...prev, input: working } : prev));
             if (
               !changed &&
               !(
@@ -499,7 +518,6 @@ export default function FieldWorkspace() {
                 return;
               }
             } else failedAttempts = 0;
-            working = next;
           }
           setDraft((prev) => (prev ? { ...prev, input: working } : prev));
           setChecked(false);
@@ -525,7 +543,6 @@ export default function FieldWorkspace() {
             setAudio(started);
             if (!started) {
               setAudioNotice("noVoice");
-              setError("micUnavailable");
             }
           } else {
             autoReview.current = true;
@@ -536,10 +553,8 @@ export default function FieldWorkspace() {
           }
         },
         () => setListening(false),
-        () => {
-          setListening(false);
-          setError("micUnavailable");
-        },
+        handleListenError,
+        () => setTranscribing(true),
       );
     };
     setVoicePrompt(t("speakNaturally"));
@@ -640,6 +655,7 @@ export default function FieldWorkspace() {
       stopMic.current = listen(
         locale,
         (reply) => {
+          setTranscribing(false);
           if (epoch !== voiceEpoch.current) return;
           const answer = confirmationReply(reply);
           if (answer === "yes") {
@@ -662,10 +678,8 @@ export default function FieldWorkspace() {
           }
         },
         () => setListening(false),
-        () => {
-          setListening(false);
-          setError("micUnavailable");
-        },
+        handleListenError,
+        () => setTranscribing(true),
       );
     });
     setAudio(started);
@@ -890,7 +904,7 @@ export default function FieldWorkspace() {
           {error && (
             <div className="field-error" role="alert">
               <AlertTriangle size={19} />
-              {t(error as MessageKey)}
+              {t(error as MessageKey) || error}
               <button
                 className="field-icon"
                 aria-label={t("close")}
@@ -1159,12 +1173,23 @@ export default function FieldWorkspace() {
                       <div className="field-capture-card">
                         <button
                           className={`field-mic ${listening ? "listening" : ""}`}
+                          disabled={transcribing}
                           onClick={() => mic()}
                           aria-label={t(listening ? "stopMic" : "startMic")}
                         >
-                          {listening ? <Square size={29} /> : <Mic size={32} />}
+                          {transcribing ? (
+                            <Loader2 className="field-spin" size={29} />
+                          ) : listening ? (
+                            <Square size={29} />
+                          ) : (
+                            <Mic size={32} />
+                          )}
                         </button>
-                        <h2>{t(listening ? "listening" : "startMic")}</h2>
+                        <h2>
+                          {transcribing
+                            ? "Processing speech…"
+                            : t(listening ? "listening" : "startMic")}
+                        </h2>
                         <p>{t("speakNaturally")}</p>
                         {voicePrompt && (
                           <p className="field-info" role="status">
