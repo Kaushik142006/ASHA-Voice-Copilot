@@ -35,6 +35,21 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(result);
     }
 
+    // Real audio must never get a canned demo transcript: refuse when no real provider is configured.
+    const realProviderConfigured = Boolean(
+      process.env.SARVAM_API_KEY || process.env.OPENAI_API_KEY || process.env.WISPR_FLOW_API_KEY,
+    );
+    if (!realProviderConfigured) {
+      return NextResponse.json(
+        {
+          error:
+            "No speech-to-text provider is configured. Set SARVAM_API_KEY in .env (see docs/CONFIGURATION.md).",
+          provider: "none",
+        },
+        { status: 503 },
+      );
+    }
+
     const result =
       preferredProvider.toLowerCase() === "sarvam" && process.env.SARVAM_API_KEY
         ? await new SarvamSttAdapter().transcribe(audioBlob, language)

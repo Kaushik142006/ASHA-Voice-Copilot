@@ -1,6 +1,6 @@
 # ASHA Voice Copilot
 
-A working hackathon prototype for recording a pregnancy visit during an ASHA home visit. It opens without accounts, secret keys or an `.env` file. Use **fictional information only**: this demo has no authentication and is not ready for patient care.
+A working hackathon prototype for recording a pregnancy visit during an ASHA home visit. It opens without accounts, secret keys or an `.env` file; add a Sarvam AI key to turn on voice recording in Indian languages ([setup](#configure-sarvam-ai-voice)). Use **fictional information only**: this demo has no authentication and is not ready for patient care.
 
 ## Start with one command
 
@@ -31,6 +31,15 @@ pnpm start
 
 Only the production preview registers the offline service worker. Use localhost or HTTPS for microphone access and service workers. Opening an HTTP LAN address on an Android phone does not provide a secure microphone context.
 
+## Configure Sarvam AI (voice)
+
+```sh
+cp .env.example .env    # then set SARVAM_API_KEY=...
+pnpm dev                # restart after editing .env
+```
+
+With a key, the ASHA screen records speech and sends it to Sarvam for transcription (`saaras:v4`, code-mixed Hindi/Marathi/Kannada/Tamil/English), reads readings back with a Sarvam voice (`bulbul:v3`), and the ANM enquiry page answers spoken or typed questions. Sarvam only converts speech to text, text to fields and questions to search filters; **risk levels always come from the deterministic rule engine**. Without a key, voice recording reports that it is not configured and everything else still works. Full guide, checks and troubleshooting: [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
+
 ## What works
 
 - Responsive ASHA home, patient selection with household details, visit capture, read-back, targeted correction, explicit confirmation, results and visit history.
@@ -60,7 +69,7 @@ See [DEMO_CHECKLIST.md](DEMO_CHECKLIST.md) for a demo under three minutes, [FRON
 
 ## Data and dependencies
 
-The new ASHA screen uses React, Next.js, Dexie/IndexedDB, the browser's speech APIs and a bounded local extractor. It does not need a paid model. No confidence percentages are invented for browser transcripts. Legacy provider adapters and development pages remain in the repository; they are not evidence of verified Wispr, Sarvam, Whisper, LLM or SMS integration in the new worker flow.
+The ASHA screen uses React, Next.js, Dexie/IndexedDB and, when configured, Sarvam AI for speech-to-text, read-back and extraction, combined with a bounded local extractor. When the local extractor and Sarvam disagree, the field is asked again rather than chosen silently. No confidence percentages are invented. Wispr, Whisper, Claude and SMS adapters remain in the repository but are not part of the tested worker flow.
 
 The server demo store is shared across routes in one Node process. It resets when that process restarts and is unsuitable for multiple server replicas. Browser records survive a server restart, but already received records are not automatically replayed into a reset server. Use a durable authenticated database before a pilot. A public deployment must continue to use fictional data.
 

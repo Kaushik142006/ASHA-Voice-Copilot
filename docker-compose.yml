@@ -6,10 +6,12 @@ services:
     environment:
       NODE_ENV: production
       HOSTNAME: 0.0.0.0
-      STT_PROVIDER: mock
-      LLM_PROVIDER: mock
-      TTS_PROVIDER: mock
-      NOTIFY_PROVIDER: mock
+      # Read from .env in this folder when present (see docs/CONFIGURATION.md); mock otherwise.
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      STT_PROVIDER: ${STT_PROVIDER:-mock}
+      LLM_PROVIDER: ${LLM_PROVIDER:-mock}
+      TTS_PROVIDER: ${TTS_PROVIDER:-mock}
+      NOTIFY_PROVIDER: ${NOTIFY_PROVIDER:-mock}
     healthcheck:
       test:
         [

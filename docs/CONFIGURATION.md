@@ -1,0 +1,95 @@
+# Configuring API keys
+
+The app runs without any key: prepared transcripts, typed entry, the rule engine, the ANM dashboard and the enquiry page (rule-based) all work. **Voice recording, the Sarvam read-back voice and Sarvam-powered extraction and questions need a Sarvam AI key.**
+
+## 1. Get a Sarvam key
+
+1. Sign in at <https://dashboard.sarvam.ai>.
+2. Open **API Keys** and create a key.
+3. Share it with teammates privately (password manager or direct message). **Never commit it, paste it in an issue, or put it in a `NEXT_PUBLIC_` variable** — those are sent to the browser.
+
+## 2. Create `.env`
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env`:
+
+```dotenv
+SARVAM_API_KEY=sk_...your key...
+STT_PROVIDER=sarvam
+TTS_PROVIDER=sarvam
+LLM_PROVIDER=sarvam
+```
+
+`.env` is in `.gitignore`. Restart the server after any change (`Ctrl+C`, then `pnpm dev`) — Next.js reads `.env` only at start.
+
+| Variable | Used by | Without it |
+|---|---|---|
+| `SARVAM_API_KEY` | all Sarvam calls (server side only) | voice recording returns "not configured"; everything else works |
+| `STT_PROVIDER=sarvam` | `/api/stt` — speech → text (model `saaras:v4`, code-mixed) | — |
+| `TTS_PROVIDER=sarvam` | `/api/tts` — read-back voice (`bulbul:v3`) | browser voice, if one is installed for the language |
+| `LLM_PROVIDER=sarvam` | `/api/extract` (spoken visit → fields) and `/api/query` (ANM question → search filter) | built-in rule parsers |
+
+Sarvam never decides the risk level. Risk always comes from the deterministic rule engine in `src/lib/risk/`.
+
+## 3. Check the key works
+
+Start the app (`pnpm dev`), then in another terminal:
+
+```bash
+curl -s -H 'Content-Type: application/json' \
+  -d '{"transcript":"BP ek sau tees by pachasi, bleeding nahi hai","language":"hi"}' \
+  localhost:3000/api/extract
+```
+
+Expect `"provider":"sarvam"` and `"bp_systolic":130,"bp_diastolic":85`.
+
+```bash
+curl -s -H 'Content-Type: application/json' \
+  -d '{"question":"Urgent cases in Shirur this week"}' \
+  localhost:3000/api/query
+```
+
+Expect `"parser":"sarvam"` and an answer built from visit records.
+
+Text-to-speech, then speech-to-text on the result (a full round trip):
+
+```bash
+curl -s -H 'Content-Type: application/json' -d '{"text":"बीपी एक सौ बावन बाय एक सौ चार","language":"hi"}' localhost:3000/api/tts \
+  | python3 -c "import sys,json,base64; open('check.wav','wb').write(base64.b64decode(json.load(sys.stdin)['audioBase64']))"
+curl -s -F audio=@check.wav -F language=hi localhost:3000/api/stt
+```
+
+Expect a transcript such as `BP 152/104`.
+
+Optional Python check (needs `pip install sarvamai`): `python3 scripts/sarvam_check.py`.
+
+## 4. Test voice in the browser
+
+- Use **Chrome** (desktop or Android). The microphone only works on `http://localhost` or **HTTPS**.
+- On a phone, `http://192.168.x.x:3000` silently blocks the microphone. Use one of:
+  - `pnpm dev --experimental-https` and open `https://<laptop-ip>:3000` (accept the certificate warning), or
+  - a tunnel such as `ngrok http 3000`.
+- `public/demo-audio/*.wav` contain test tones, not speech; Sarvam correctly returns an empty transcript for them. Record real clips to test.
+
+## 5. Docker
+
+`docker compose up --build` reads the same `.env` from the project folder. With no `.env`, every provider defaults to `mock`.
+
+## Troubleshooting
+
+| Symptom | Check |
+|---|---|
+| "Speech service unavailable" | Server terminal: a `[/api/stt]` line with an error. `503 … not configured` means `SARVAM_API_KEY` is missing or the server wasn't restarted. |
+| `Sarvam STT failed (401/403)` | Key is wrong, expired or out of credits. |
+| Mic button does nothing / permission error | Not on localhost or HTTPS; or browser mic permission is blocked (lock icon → Microphone → Allow). |
+| Read-back is silent | `TTS_PROVIDER` isn't `sarvam` and no browser voice exists for that language. |
+| `/api/query` says `"parser":"rules"` | `LLM_PROVIDER` isn't `sarvam`, or the call failed — `parserError` in the response says why. |
+
+## Security notes
+
+- The key is used only in server route handlers (`src/app/api/*`). It is never sent to the browser.
+- Audio is sent to Sarvam for transcription and not stored by this app. Use **fictional data only**; this prototype has no login or encryption at rest.
+- Each request spends Sarvam credits. Don't expose a keyed dev server publicly for long (stop ngrok after testing).
