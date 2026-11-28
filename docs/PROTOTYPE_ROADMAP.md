@@ -218,7 +218,7 @@ Severity: 🔴 critical (breaks the demo or loses credibility), 🟠 high, 🟡 
 - [ ] **7.5** An impact panel on the dashboard (real data only): time from visit to ANM acknowledgement, the share of urgent alerts acknowledged within 10 minutes, and coverage.
 
 ### Phase 8: Deployment, documentation and demo (≈2–3 h) 🟠
-- [ ] **8.1** Deploy to Vercel with the Supabase environment variables. Use a custom subdomain if free. Seed the demo data, and keep an `admin` "Reset demo" button.
+- [x] **8.1** Deploy to Vercel with the Supabase environment variables. Use a custom subdomain if free. Seed the demo data, and keep an `admin` "Reset demo" button.
 - [x] **8.2** Update `README.md`, `ARCHITECTURE.md` (with a Mermaid diagram of the flow above), `KNOWN_LIMITS.md`, `DEMO_CHECKLIST.md` and `docs/CONFIGURATION.md` (Supabase and Telegram setup). Remove any claim that isn't true.
 - [x] **8.3** Demo script, 3 minutes:
   1. Hindi urgent visit on a phone.
@@ -233,7 +233,7 @@ Severity: 🔴 critical (breaks the demo or loses credibility), 🟠 high, 🟡 
   - prepared transcripts as one-tap buttons;
   - a local `pnpm start` with a seeded database in case of a network failure.
 - [x] **8.5** A one-page pitch PDF: problem, how it works, safety principles, free-tier cost per ASHA per month, pilot plan (50 ASHAs, 1 PHC, 8 weeks) and next steps (Bhashini, ABDM, SMS DLT).
-- *Status:* 8.2–8.5 done 2026-11-28. Docs rewritten to match the code; the demo script uses the rules page and Reports instead of FHIR/rule matrix (Phase 7 not built); pitch at `docs/pitch/ASHA-Voice-Copilot-pitch.pdf` (cost is an estimate from Sarvam list prices). 8.1 Vercel deploy needs the user's Vercel account.
+- *Status:* 8.2–8.5 done 2026-11-28. Docs rewritten to match the code; the demo script uses the rules page and Reports instead of FHIR/rule matrix (Phase 7 not built); pitch at `docs/pitch/ASHA-Voice-Copilot-pitch.pdf` (cost is an estimate from Sarvam list prices). 8.1 deployed 2026-11-28 at https://asha-voice-copilotai.vercel.app (Supabase + Sarvam + Telegram); checked: sign-in guards, ASHA scoping, urgent visit → Telegram sent in about 3 s, acknowledge, dashboard. Not yet checked: Android microphone over HTTPS.
 
 ---
 
