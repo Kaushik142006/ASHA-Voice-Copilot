@@ -27,9 +27,11 @@ export function classifyMention(before: string, after: string): Presence {
   return "present";
 }
 /** Ranges that make a spoken number believable for each field (not clinical thresholds). */
+// Must stay within the server schema (StructuredVisitSchema in src/lib/db/schema.ts),
+// or a confirmed visit could never sync.
 export const PLAUSIBLE: Record<Field, [number, number]> = {
-  systolic: [60, 260],
-  diastolic: [30, 160],
+  systolic: [60, 250],
+  diastolic: [40, 150],
   hb: [3, 20],
   gestation: [1, 10],
 };
