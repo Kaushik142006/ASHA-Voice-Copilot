@@ -959,6 +959,15 @@ export default function FieldWorkspace() {
             {formatDate(v.at, locale)} · BP {v.input.systolic ?? "—"}/
             {v.input.diastolic ?? "—"} · Hb {v.input.hb ?? "—"}
           </small>
+          {/* The ANM's response, visible without opening the visit. */}
+          {v.anmStatus && v.anmStatus !== "new" && (
+            <small className="field-anm-status">
+              <CheckCircle2 size={13} />
+              {t(`anm_${v.anmStatus}` as MessageKey)}
+              {v.acknowledgedAt &&
+                ` · ${new Date(v.acknowledgedAt).toLocaleTimeString(`${locale}-IN`, { hour: "2-digit", minute: "2-digit" })}`}
+            </small>
+          )}
         </span>
         <Badge risk={v.risk} t={t} />
         <ChevronRight size={17} />

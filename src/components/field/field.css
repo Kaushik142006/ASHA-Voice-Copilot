@@ -1311,6 +1311,14 @@
   font-size: 12px;
   font-weight: 500;
 }
+.field-anm-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 3px;
+  color: var(--f-green) !important;
+  font-weight: 600;
+}
 .field-complaints .field-muted {
   margin: 0 0 4px;
   font-size: 12px;
