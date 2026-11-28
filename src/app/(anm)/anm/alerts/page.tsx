@@ -29,8 +29,8 @@ export default function AlertsInboxPage() {
       });
       const data = await res.json();
       if (data.alerts) setAlerts(data.alerts);
-    } catch (e) {
-      console.error(e);
+    } catch {
+      // Keep the last list; the next live change or poll retries.
     }
   };
 

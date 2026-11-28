@@ -1,41 +1,33 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import dynamic from "next/dynamic";
+import "leaflet/dist/leaflet.css";
 import { AppShell } from "@/components/ui/AppShell";
 import { RiskBadge } from "@/components/ui/RiskBadge";
 import type { EnrichedAlert } from "@/lib/db/mockStore";
 import { CaseDetailDrawer } from "@/components/anm/CaseDetailDrawer";
-import { villagePins, type VillagePin } from "@/lib/anm/stats";
+import { villagePins } from "@/lib/anm/stats";
 import { useAnmData } from "@/lib/anm/useAnmData";
 
 const COLOR = {
-  Urgent: "bg-red-600 ring-red-200",
-  Refer: "bg-amber-500 ring-amber-200",
-  Normal: "bg-green-500 ring-green-100",
+  Urgent: "bg-red-600",
+  Refer: "bg-amber-500",
+  Normal: "bg-green-500",
 } as const;
 
-/** Places villages by their stored lat/lng inside the panel (no map tiles needed offline). */
-function project(pins: VillagePin[]) {
-  const pts = pins.filter((p) => p.lat !== null && p.lng !== null);
-  const lats = pts.map((p) => p.lat!),
-    lngs = pts.map((p) => p.lng!);
-  const [minLat, maxLat, minLng, maxLng] = [
-    Math.min(...lats),
-    Math.max(...lats),
-    Math.min(...lngs),
-    Math.max(...lngs),
-  ];
-  const span = (a: number, b: number) => b - a || 1;
-  return new Map(
-    pts.map((p) => [
-      p.id,
-      {
-        left: 12 + (76 * (p.lng! - minLng)) / span(minLng, maxLng),
-        top: 15 + (65 * (maxLat - p.lat!)) / span(minLat, maxLat),
-      },
-    ]),
-  );
-}
+// Leaflet needs the browser (window), so the map loads client-side only.
+const VillageMap = dynamic(
+  () => import("@/components/anm/VillageMap").then((m) => m.VillageMap),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="w-full h-full flex items-center justify-center text-xs text-gray-500">
+        Loading map…
+      </div>
+    ),
+  },
+);
 
 export default function VisitMapPage() {
   const { data, error, stale, reload } = useAnmData();
@@ -46,11 +38,10 @@ export default function VisitMapPage() {
   const [actionError, setActionError] = useState("");
 
   const pins = useMemo(() => (data ? villagePins(data) : []), [data]);
-  const pos = useMemo(() => project(pins), [pins]);
   const current =
     pins.find((p) => p.id === active) ??
     [...pins].sort((a, b) => b.open.length - a.open.length)[0];
-  const unplaced = pins.filter((p) => !pos.has(p.id));
+  const unplaced = pins.filter((p) => p.lat == null || p.lng == null);
 
   const act = async (action: "acknowledge" | "refer" | "close") => {
     if (!selectedAlert) return;
@@ -95,40 +86,18 @@ export default function VisitMapPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1 min-h-0">
           <div className="lg:col-span-8 min-h-[360px] bg-[#E6F3F2] rounded-3xl border border-teal-100 shadow-card relative overflow-hidden">
-            {pins.map((p) => {
-              const at = pos.get(p.id);
-              if (!at) return null;
-              const urgent = p.open.filter((a) => a.level === "Urgent").length;
-              return (
-                <button
-                  key={p.id}
-                  onClick={() => setActive(p.id)}
-                  style={{ left: `${at.left}%`, top: `${at.top}%` }}
-                  className="absolute -translate-x-1/2 -translate-y-full flex flex-col items-center z-20"
-                >
-                  <span
-                    className={`bg-white rounded-xl shadow-md border p-1.5 mb-1 text-left ${
-                      current?.id === p.id
-                        ? "border-teal-700"
-                        : "border-gray-200"
-                    }`}
-                  >
-                    <span className="text-xs font-bold text-gray-900 block">
-                      {p.name}
-                    </span>
-                    <span className="text-[10px] font-semibold text-gray-600">
-                      {p.open.length
-                        ? `${p.open.length} open${urgent ? ` · ${urgent} urgent` : ""}`
-                        : "No open alerts"}
-                    </span>
-                  </span>
-                  <span
-                    className={`w-4 h-4 rounded-full ring-4 ${COLOR[p.level]}`}
-                  />
-                </button>
-              );
-            })}
-            <div className="absolute bottom-4 left-4 flex items-center gap-4 bg-white/90 px-4 py-2 rounded-2xl border border-gray-100 text-xs font-semibold text-gray-700">
+            <VillageMap
+              pins={pins}
+              selectedId={current?.id ?? null}
+              onSelect={setActive}
+            />
+            <span className="absolute top-4 right-4 z-[500] flex items-center gap-1.5 bg-white/95 px-3 py-1 rounded-full border border-gray-100 text-[11px] font-bold text-teal-800">
+              <span
+                className={`w-2 h-2 rounded-full ${stale ? "bg-amber-500" : "bg-green-500 animate-pulse"}`}
+              />
+              {stale ? "Reconnecting" : "Live"}
+            </span>
+            <div className="absolute bottom-4 left-4 z-[500] flex items-center gap-4 bg-white/90 px-4 py-2 rounded-2xl border border-gray-100 text-xs font-semibold text-gray-700">
               {(["Normal", "Refer", "Urgent"] as const).map((l) => (
                 <span key={l} className="flex items-center gap-1.5">
                   <span
@@ -139,7 +108,7 @@ export default function VisitMapPage() {
               ))}
             </div>
             {unplaced.length > 0 && (
-              <p className="absolute top-4 left-4 text-[11px] text-gray-500 bg-white/90 rounded-xl px-3 py-1">
+              <p className="absolute top-4 left-4 z-[500] text-[11px] text-gray-500 bg-white/90 rounded-xl px-3 py-1">
                 No location stored: {unplaced.map((p) => p.name).join(", ")}
               </p>
             )}
