@@ -159,3 +159,28 @@ it("shows ANM acknowledgement only after reading a real server status and closes
     handled: true,
   });
 });
+
+it("uploads a visit saved while another upload is still running", async () => {
+  let release!: () => void;
+  const gate = new Promise<void>((r) => (release = r));
+  const calls: string[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (_url: string, init: RequestInit) => {
+      calls.push(JSON.parse(String(init.body)).client_id);
+      if (calls.length === 1) await gate;
+      return new Response(JSON.stringify({ visit: { id: "v" } }), { status: 200 });
+    }),
+  );
+  const first = visit();
+  const second = visit();
+  await commitVisit(first);
+  const running = syncVisits();
+  await new Promise((r) => setTimeout(r, 20));
+  await commitVisit(second);
+  const queuedRun = syncVisits();
+  release();
+  await running;
+  await queuedRun;
+  expect(calls).toEqual([first.clientId, second.clientId]);
+});

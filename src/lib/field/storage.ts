@@ -106,8 +106,21 @@ export async function commitVisit(visit: Visit) {
   return visit;
 }
 let syncing: Promise<number> | null = null;
+let queued: Promise<number> | null = null;
+/**
+ * Upload confirmed visits. A call made while an upload is running (a visit saved during the
+ * 15 s background poll) runs again right after it, so the new visit is never left for the next poll.
+ */
 export function syncVisits(): Promise<number> {
-  if (syncing) return syncing;
+  if (syncing) {
+    queued ??= syncing
+      .catch(() => 0)
+      .then(() => {
+        queued = null;
+        return syncVisits();
+      });
+    return queued;
+  }
   syncing = (async () => {
     let count = 0;
     const rows = await offlineDb.visits
