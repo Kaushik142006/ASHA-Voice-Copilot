@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
 import { POST } from "./route";
 import { mockStore } from "@/lib/db/mockStore";
+import { COOKIE, signSession } from "@/lib/auth/session";
 vi.mock("@/lib/notify", () => ({
   createNotifyAdapter: () => ({
     send: vi.fn().mockResolvedValue({ success: true }),
@@ -20,18 +21,33 @@ const body = () => ({
   },
   confirmed_at: new Date().toISOString(),
 });
-const req = (data: unknown) =>
+const ASHA_1 = "d0000000-0000-0000-0000-000000000001";
+const ASHA_2 = "d0000000-0000-0000-0000-000000000002";
+/** A request signed in as the given ASHA (null = signed out). */
+const req = async (data: unknown, ashaId: string | null = ASHA_1) =>
   new NextRequest("http://localhost/api/visits/confirm", {
     method: "POST",
     body: JSON.stringify(data),
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      ...(ashaId
+        ? {
+            Cookie: `${COOKIE.asha}=${await signSession({
+              sub: "c0000000-0000-0000-0000-000000000002",
+              role: "asha",
+              name: "Test ASHA",
+              asha_id: ashaId,
+            })}`,
+          }
+        : {}),
+    },
   });
 describe("confirmation endpoint", () => {
   it("rejects missing explicit confirmation without writing a visit", async () => {
     const data = body();
     delete (data as Partial<typeof data>).confirmed_at;
     const count = mockStore.visits.length;
-    expect((await POST(req(data))).status).toBe(400);
+    expect((await POST(await req(data))).status).toBe(400);
     expect(mockStore.visits.length).toBe(count);
   });
   it("uses one client ID for one visit and one alert, with server-computed risk", async () => {
@@ -39,8 +55,8 @@ describe("confirmation endpoint", () => {
     const count = mockStore.visits.length;
     const alertCount = mockStore.alerts.length;
     const [a, b] = await Promise.all([
-      POST(req({ ...data, risk_level: "Normal" })),
-      POST(req(data)),
+      POST(await req({ ...data, risk_level: "Normal" })),
+      POST(await req(data)),
     ]);
     expect(a.status).toBe(200);
     expect(b.status).toBe(200);
@@ -50,12 +66,12 @@ describe("confirmation endpoint", () => {
   });
   it("rejects unknown patients instead of creating a guessed record", async () => {
     const data = { ...body(), beneficiary_id: crypto.randomUUID() };
-    expect((await POST(req(data))).status).toBe(400);
+    expect((await POST(await req(data))).status).toBe(400);
   });
   it("preserves symptom absence and reading sources", async () => {
     const data = body();
     const response = await POST(
-      req({
+      await req({
         ...data,
         structured: {
           ...data.structured,
@@ -71,8 +87,12 @@ describe("confirmation endpoint", () => {
   });
 });
 it("refuses a beneficiary assigned to another ASHA", async () => {
-  const response = await POST(
-    req({ ...body(), asha_id: "d0000000-0000-0000-0000-000000000002" }),
-  );
+  const response = await POST(await req(body(), ASHA_2));
   expect(response.status).toBe(400);
+});
+it("takes the ASHA from the session, not the request body", async () => {
+  expect((await POST(await req(body(), null))).status).toBe(401);
+  expect(
+    (await POST(await req({ ...body(), asha_id: ASHA_2 }, ASHA_1))).status,
+  ).toBe(403);
 });

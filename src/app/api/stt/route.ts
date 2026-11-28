@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { rateLimited } from "@/lib/auth/rateLimit";
 import {
   transcribeWithFallback,
   MockSttAdapter,
@@ -20,6 +21,8 @@ export async function GET() {
   );
 }
 export async function POST(req: NextRequest) {
+  const limited = await rateLimited(req, "sarvam");
+  if (limited) return limited;
   try {
     const contentType = req.headers.get("content-type") || "";
 

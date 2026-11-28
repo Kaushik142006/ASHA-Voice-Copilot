@@ -103,3 +103,12 @@ For your own **demo** project, apply migrations `001_initial_schema.sql`, `002_r
 Run `pnpm db:seed` to validate the fictional seed without contacting a service. Run `ALLOW_DEMO_SEED=true pnpm db:seed --apply` to upsert it into your configured demo project. This deliberately updates the fixed fictional seed IDs; use a separate project from any real data. The seed has 25 women, four ASHAs, five villages and 100 visits across the previous 60 days; risk levels and reasons come from the same deterministic rules as new visits. `demo_consent` is only fictional scenario metadata, not a legal consent record.
 
 Hosted database, Auth and realtime verification remains pending until a project is configured. The demo identity picker is not production authentication. Do not enter real patient information.
+
+## Demo sign-in, roles and limits
+
+Every page and API needs a sign-in. `/login` lists the fictional identities: the four ASHAs, and the ANM, medical officer and administrator. The field (ASHA) side and the supervisor side are signed in separately, so one laptop can demo both. This is a demo identity picker, **not production authentication**.
+
+- An ASHA sees and submits only her own women's visits. The server takes her identity from the session, never from the request.
+- `/anm/*`, `/api/anm/*` and `/api/query` need a supervisor sign-in. `/api/dev/reset` needs the administrator, and it only works in keyless memory mode.
+- Sarvam-spending routes allow `RATE_LIMIT_PER_MINUTE` (default 30) requests per minute per user. The counter lives in server memory, so on Vercel each warm instance counts separately.
+- Sessions are signed with `SESSION_SECRET`. If unset, the secret is derived from the server-only Supabase key; with neither (keyless Docker) a fixed local value is used. On Vercel, set `SESSION_SECRET` to a long random value, for example `openssl rand -base64 32`.

@@ -2153,3 +2153,12 @@
   min-width: 72px;
   min-height: 44px;
 }
+.field-signout {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+}

@@ -1,11 +1,7 @@
 "use client";
 import { refreshHouseholds } from "@/lib/field/storage";
-import { MOCK_ASHAS, MOCK_VILLAGES } from "@/lib/db/schema";
 
-// Demo identity until the Phase 4 role picker: the first seeded ASHA.
-const DEMO_ASHA = MOCK_ASHAS[0];
-const DEMO_ASHA_VILLAGE =
-  MOCK_VILLAGES.find((v) => v.id === DEMO_ASHA.village_id)?.name ?? "";
+type SignedInAsha = { id: string; name: string; village: string };
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -241,6 +237,14 @@ export default function FieldWorkspace() {
     null,
   );
   const [voicePrompt, setVoicePrompt] = useState("");
+  // The signed-in field worker (demo sign-in). Null offline or before it loads.
+  const [me, setMe] = useState<SignedInAsha | null>(null);
+  useEffect(() => {
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d: { asha: SignedInAsha | null }) => setMe(d.asha))
+      .catch(() => {});
+  }, []);
   // Last transcript the speech service returned, shown so the ASHA can see what was heard.
   const [lastHeard, setLastHeard] = useState("");
   const draftTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -688,7 +692,7 @@ export default function FieldWorkspace() {
       clientId: draft.id,
       patientId: patient.id,
       at: new Date().toISOString(),
-      asha: DEMO_ASHA.full_name,
+      asha: me?.name ?? "ASHA",
       language: locale,
       input: draft.input,
       risk: evaluateVisit(draft.input),
@@ -938,15 +942,29 @@ export default function FieldWorkspace() {
           </Link>
           <div className="field-user">
             <span className="field-avatar small">
-              {DEMO_ASHA.full_name
+              {(me?.name ?? "ASHA")
                 .split(" ")
                 .map((n) => n[0])
                 .join("")
                 .slice(0, 2)}
             </span>
             <div>
-              <strong>{DEMO_ASHA.full_name}</strong>
-              <small>ASHA · {DEMO_ASHA_VILLAGE} (demo)</small>
+              <strong>{me?.name ?? "ASHA"}</strong>
+              <small>
+                ASHA{me?.village ? ` · ${me.village}` : ""} (demo) ·{" "}
+                <button
+                  type="button"
+                  className="field-signout"
+                  onClick={async () => {
+                    await fetch("/api/auth/logout?side=asha", {
+                      method: "POST",
+                    }).catch(() => {});
+                    window.location.href = "/login?side=asha";
+                  }}
+                >
+                  {t("signOut")}
+                </button>
+              </small>
             </div>
           </div>
         </div>
@@ -995,7 +1013,11 @@ export default function FieldWorkspace() {
               onClick={() => navigate("settings")}
               aria-label={t("settings")}
             >
-              RP
+              {(me?.name ?? "ASHA")
+                .split(" ")
+                .map((n) => n[0])
+                .join("")
+                .slice(0, 2)}
             </button>
           </div>
         </header>
@@ -1612,7 +1634,9 @@ export default function FieldWorkspace() {
                     })}
                   </div>
                   <h1>
-                    {t("hello")}
+                    {me
+                      ? t("hello").replace("{name}", me.name.split(" ")[0])
+                      : t("hello").replace(/[,،]?\s*\{name\}/, "")}
                     <span className="field-greeting-period">.</span>
                   </h1>
                   <p>{t("intro")}</p>

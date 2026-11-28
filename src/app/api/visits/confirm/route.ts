@@ -3,7 +3,8 @@ import { evaluateVisit } from "@/lib/risk";
 import { getRepository, RepositoryError } from "@/lib/db/repository";
 import { enrichAlerts } from "@/lib/db/views";
 import { realtimeHub } from "@/lib/realtime/hub";
-import { MOCK_ANM_ID, type Visit } from "@/lib/db/schema";
+import { type Visit } from "@/lib/db/schema";
+import { sessionFrom } from "@/lib/auth/session";
 import { z } from "zod";
 import { ExtractedFieldsSchema } from "@/lib/llm/schema";
 const ConfirmBody = z.object({
@@ -11,7 +12,8 @@ const ConfirmBody = z.object({
   beneficiary_id: z.string().uuid().optional(),
   beneficiary_name: z.string().min(1).optional(),
   village_name: z.string().min(1).optional(),
-  asha_id: z.string().uuid().default("d0000000-0000-0000-0000-000000000001"),
+  // Identity comes from the signed-in session; a body value must match it.
+  asha_id: z.string().uuid().optional(),
   language: z.enum(["en", "hi", "mr", "kn", "ta"]),
   raw_transcript: z.string().max(12000).default(""),
   structured: ExtractedFieldsSchema,
@@ -37,7 +39,15 @@ export async function POST(req: NextRequest) {
         },
         { status: 400 },
       );
-    const input = parsed.data,
+    const session = await sessionFrom(req, "asha");
+    if (!session?.asha_id)
+      return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+    if (parsed.data.asha_id && parsed.data.asha_id !== session.asha_id)
+      return NextResponse.json(
+        { error: "Visit belongs to a different ASHA than the one signed in" },
+        { status: 403 },
+      );
+    const input = { ...parsed.data, asha_id: session.asha_id },
       repo = getRepository(),
       data = await repo.snapshot();
     const matches = data.beneficiaries.filter((b) =>
@@ -89,8 +99,7 @@ export async function POST(req: NextRequest) {
           (a) => a.id === result.alert!.id,
         ) ?? null)
       : null;
-    if (result.created)
-      realtimeHub.publish("VISIT_CONFIRMED");
+    if (result.created) realtimeHub.publish("VISIT_CONFIRMED");
     return NextResponse.json({
       success: true,
       created: result.created,
@@ -130,11 +139,14 @@ export async function PATCH(req: NextRequest) {
         { error: "Valid alert and action required" },
         { status: 400 },
       );
+    const session = await sessionFrom(req, "anm");
+    if (!session)
+      return NextResponse.json({ error: "Sign in required" }, { status: 401 });
     const repo = getRepository(),
       alert = await repo.updateAlert(
         parsed.data.alert_id,
         parsed.data.action,
-        MOCK_ANM_ID,
+        session.sub,
       );
     realtimeHub.publish("ALERT_STATUS_CHANGED");
     return NextResponse.json({ success: true, alert, storage: repo.mode });

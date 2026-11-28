@@ -178,9 +178,10 @@ Severity: 🔴 critical (breaks the demo or loses credibility), 🟠 high, 🟡 
 ### Phase 4: Login, roles and security (≈3–4 h) 🔴 (fixes B8, B15, B16)
 - [ ] **4.1** Supabase Auth with demo accounts per role (ASHA, ANM, MO, admin). For the demo, add a "Sign in as…" picker that creates a real session, so there are no hard-coded names (B8).
 - [ ] **4.2** Middleware protects `/asha` and `/anm/*` by role. Every API route checks the session and role. Delete `/api/dev/reset` in production, or allow only `admin` (B15).
-- [ ] **4.3** Rate-limit the routes that spend credits (`/api/stt`, `/api/tts`, `/api/query`, `/api/extract`), e.g. 30 requests per minute per user, using a free option (in-database counter or Upstash free tier).
+- [x] **4.3** Rate-limit the routes that spend credits (`/api/stt`, `/api/tts`, `/api/query`, `/api/extract`), e.g. 30 requests per minute per user, using a free option (in-database counter or Upstash free tier).
 - [ ] **4.4** Consent: record the ASHA's consent capture per beneficiary (who, when, language, consent text version) in `consents`, shown on the patient profile (DPDP Act 2023).
 - [ ] **4.5** Security headers (CSP, frame-ancestors, referrer policy) in `next.config.ts`. No secrets in client bundles (check the build output).
+- *Status (deadline scope):* 4.1 done as a demo "Sign in as…" picker with signed cookies (not Supabase Auth). 4.2 done: pages and APIs check side and role; an ASHA only sees and submits her own women; reset is admin-only and memory-only. 4.3 done (in-memory, per instance). 4.4 and 4.5 not started.
 - *Done when:* a logged-out user can't open any page or API, and an ASHA can't see another ASHA's women.
 
 ### Phase 5: Escalation and notifications (≈2–3 h) 🟠 (fixes B7, B9, B14)

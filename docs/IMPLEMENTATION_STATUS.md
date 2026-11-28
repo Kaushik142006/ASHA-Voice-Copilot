@@ -64,3 +64,14 @@ Hard acceptance: a public fresh checkout must run with `docker compose up --buil
 - [x] 3.7 Enquiry answers translated with Sarvam (mayura:v1) into the question's language and read aloud in it. If a number changes or the service fails, English is shown with a note. Verified live in Hindi and Marathi.
 - [ ] 3.8 Bhashini: not started. Needs ULCA credentials, and the browser's WebM audio converted to WAV on the server.
 - Checks: tsc OK, 156 tests, production build OK, keyless smoke PASS.
+
+## Phase 4 — deadline scope: demo sign-in, reset protection, rate limit
+
+- [x] Demo sign-in (`/login`): pick a fictional ASHA or supervisor. Sessions are HMAC-signed httpOnly cookies, separate for the field and supervisor sides. Not Supabase Auth.
+- [x] Middleware: `/asha` needs an ASHA sign-in and `/anm/*` a supervisor sign-in (signed-out users are redirected to `/login`). APIs return 401 or 403 by side and role.
+- [x] Identity from the session: confirm uses the session's ASHA, and a mismatched body is refused (403). Alert actions record the signed-in supervisor. Settings are per supervisor. `/api/field/data` returns only the ASHA's own women and her visits' alert status. ASHA greeting, avatar and name come from the session.
+- [x] `/api/dev/reset`: administrator only, and still refused in Supabase mode.
+- [x] Rate limit: 30 requests per minute per user on stt, tts, extract, correct and query (in memory, per instance).
+- [x] Fix: a build that had `NEXT_PUBLIC_SUPABASE_URL` fixed in at build time, run without server keys, now stays in memory mode instead of failing.
+- Checks: tsc OK, 157 tests, keyless production smoke PASS (sign-in required, reset admin-only, ASHA-scoped, rate-limited, full core flow), browser check against Supabase (ANM and ASHA sign-in, Lakshmi sees only her 6 women in Shirur).
+- Not done: 4.4 consent records, 4.5 security headers.

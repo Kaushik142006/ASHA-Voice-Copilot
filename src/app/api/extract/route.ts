@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { rateLimited } from "@/lib/auth/rateLimit";
 import {
   LocalExtractAdapter,
   ClaudeExtractAdapter,
@@ -6,6 +7,8 @@ import {
 } from "@/lib/llm";
 
 export async function POST(req: NextRequest) {
+  const limited = await rateLimited(req, "sarvam");
+  if (limited) return limited;
   try {
     const body = await req.json();
     const {

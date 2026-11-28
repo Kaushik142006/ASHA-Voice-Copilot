@@ -332,7 +332,9 @@ export function getRepository(): Repository {
     throw new Error("Repository is server-only");
   const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url && !key) return memory;
+  // NEXT_PUBLIC_ values are fixed at build time, so a public URL alone (no server URL,
+  // no key) is not a request to use the database: stay in keyless memory mode.
+  if (!key && !process.env.SUPABASE_URL) return memory;
   if (!url || !key)
     throw new RepositoryError(
       "Supabase requires both its URL and server service-role key",

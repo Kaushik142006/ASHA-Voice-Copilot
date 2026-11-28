@@ -148,14 +148,26 @@ export function AppShell({
           })}
         </nav>
 
-        {/* Logout Button */}
-        <div className="px-4 py-3 border-t border-white/10 relative z-10">
+        {/* Switch view / sign out */}
+        <div className="px-4 py-3 border-t border-white/10 relative z-10 space-y-1">
           <button
             onClick={() => (window.location.href = "/asha")}
             className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-teal-200 hover:bg-white/10 hover:text-white transition-all w-full"
           >
-            <LogOut className="w-4 h-4" />
+            <User className="w-4 h-4" />
             <span>Switch to ASHA View</span>
+          </button>
+          <button
+            onClick={async () => {
+              await fetch("/api/auth/logout?side=anm", {
+                method: "POST",
+              }).catch(() => {});
+              window.location.href = "/login?side=anm";
+            }}
+            className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-teal-200 hover:bg-white/10 hover:text-white transition-all w-full"
+          >
+            <LogOut className="w-4 h-4" />
+            <span>Sign out</span>
           </button>
         </div>
 
@@ -218,7 +230,7 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-4">
-            <span className="text-xs text-gray-500">Demo workspace</span>
+            <span className="text-xs text-gray-500">Demo sign-in</span>
 
             <div className="h-5 w-px bg-gray-200" />
 

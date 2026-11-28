@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { rateLimited } from "@/lib/auth/rateLimit";
 import { z } from "zod";
 import { getRepository, RepositoryError } from "@/lib/db/repository";
 import { enrichVisits } from "@/lib/db/views";
@@ -23,6 +24,8 @@ const Body = z.object({
  * the filter runs deterministically over stored visits. Falls back to the rule parser.
  */
 export async function POST(req: NextRequest) {
+  const limited = await rateLimited(req, "sarvam");
+  if (limited) return limited;
   const parsed = Body.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success)
     return NextResponse.json(

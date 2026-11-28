@@ -166,13 +166,14 @@ export function syncVisits(): Promise<number> {
   });
   return syncing;
 }
-/** Poll the same demo server for real manual ANM actions; a receipt alone is not an acknowledgement. */
+/** Poll for real manual ANM actions on this ASHA's visits; a receipt alone is not an acknowledgement. */
 export async function pullDeliveryStatuses() {
   const rows = (await offlineDb.visits.toArray()).filter(
     (row) => row.field_visit && row.sync_status === "synced",
   );
   if (!rows.length) return;
-  const response = await fetch("/api/anm/data", {
+  // Own visits and their alert status only (the ASHA cannot read the ANM dashboard).
+  const response = await fetch("/api/field/data", {
     signal: AbortSignal.timeout(10000),
     cache: "no-store",
   });

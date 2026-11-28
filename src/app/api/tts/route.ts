@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { rateLimited } from "@/lib/auth/rateLimit";
 
 const LANG_CODE_MAP: Record<string, string> = {
   mr: "mr-IN",
@@ -9,6 +10,8 @@ const LANG_CODE_MAP: Record<string, string> = {
 };
 
 export async function POST(req: NextRequest) {
+  const limited = await rateLimited(req, "sarvam");
+  if (limited) return limited;
   try {
     const provider = (
       process.env.TTS_PROVIDER ||

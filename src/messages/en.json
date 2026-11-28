@@ -133,7 +133,7 @@
     "visits": "Visit history",
     "anm": "ANM workspace",
     "worker": "ASHA workspace",
-    "hello": "Hello, Rupali",
+    "hello": "Hello, {name}",
     "intro": "A little care. A lasting difference.",
     "subtitle": "Your visits, your language. One less form to fill.",
     "newVisit": "Record a new visit",
@@ -297,6 +297,7 @@
     "dangerCheck": "Danger sign not clear. Ask the woman and answer before confirming:",
     "yes": "Yes",
     "no": "No",
-    "heard": "Heard"
+    "heard": "Heard",
+    "signOut": "Sign out"
   }
 }

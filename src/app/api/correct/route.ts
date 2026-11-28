@@ -1,7 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
+import { rateLimited } from "@/lib/auth/rateLimit";
 
 export interface CorrectionParseResult {
-  field: "bp_systolic" | "bp_diastolic" | "hemoglobin" | "gestation_months" | "name" | "village" | null;
+  field:
+    | "bp_systolic"
+    | "bp_diastolic"
+    | "hemoglobin"
+    | "gestation_months"
+    | "name"
+    | "village"
+    | null;
   value: unknown;
   clarification_needed: boolean;
   clarification_prompt?: string;
@@ -18,12 +26,17 @@ export interface CorrectionParseResult {
  * If ambiguous, returns clarification_needed: true with a localized clarifying question.
  */
 export async function POST(req: NextRequest) {
+  const limited = await rateLimited(req, "sarvam");
+  if (limited) return limited;
   try {
     const body = await req.json();
     const { phrase, language = "mr", current_record = {} } = body;
 
     if (!phrase || typeof phrase !== "string") {
-      return NextResponse.json({ error: "phrase is required" }, { status: 400 });
+      return NextResponse.json(
+        { error: "phrase is required" },
+        { status: 400 },
+      );
     }
 
     const lower = phrase.toLowerCase().trim();
@@ -40,7 +53,9 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const singleNumberMatch = phrase.match(/(?:nahi|no|नाही|ಇಲ್ಲ|இல்லை)?\s*(\d{2,3}(?:\.\d+)?)/i);
+    const singleNumberMatch = phrase.match(
+      /(?:nahi|no|नाही|ಇಲ್ಲ|இல்லை)?\s*(\d{2,3}(?:\.\d+)?)/i,
+    );
     if (singleNumberMatch) {
       const num = parseFloat(singleNumberMatch[1]);
 
@@ -55,7 +70,12 @@ export async function POST(req: NextRequest) {
       }
 
       // If number is in Diastolic range (50-110) but ambiguous with Hb/Gest
-      if (num >= 50 && num < 90 && !lower.includes("hb") && !lower.includes("hemoglobin")) {
+      if (
+        num >= 50 &&
+        num < 90 &&
+        !lower.includes("hb") &&
+        !lower.includes("hemoglobin")
+      ) {
         return NextResponse.json({
           field: "bp_diastolic",
           value: Math.round(num),
@@ -67,7 +87,13 @@ export async function POST(req: NextRequest) {
       // If number is in Haemoglobin range (3.0 - 18.0)
       if (num >= 3.0 && num <= 18.0) {
         // Check if gestation is meant
-        if (lower.includes("mahin") || lower.includes("month") || lower.includes("महिने") || lower.includes("तिंगल") || lower.includes("மாத")) {
+        if (
+          lower.includes("mahin") ||
+          lower.includes("month") ||
+          lower.includes("महिने") ||
+          lower.includes("तिंगल") ||
+          lower.includes("மாத")
+        ) {
           return NextResponse.json({
             field: "gestation_months",
             value: Math.round(num),
@@ -86,7 +112,12 @@ export async function POST(req: NextRequest) {
     }
 
     // 2. Specific field mentions
-    if (lower.includes("hb") || lower.includes("hemoglobin") || lower.includes("हिमोग्लोबिन") || lower.includes("हीमोग्लोबिन")) {
+    if (
+      lower.includes("hb") ||
+      lower.includes("hemoglobin") ||
+      lower.includes("हिमोग्लोबिन") ||
+      lower.includes("हीमोग्लोबिन")
+    ) {
       const match = phrase.match(/(\d+\.?\d*)/);
       if (match) {
         return NextResponse.json({
@@ -98,7 +129,13 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    if (lower.includes("mahin") || lower.includes("month") || lower.includes("महिने") || lower.includes("तिंगल") || lower.includes("மாத")) {
+    if (
+      lower.includes("mahin") ||
+      lower.includes("month") ||
+      lower.includes("महिने") ||
+      lower.includes("तिंगल") ||
+      lower.includes("மாத")
+    ) {
       const match = phrase.match(/(\d+)/);
       if (match) {
         return NextResponse.json({
@@ -123,11 +160,13 @@ export async function POST(req: NextRequest) {
       field: null,
       value: null,
       clarification_needed: true,
-      clarification_prompt: clarificationPrompts[language] || clarificationPrompts.mr,
+      clarification_prompt:
+        clarificationPrompts[language] || clarificationPrompts.mr,
       original_utterance: phrase,
     });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Correction parsing failed";
+    const msg =
+      error instanceof Error ? error.message : "Correction parsing failed";
     return NextResponse.json({ error: msg }, { status: 500 });
   }
 }

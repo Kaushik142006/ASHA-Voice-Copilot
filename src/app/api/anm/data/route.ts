@@ -1,13 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getRepository, RepositoryError } from "@/lib/db/repository";
 import { enrichAlerts, enrichVisits } from "@/lib/db/views";
-import { MOCK_ANM_ID } from "@/lib/db/schema";
+import { sessionFrom } from "@/lib/auth/session";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const type = searchParams.get("type") || "all";
 
+  const session = await sessionFrom(req, "anm");
+  if (!session)
+    return NextResponse.json({ error: "Sign in required" }, { status: 401 });
   try {
     const repo = getRepository();
     const data = await repo.snapshot();
@@ -18,7 +21,8 @@ export async function GET(req: NextRequest) {
       const facility = data.facilities[0];
       return NextResponse.json({
         openAlerts: data.alerts.filter((a) => a.status === "new").length,
-        anm: data.profiles.find((p) => p.id === MOCK_ANM_ID)?.full_name ?? null,
+        anm: session.name,
+        role: session.role,
         facility: facility
           ? [facility.name, facility.district].filter(Boolean).join(", ")
           : null,
@@ -71,8 +75,8 @@ export async function GET(req: NextRequest) {
       ashas: data.ashas,
       beneficiaries: data.beneficiaries,
       facility: data.facilities[0] ?? null,
-      anm: data.profiles.find((p) => p.id === MOCK_ANM_ID) ?? null,
-      settings: data.settings.find((s) => s.profile_id === MOCK_ANM_ID) ?? null,
+      anm: data.profiles.find((p) => p.id === session.sub) ?? null,
+      settings: data.settings.find((s) => s.profile_id === session.sub) ?? null,
       generated_at: new Date().toISOString(),
     });
   } catch (error) {
