@@ -30,6 +30,12 @@ export const ExtractedFieldsSchema = z.object({
   hemoglobin: z.number().min(2).max(20).nullable().optional(),
   weight: z.number().min(25).max(180).nullable().optional(),
   symptoms: z.array(z.string()).default([]),
+  negative_symptoms: z.array(z.string()).optional(),
+  uncertain_symptoms: z.array(z.string()).optional(),
+  reading_sources: z
+    .record(z.string(), z.enum(["today", "mcp_card"]))
+    .optional(),
+  unclear_fields: z.array(z.string()).optional(),
   fetal_movement: z.enum(["reduced", "normal", "absent"]).nullable().optional(),
   raw_name: z.string().nullable().optional(),
   raw_village: z.string().nullable().optional(),
@@ -38,7 +44,10 @@ export const ExtractedFieldsSchema = z.object({
 });
 export type ExtractedFields = z.infer<typeof ExtractedFieldsSchema>;
 
-export const ConfidenceMapSchema = z.record(z.string(), z.number().min(0).max(1));
+export const ConfidenceMapSchema = z.record(
+  z.string(),
+  z.number().min(0).max(1),
+);
 export type ConfidenceMap = z.infer<typeof ConfidenceMapSchema>;
 
 export const ExtractionResponseSchema = z.object({

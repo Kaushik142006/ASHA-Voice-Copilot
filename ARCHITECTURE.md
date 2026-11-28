@@ -1,3 +1,5 @@
+> Legacy architecture notes: the current worker flow uses browser speech APIs and a bounded local extractor. Paid provider adapters, production notifications and authenticated storage described below are not verified integrations. See README.md and KNOWN_LIMITS.md for implemented behavior.
+
 # ASHA Voice Copilot — Architecture
 
 > **Flags only. Does not diagnose.**

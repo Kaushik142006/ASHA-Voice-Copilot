@@ -1,74 +1,40 @@
-# Live Demo Presentation Checklist
+# Working prototype demo — target 2 minutes 45 seconds
 
-Follow this checklist for a flawless, high-impact demonstration of **ASHA Voice Copilot**.
+Use fictional information. Record only behavior that actually works in the browser you show. Keep the YouTube video public or unlisted and under three minutes.
 
----
+## Before recording
 
-## 🛠️ Pre-Flight Verification (5 Minutes Before Presentation)
+- Start with `docker compose up --build`, or `pnpm build && pnpm start` for a production preview.
+- Open `/asha` and `/anm/dashboard` in separate tabs.
+- Select a matching installed voice and test microphone permission yourself. Browser speech support varies; prepared transcripts are an explicit keyless fallback, not live recognition.
+- Visit `/asha` online before testing an offline reload, so its service worker can cache the shell and scripts.
+- Run `pnpm typecheck`, `pnpm test`, `pnpm lint`, and `pnpm build`.
+- Check the ANM phone in Settings. Do not tap 108 or call a real person while filming.
 
-- [ ] **Start Dev Server**: Ensure server is running on `http://localhost:3000`.
-- [ ] **Run Unit Tests**: Verify clinical rules pass:
-  ```bash
-  npx vitest run
-  # Must report: 27 passed
-  ```
-- [ ] **Open Key Tabs**:
-  1. Main Demo Studio: `http://localhost:3000/dev/demo`
-  2. Architecture Flow: `http://localhost:3000/architecture`
-  3. ASHA Mobile App: `http://localhost:3000/asha`
-  4. ANM Supervising Dashboard: `http://localhost:3000/anm/dashboard`
-  5. Voice Testbench: `http://localhost:3000/dev/lab`
-- [ ] **Reset Seed State**: Click the **Reset** button in the Demo Studio header to ensure a clean starting state (Total Beneficiaries: 247, Visits: 48, High Risk: 3).
-- [ ] **Check Audio**: Ensure speakers or earphones are unmuted to demonstrate audio read-back TTS.
+## 0:00–0:20 — Problem
 
----
+An ASHA's hands are occupied during a home visit. Paper records and delayed form entry can delay a supervisor's view of concerning readings. Show the responsive home screen and language choices.
 
-## 🎙️ Live Demo Script (Step-by-Step)
+## 0:20–1:15 — Speak, check and correct
 
-### Phase 1: Problem & Vision (30 Seconds)
-- **Say**: *"India has over 1 million ASHA workers, each managing 1,000+ villagers. Today they spend 40% of their day manually copying records into paper registers. Dangerous conditions like severe pre-eclampsia and acute gestational anemia are caught too late."*
-- **Action**: Show `/architecture` slide or live page.
+Choose the Marathi Sunita example. Confirm her identity using household details. Either speak the displayed visit yourself on a supported browser or clearly say that you are using the prepared transcript.
 
-### Phase 2: The Marathi Home Visit & Confirmation (60 Seconds)
-- **Navigate**: Open `/dev/demo`.
-- **Say**: *"Rupali, our ASHA worker in Rampur, visits Sunita Shinde, who is 7 months pregnant. Rupali taps the mic and speaks naturally in Marathi."*
-- **Action**:
-  - Show the 390px mobile viewport on the left.
-  - Trigger audio fixture or speak: *"सुनिता शिंदे, रामपूर, सात महिने गर्भवती, ब्लड प्रेशर 135/88, हिमोग्लोबिन 8.2"*.
-  - Show the extracted fields populating with high confidence scores.
-- **Key Safety Highlight**: *"Notice the audio read-back. The ASHA worker hears the key numbers read back in Marathi before anything is saved."*
-- **Voice Correction**: Click *"नाही, दुरुस्त करा"* (Voice correction) and update BP to `138`. Show the audit trail capturing the correction.
-- **Action**: Click Confirm. Show **Refer** flag with local Marathi referral instructions: *"प्राथमिक आरोग्य केंद्रात पाठवा."*
-- **Core Rule**: *"Notice the label: 'Flags only. Does not diagnose.' The LLM never determined this risk level — our deterministic rule engine did."*
+Use 7 months, BP 135/88 and Hb 8.2. Show the extracted numbers. Open the upper-BP correction and enter or say `BP 125 बाय 88`. Show that Hb remains 8.2. Read the summary back. Explicitly confirm, by voice on a supported browser or using the checkbox and save button.
 
-### Phase 3: Emergency Escalation (45 Seconds)
-- **Say**: *"Now Rupali visits Anita Pawar. Anita has a systolic blood pressure of 152 and complains of a severe pounding headache."*
-- **Action**:
-  - Click **Simulate Urgent Alert** (or run Anita scenario).
-  - Point attention to the ANM Dashboard on the right screen:
-    - High-risk cases KPI flips to `4`.
-    - Red emergency toast appears with sound alert.
-    - Rampur marker pulses red on the Kavalur region map.
-    - Click the alert row to open the full clinical drawer.
+Show the Refer result and its reason. Explain: the deterministic demo rules flag readings; the app does not diagnose. “Saved on device” and “received by demo server” are distinct states.
 
-### Phase 4: Offline Resilience & Voice Query (45 Seconds)
-- **Say**: *"What happens in remote villages with zero mobile signal?"*
-- **Action**:
-  - Toggle **Offline Mode** in Demo Studio.
-  - Show the offline warning pill: *"Saved on phone. ANM will be alerted when you're online."*
-  - Go to **मागील नोंदी (Past Visits)** and voice-search: *"सुनिता ची मागची भेट सांगा"*.
-  - Show fuzzy matching instantly finding Sunita's record and reading the summary aloud.
-  - Re-enable online mode and click **Sync Now** to demonstrate instant reconciliation.
+## 1:15–1:45 — Supervisor receives the visit
 
----
+Switch to the ANM dashboard. Wait for polling, find the newly confirmed visit and open its alert. Confirm BP is 125/88 and Hb is 8.2. Acknowledge the alert. Explain that the demo logs the alert, sends no SMS, and needs a durable authenticated backend before field use.
 
-## 🛡️ Key Talking Points for Judges' Q&A
+## 1:45–2:15 — Urgent and offline behavior
 
-1. **"Why not let Claude or GPT-4 assign the risk level?"**  
-   *Answer*: In healthcare, probabilistic LLM judgments can hallucinate or shift with phrasing. We treat the LLM as an extraction parser into strict Zod schemas; risk is evaluated strictly by deterministic TypeScript rules complying with national MoHFW clinical guidelines.
+On the Kannada Geetha case, enter Hb 6.2 manually while offline. Show the immediate local warning and call controls before completing other missing readings. Confirm and save; it must remain queued. Reconnect and retry from Visit history. It should reach the demo server once, without duplicates.
 
-2. **"How does this handle accents and noisy village environments?"**  
-   *Answer*: We support Wispr Flow API with automatic fallback to Sarvam AI and Whisper. We also enforce an explicit audio read-back gate where the ASHA worker verifies the numbers before any record is committed.
+## 2:15–2:35 — Negation and recovery
 
-3. **"Does this work without internet?"**  
-   *Answer*: Yes. We run an offline-first architecture with Dexie (IndexedDB) and service worker caching. The deterministic risk engine runs entirely in the browser on-device, giving immediate referral guidance offline.
+Use the Tamil example: BP 150/96 with `ரத்தப்போக்கு இல்லை`. Bleeding must remain absent, rather than causing a bleeding alert. Reload a saved visit or recover an unfinished draft to show persistence.
+
+## 2:35–2:45 — Honest close
+
+Summarise: voice-supported capture, human confirmation, local warnings and supervisor prioritisation. The next work is Android and dialect trials, clinician review, authentication and durable delivery—not a claim of proven health outcomes.

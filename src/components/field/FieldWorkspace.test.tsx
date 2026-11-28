@@ -1,0 +1,145 @@
+// @vitest-environment jsdom
+import React, { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import "fake-indexeddb/auto";
+import { beforeEach, afterEach, it, expect, vi } from "vitest";
+import FieldWorkspace from "./FieldWorkspace";
+import { readDatabase, resetDatabase } from "@/lib/field/storage";
+
+let root: Root;
+let host: HTMLDivElement;
+let recognition: FakeRecognition;
+let spoken: SpeechSynthesisUtterance[] = [];
+class FakeRecognition {
+  lang = "";
+  continuous = false;
+  interimResults = false;
+  onresult:
+    | ((event: {
+        resultIndex: number;
+        results: {
+          length: number;
+          [index: number]: { isFinal: boolean; 0: { transcript: string } };
+        };
+      }) => void)
+    | null = null;
+  onend: (() => void) | null = null;
+  onerror: ((event: { error: string }) => void) | null = null;
+  start() {
+    // The fake recognizer exposes the active instance for simulated speech events.
+    // eslint-disable-next-line @typescript-eslint/no-this-alias
+    recognition = this;
+  }
+  stop() {
+    this.onend?.();
+  }
+  abort() {
+    this.onend?.();
+  }
+}
+function click(selector: string) {
+  const el = host.querySelector<HTMLElement>(selector);
+  if (!el) throw new Error(`Missing ${selector}`);
+  el.click();
+}
+async function flush() {
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 15));
+  });
+}
+async function reply(text: string) {
+  await act(async () =>
+    recognition.onresult?.({
+      resultIndex: 0,
+      results: [{ isFinal: true, 0: { transcript: text } }],
+    }),
+  );
+  await flush();
+}
+beforeEach(async () => {
+  await resetDatabase();
+  localStorage.clear();
+  spoken = [];
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockRejectedValue(new Error("network unavailable")),
+  );
+  Object.defineProperty(window, "SpeechRecognition", {
+    configurable: true,
+    value: FakeRecognition,
+  });
+  Object.defineProperty(window, "speechSynthesis", {
+    configurable: true,
+    value: {
+      getVoices: () => [{ lang: "mr-IN" }],
+      cancel: vi.fn(),
+      speak: (utterance: SpeechSynthesisUtterance) => spoken.push(utterance),
+    },
+  });
+  vi.stubGlobal(
+    "SpeechSynthesisUtterance",
+    class {
+      constructor(public text: string) {}
+      onend: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+    },
+  );
+  HTMLDialogElement.prototype.showModal = function () {
+    this.setAttribute("open", "");
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.removeAttribute("open");
+  };
+  host = document.createElement("div");
+  document.body.append(host);
+  root = createRoot(host);
+  await act(async () => root.render(<FieldWorkspace />));
+  await flush();
+});
+afterEach(async () => {
+  await act(async () => root.unmount());
+  host.remove();
+  vi.unstubAllGlobals();
+});
+it("completes a guided voice visit, asks only missing Hb, then saves on explicit spoken confirmation", async () => {
+  await act(async () => click(".field-demo-cases button")); // Marathi case, identity still needs explicit confirmation
+  await act(async () =>
+    click(".field-identity-list + .field-identity-confirm + button"),
+  );
+  await act(async () => click(".field-mic"));
+  await act(async () => click("dialog .field-primary"));
+  await reply("सातवा महिना, BP 135 बाय 88");
+  expect(spoken.at(-1)?.text).toContain("हिमोग्लोबिन किती");
+  expect((await readDatabase()).visits).toHaveLength(0);
+  await act(async () =>
+    spoken.at(-1)?.onend?.(new Event("end") as SpeechSynthesisEvent),
+  );
+  await reply("8.2");
+  expect(host.querySelector(".field-review-fields")?.textContent).toContain(
+    "8.2",
+  );
+  expect(spoken.at(-1)?.text).toContain("जतन करण्यासाठी हो");
+  await act(async () =>
+    spoken.at(-1)?.onend?.(new Event("end") as SpeechSynthesisEvent),
+  );
+  await reply("हो");
+  await vi.waitFor(async () => {
+    await flush();
+    expect((await readDatabase()).visits).toHaveLength(1);
+  });
+  expect(host.querySelector(".field-result")?.textContent).toContain(
+    "भेट जतन झाली",
+  );
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 350));
+  });
+  const data = await readDatabase();
+  expect(data.draft).toBeNull();
+  expect(data.visits[0].input).toMatchObject({
+    systolic: 135,
+    diastolic: 88,
+    hb: 8.2,
+  });
+  expect(data.visits[0].share).toBe("queued");
+});

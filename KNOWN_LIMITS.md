@@ -1,49 +1,33 @@
-# Known Limitations & Clinical Deployment Roadmap
+# Prototype limits
 
-This document outlines the technical boundaries, clinical safeguards, and pilot requirements for transitioning **ASHA Voice Copilot** from a competitive demonstrator to large-scale district deployments.
+## Clinical scope
 
----
+This prototype is for fictional pregnancy visits, not clinical use. Risk rules and referral text need clinician verification against current guidance. Existing code treats isolated severe headache, blurred vision and reduced fetal movement as Urgent; the original idea described some of these as Amber. This frontend upgrade preserves those rules instead of silently changing clinical severity. Face/hand swelling without another flag is marked as an incomplete assessment because the current engine has no standalone rule for it. No “safe” conclusion is shown.
 
-## 1. Regional Dialect & Phonetic Variations
+Measurements can be absent. Implausible entries are retained locally as unverified, with a remeasurement notice and urgent call controls where relevant. The server schema rejects values outside its accepted bounds, so these records may remain queued until corrected in a new visit. No warning should be treated as a diagnosis or a substitute for assessment.
 
-### Current State
-- Acoustic models currently cover standard colloquial variants of **Hindi, Marathi, Kannada, Tamil, and English**.
-- Voice query and correction modules employ fuzzy matching using normalized Levenshtein distance, English Soundex, and Devanagari transliteration mapping.
+## Voice
 
-### Limitations
-- **Sub-regional Dialects**: Variants such as *Ahirani* (Khandesh), *Varhadi* (Vidarbha), *Dangi* (Gujarat-Maharashtra border), or *Bhojpuri/Maithili* (Bihar/Eastern UP) feature non-standard phonetic elisions and regional terms for clinical symptoms (e.g., regional synonyms for dizziness or contractions).
-- **Code-Switching (Hinglish / Maranglish)**: Rural workers frequently blend English numbers with regional grammar (*"BP ek sau tis over assi"*). While Wispr Flow and Sarvam handle numeric code-switching well, edge cases with noisy audio require manual review.
+The new ASHA workspace uses the browser's speech recognition service, not the legacy paid-provider chain. Availability varies by browser, OS, language and connectivity. Regional recognition accuracy, real courtyard noise and live microphone behavior still need testing on an Android phone with representative speakers. The automated guided-flow test uses simulated speech and synthesis events.
 
-### Roadmap Mitigation
-- Fine-tuning acoustic models with region-specific audio datasets collected with State Health Societies.
-- Expanding phonetic mapping dictionaries to encompass district-level slang and localized symptom idioms.
+Text-to-speech requires an installed voice matching the chosen language. If it is absent or fails, the app shows the transcript and explicit confirmation controls. It does not silently read Indic text in an English voice. The browser controls end-of-speech timing; an exact two-second silence timeout is not implemented.
 
----
+The local extractor deliberately supports a bounded vocabulary: labelled BP pairs, Hb, gestation, native digits, a small set of number words and supported symptom terms. It is not a general multilingual clinical parser. Native-script interface and symptom negation examples require native-speaker validation. Unknown wording must be checked manually.
 
-## 2. Clinical Pilot & Regulatory Requirements
+No audio is recorded into IndexedDB by the new screen. Offline speech-to-text and queued raw-audio processing are not implemented. Offline manual entry and deterministic warnings are available once the production shell has been cached online.
 
-### Current Boundaries
-- **Strictly Non-Diagnostic**: In compliance with national health protocols, the system computes risk indicators based solely on **deterministic threshold tables** aligned with MoHFW guidelines. It **never diagnoses diseases**.
-- All user-facing screens state: *"Flags only. Does not diagnose."*
+## Data, security and delivery
 
-### Pre-Deployment Clinical Prerequisites
-1. **ICMR / Institutional Ethics Committee (IEC) Clearance**: Required before conducting live trials involving pregnant beneficiaries in primary health centers.
-2. **Medical Officer Oversight**: The deterministic risk thresholds must be reviewed and signed off by the District Health Officer (DHO) and Primary Health Centre Medical Officer.
-3. **Double-Entry Validation Phase**: During the initial 90-day pilot, ASHAs must maintain their standard physical maternal register (RCH Register) in parallel with voice logging to measure transcription sensitivity and concordance.
+The prototype has no real login, authorization, encryption-at-rest, consent audit service or production data retention controls. Patient registration and cross-device ASHA history are outside this frontend pass. Seed consent and household details belong to fictional records. Do not enter real patient information.
 
----
+Local drafts and visits use IndexedDB; preferences contain only language and the configured demo ANM contact. Export downloads fictional local visits. Reset clears local demo records only; it does not reset the server. Browser storage can be cleared by the user or the OS. The server is a single-process in-memory demo; a restart resets its visits and alerts. Idempotency is guaranteed only within that process lifetime, with the same client ID.
 
-## 3. Hardware & Network Realities
+“Received by demo server” is not an ANM acknowledgement. Dashboard acknowledgement is a separate manual action. There is no SMS, WhatsApp, automated call, background medical-officer escalation or guarantee that a referral is acted on. The 108 link opens the phone dialler when tapped; no call is made automatically.
 
-### Device Compatibility
-- Designed for sub-$100 Android smartphones (2GB RAM, Android 9+) commonly issued to ASHA workers under government schemes.
-- **Audio Capture**: Certain ultra-budget handsets feature hardware noise gates that clip initial speech syllables. The UI includes an audio ripple indicator requiring a 0.5-second warm-up pause before speaking.
-- **Storage**: Offline storage is managed using IndexedDB via Dexie with strict byte-budget quotas for stored audio clips. Audio blobs are held locally only until verified upload to preserve device flash memory.
+Existing developer pages and secondary ANM screens retain earlier demonstration functionality and are not all audited or rebuilt. Legacy server adapters may still return mock outputs; the new worker screen does not use them. Their presence must not be presented as tested production integration.
 
----
+## Submission verification
 
-## 4. Test & Verification Coverage
+The repository includes a standalone Next.js Docker build and a Compose startup command. If Docker is unavailable on the development machine, the actual image build must still be checked on another machine or in CI. A successful local Next.js build does not prove the Docker image starts. The CI template is provided in `docs/ci/prototype-check.yml.example`; it is not active because the available GitHub push credential lacks workflow permission.
 
-- **Deterministic Rule Engine**: 27 unit tests (`src/lib/risk/engine.test.ts`) covering all clinical edge cases and threshold boundaries.
-- **Voice Testbench (`/dev/lab`)**: 40 curated test cases across 4 languages validating speech-to-text accuracy and entity extraction.
-- **Continuous Integration**: Strict TypeScript type-checking and automated build verification.
+A live microphone trial, native-speaker review, a real Android offline reload, a public/unlisted YouTube recording under three minutes and a text-readable pitch PDF remain separate checks before submission.

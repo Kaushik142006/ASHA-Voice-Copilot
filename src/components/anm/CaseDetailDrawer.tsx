@@ -1,8 +1,15 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { X, Volume2, Phone, Calendar, ArrowRight, ShieldCheck, Clock, AlertTriangle, CheckCircle2 } from "lucide-react";
-import { EnrichedAlert } from "@/lib/db/mockStore";
+import React, { useState, useEffect, useRef } from "react";
+import {
+  X,
+  Volume2,
+  ArrowRight,
+  ShieldCheck,
+  Clock,
+  CheckCircle2,
+} from "lucide-react";
+import { EnrichedAlert, EnrichedVisit } from "@/lib/db/mockStore";
 import { RiskBadge } from "@/components/ui/RiskBadge";
 
 interface CaseDetailDrawerProps {
@@ -11,6 +18,8 @@ interface CaseDetailDrawerProps {
   onAcknowledge: (alertId: string) => void;
   onRefer: (alertId: string) => void;
   onCloseCase: (alertId: string) => void;
+  busy?: boolean;
+  actionError?: string;
 }
 
 export function CaseDetailDrawer({
@@ -19,7 +28,16 @@ export function CaseDetailDrawer({
   onAcknowledge,
   onRefer,
   onCloseCase,
+  busy = false,
+  actionError,
 }: CaseDetailDrawerProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const hasAlert = !!alert;
+  useEffect(() => {
+    if (hasAlert && !dialogRef.current?.open) dialogRef.current?.showModal();
+  }, [hasAlert]);
+  const [history, setHistory] = useState<EnrichedVisit[]>([]);
+  const [historyError, setHistoryError] = useState(false);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [countdown, setCountdown] = useState<string>("10:00");
 
@@ -27,7 +45,12 @@ export function CaseDetailDrawer({
     if (!alert || !alert.escalate_at) return;
 
     const interval = setInterval(() => {
-      const remaining = Math.max(0, Math.floor((new Date(alert.escalate_at!).getTime() - Date.now()) / 1000));
+      const remaining = Math.max(
+        0,
+        Math.floor(
+          (new Date(alert.escalate_at!).getTime() - Date.now()) / 1000,
+        ),
+      );
       const m = Math.floor(remaining / 60);
       const s = remaining % 60;
       setCountdown(`${m}:${s < 10 ? "0" : ""}${s}`);
@@ -36,6 +59,37 @@ export function CaseDetailDrawer({
     return () => clearInterval(interval);
   }, [alert]);
 
+  useEffect(() => {
+    let active = true;
+    setHistory([]);
+    setHistoryError(false);
+    if (alert)
+      void fetch("/api/anm/data?type=visits")
+        .then((res) => {
+          if (!res.ok) throw new Error();
+          return res.json();
+        })
+        .then((data) => {
+          if (!active) return;
+          const visits: EnrichedVisit[] = data.visits ?? [];
+          const current = visits.find((v) => v.id === alert.visit_id);
+          setHistory(
+            visits
+              .filter(
+                (v) => current && v.beneficiary_id === current.beneficiary_id,
+              )
+              .sort((a, b) => b.visit_date.localeCompare(a.visit_date))
+              .slice(0, 3),
+          );
+        })
+        .catch(() => {
+          if (active) setHistoryError(true);
+        });
+    return () => {
+      active = false;
+      window.speechSynthesis?.cancel();
+    };
+  }, [alert]);
   if (!alert) return null;
 
   const playRecordedAudio = () => {
@@ -56,27 +110,50 @@ export function CaseDetailDrawer({
   // Human-readable exact firing rule
   const getFiredRuleExplanation = () => {
     const rules = [];
-    if (alert.bp_systolic && alert.bp_systolic >= 160) {
-      rules.push(`BP ${alert.bp_systolic}/${alert.bp_diastolic} meets or exceeds Urgent threshold (160/110)`);
-    } else if (alert.bp_systolic && alert.bp_systolic >= 140) {
-      rules.push(`BP ${alert.bp_systolic}/${alert.bp_diastolic} meets or exceeds Refer threshold (140/90)`);
+    if ((alert.bp_systolic ?? 0) >= 160 || (alert.bp_diastolic ?? 0) >= 110) {
+      rules.push(
+        `BP ${alert.bp_systolic}/${alert.bp_diastolic} meets or exceeds Urgent threshold (160/110)`,
+      );
+    } else if (
+      (alert.bp_systolic ?? 0) >= 140 ||
+      (alert.bp_diastolic ?? 0) >= 90
+    ) {
+      rules.push(
+        `BP ${alert.bp_systolic}/${alert.bp_diastolic} meets or exceeds Refer threshold (140/90)`,
+      );
     }
 
     if (alert.hemoglobin && alert.hemoglobin < 7.0) {
-      rules.push(`Haemoglobin ${alert.hemoglobin} g/dL is below critical Urgent threshold (< 7.0 g/dL)`);
+      rules.push(
+        `Haemoglobin ${alert.hemoglobin} g/dL is below critical Urgent threshold (< 7.0 g/dL)`,
+      );
     } else if (alert.hemoglobin && alert.hemoglobin < 10.0) {
-      rules.push(`Haemoglobin ${alert.hemoglobin} g/dL is below standard threshold (7.0 - 9.9 g/dL)`);
+      rules.push(
+        `Haemoglobin ${alert.hemoglobin} g/dL is below standard threshold (7.0 - 9.9 g/dL)`,
+      );
     }
 
     if (alert.symptoms && alert.symptoms.length > 0) {
-      rules.push(`Reported danger symptoms: ${alert.symptoms.join(", ").replace(/_/g, " ")}`);
+      rules.push(
+        `Reported danger symptoms: ${alert.symptoms.join(", ").replace(/_/g, " ")}`,
+      );
     }
 
-    return rules.length > 0 ? rules : ["Flagged based on MoHFW high-risk pregnancy protocols"];
+    return rules.length > 0
+      ? rules
+      : ["Flagged by demo rules. Clinician review is required."];
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex justify-end">
+    <dialog
+      ref={dialogRef}
+      aria-label={`Case details for ${alert.patient_name}`}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      className="fixed inset-0 m-0 p-0 border-0 max-w-none max-h-none w-full h-dvh z-50 bg-black/50 backdrop-blur-xs flex justify-end"
+    >
       <div className="bg-white w-full max-w-xl h-full shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-250">
         {/* Header */}
         <div className="p-6 border-b border-gray-100 flex items-start justify-between bg-page-bg/50">
@@ -85,17 +162,22 @@ export function CaseDetailDrawer({
               <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">
                 Case File #{alert.id.slice(0, 8)}
               </span>
-              <RiskBadge level={alert.level as "Normal" | "Refer" | "Urgent"} size="sm" />
+              <RiskBadge
+                level={alert.level as "Normal" | "Refer" | "Urgent"}
+                size="sm"
+              />
             </div>
             <h2 className="text-2xl font-black text-teal-950">
               {alert.patient_name}
             </h2>
             <p className="text-xs text-gray-500 mt-0.5">
-              वय {alert.patient_age} वर्षे · {alert.village_name} · ASHA {alert.asha_name}
+              वय {alert.patient_age} वर्षे · {alert.village_name} · ASHA{" "}
+              {alert.asha_name}
             </p>
           </div>
           <button
             onClick={onClose}
+            aria-label="Close case details"
             className="p-2 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
           >
             <X className="w-5 h-5" />
@@ -111,10 +193,10 @@ export function CaseDetailDrawer({
                 <Clock className="w-5 h-5 text-red-600 animate-spin" />
                 <div>
                   <span className="text-xs font-bold text-red-900 block">
-                    Escalation Countdown Active
+                    Demo escalation timer
                   </span>
                   <span className="text-xs text-red-700">
-                    Escalates to Medical Officer if unacknowledged
+                    No automatic call or SMS is sent
                   </span>
                 </div>
               </div>
@@ -130,7 +212,10 @@ export function CaseDetailDrawer({
               ⚠️ Deterministic Rule Triggered (Rule v1.0)
             </span>
             {getFiredRuleExplanation().map((rule, idx) => (
-              <p key={idx} className="text-xs font-semibold text-amber-950 leading-relaxed">
+              <p
+                key={idx}
+                className="text-xs font-semibold text-amber-950 leading-relaxed"
+              >
                 • {rule}
               </p>
             ))}
@@ -139,15 +224,21 @@ export function CaseDetailDrawer({
           {/* Vitals Cards */}
           <div className="grid grid-cols-3 gap-3">
             <div className="bg-gray-50 rounded-2xl p-3.5 border border-gray-100 text-center">
-              <span className="text-[11px] text-gray-400 font-semibold uppercase block">Blood Pressure</span>
+              <span className="text-[11px] text-gray-400 font-semibold uppercase block">
+                Blood Pressure
+              </span>
               <span className="text-2xl font-black text-gray-900 tabular-nums mt-1 block">
-                {alert.bp_systolic && alert.bp_diastolic ? `${alert.bp_systolic}/${alert.bp_diastolic}` : "—"}
+                {alert.bp_systolic && alert.bp_diastolic
+                  ? `${alert.bp_systolic}/${alert.bp_diastolic}`
+                  : "—"}
               </span>
               <span className="text-[10px] text-gray-400">mmHg</span>
             </div>
 
             <div className="bg-gray-50 rounded-2xl p-3.5 border border-gray-100 text-center">
-              <span className="text-[11px] text-gray-400 font-semibold uppercase block">Haemoglobin</span>
+              <span className="text-[11px] text-gray-400 font-semibold uppercase block">
+                Haemoglobin
+              </span>
               <span className="text-2xl font-black text-gray-900 tabular-nums mt-1 block">
                 {alert.hemoglobin ? alert.hemoglobin : "—"}
               </span>
@@ -155,9 +246,11 @@ export function CaseDetailDrawer({
             </div>
 
             <div className="bg-gray-50 rounded-2xl p-3.5 border border-gray-100 text-center">
-              <span className="text-[11px] text-gray-400 font-semibold uppercase block">Gestation</span>
+              <span className="text-[11px] text-gray-400 font-semibold uppercase block">
+                Gestation
+              </span>
               <span className="text-2xl font-black text-gray-900 tabular-nums mt-1 block">
-                {alert.gestation_months || 7}m
+                {alert.gestation_months ?? "—"}m
               </span>
               <span className="text-[10px] text-gray-400">Month</span>
             </div>
@@ -167,7 +260,7 @@ export function CaseDetailDrawer({
           <div className="bg-white rounded-2xl border border-gray-200 p-4 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-teal-900 uppercase tracking-wide">
-                Spoken Visit Recording
+                Original transcript · before corrections
               </span>
               <button
                 onClick={playRecordedAudio}
@@ -178,17 +271,46 @@ export function CaseDetailDrawer({
                 }`}
               >
                 <Volume2 className="w-3.5 h-3.5" />
-                <span>{isPlayingAudio ? "Playing Audio..." : "Play Recording"}</span>
+                <span>
+                  {isPlayingAudio ? "Playing Audio..." : "Read Transcript"}
+                </span>
               </button>
             </div>
 
             <div className="bg-gray-50 rounded-xl p-3 border border-gray-100 text-xs text-gray-700 font-medium italic">
-              &quot;{alert.raw_transcript || "सुनिता शिंदे, रामपूर, सात महिने गर्भवती, ब्लड प्रेशर 135/88, हिमोग्लोबिन 8.2"}&quot;
+              &quot;{alert.raw_transcript || "No transcript recorded."}&quot;
             </div>
 
             <div className="text-[11px] text-gray-400">
-              <span className="font-semibold text-gray-600">English Translation: </span>
-              Sunita Shinde, Rampur, 7 months pregnant, BP 135/88, Haemoglobin 8.2 g/dL. Confirmed by ASHA Rupali Patil.
+              <span className="font-semibold text-gray-600">
+                Confirmed readings:{" "}
+              </span>
+              BP {alert.bp_systolic ?? "—"}/{alert.bp_diastolic ?? "—"} · Hb{" "}
+              {alert.hemoglobin ?? "—"} g/dL · Gestation{" "}
+              {alert.gestation_months ?? "—"} months.
+              {alert.negative_symptoms?.length ? (
+                <p>
+                  Reported absent:{" "}
+                  {alert.negative_symptoms.join(", ").replaceAll("_", " ")}
+                </p>
+              ) : null}
+              {alert.reading_sources && (
+                <p>
+                  Reading sources:{" "}
+                  {Object.entries(alert.reading_sources)
+                    .map(
+                      ([field, source]) =>
+                        `${field}: ${source.replace("_", " ")}`,
+                    )
+                    .join(" · ")}
+                </p>
+              )}
+              {alert.assessment_incomplete && (
+                <p className="text-amber-800">
+                  Incomplete assessment. Missing or unverified information needs
+                  review.
+                </p>
+              )}
             </div>
           </div>
 
@@ -197,26 +319,40 @@ export function CaseDetailDrawer({
             <span className="text-xs font-bold text-gray-600 uppercase tracking-wider block">
               Patient History & BP Trend
             </span>
-            <div className="flex justify-between items-center text-xs py-1 border-b border-gray-200/60">
-              <span className="text-gray-500">Today (Visit 3)</span>
-              <span className="font-bold tabular-nums text-gray-800">135/88 mmHg · 8.2 Hb</span>
-            </div>
-            <div className="flex justify-between items-center text-xs py-1 border-b border-gray-200/60">
-              <span className="text-gray-500">15 days ago (Visit 2)</span>
-              <span className="font-bold tabular-nums text-gray-800">130/84 mmHg · 8.6 Hb</span>
-            </div>
-            <div className="flex justify-between items-center text-xs py-1">
-              <span className="text-gray-500">1 month ago (Visit 1)</span>
-              <span className="font-bold tabular-nums text-gray-800">124/80 mmHg · 9.0 Hb</span>
-            </div>
+            {history.map((visit) => (
+              <div
+                key={visit.id}
+                className="flex justify-between gap-4 text-sm py-2 border-b border-gray-200/60"
+              >
+                <span>{new Date(visit.visit_date).toLocaleDateString()}</span>
+                <strong>
+                  {visit.structured.bp_systolic ?? "—"}/
+                  {visit.structured.bp_diastolic ?? "—"} mmHg ·{" "}
+                  {visit.structured.hemoglobin ?? "—"} Hb
+                </strong>
+              </div>
+            ))}
+            {!history.length && (
+              <p className="text-sm text-gray-500">
+                {historyError
+                  ? "History unavailable."
+                  : "No earlier records received."}
+              </p>
+            )}
           </div>
         </div>
 
         {/* Action Buttons */}
         <div className="p-6 border-t border-gray-100 bg-page-bg/40 space-y-3">
+          {actionError && (
+            <p role="alert" className="text-sm text-red-700">
+              {actionError}
+            </p>
+          )}
           <div className="flex gap-2">
             {alert.status === "new" && (
               <button
+                disabled={busy}
                 onClick={() => onAcknowledge(alert.id)}
                 className="flex-1 h-12 bg-teal-800 hover:bg-teal-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition-all"
               >
@@ -226,6 +362,7 @@ export function CaseDetailDrawer({
             )}
 
             <button
+              disabled={busy}
               onClick={() => onRefer(alert.id)}
               className="flex-1 h-12 bg-white border border-teal-700 text-teal-800 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all"
             >
@@ -234,6 +371,7 @@ export function CaseDetailDrawer({
             </button>
 
             <button
+              disabled={busy}
               onClick={() => onCloseCase(alert.id)}
               className="px-4 h-12 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-xl text-xs font-bold"
             >
@@ -247,6 +385,6 @@ export function CaseDetailDrawer({
           </div>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

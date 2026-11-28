@@ -18,7 +18,6 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
-import { SyncPill } from "@/components/ui/SyncPill";
 import React, { useState, useEffect } from "react";
 import { realtimeHub } from "@/lib/realtime/hub";
 
@@ -31,14 +30,14 @@ interface NavItem {
 
 const ANM_NAV: NavItem[] = [
   { href: "/anm/dashboard", icon: LayoutDashboard, label: "Dashboard" },
-  { href: "/anm/alerts",    icon: Bell,            label: "Alerts",   badge: 3 },
-  { href: "/anm/patients",  icon: Users,           label: "Patients" },
-  { href: "/anm/map",       icon: Map,             label: "Visit Map" },
-  { href: "/anm/enquiry",   icon: HelpCircle,      label: "Enquiry" },
-  { href: "/anm/ashas",     icon: HeartHandshake,  label: "ASHAs" },
-  { href: "/anm/reports",   icon: BarChart3,       label: "Reports" },
-  { href: "/anm/rules",     icon: ShieldAlert,     label: "Rules" },
-  { href: "/anm/settings",  icon: Settings,        label: "Settings" },
+  { href: "/anm/alerts", icon: Bell, label: "Alerts", badge: 3 },
+  { href: "/anm/patients", icon: Users, label: "Patients" },
+  { href: "/anm/map", icon: Map, label: "Visit Map" },
+  { href: "/anm/enquiry", icon: HelpCircle, label: "Enquiry" },
+  { href: "/anm/ashas", icon: HeartHandshake, label: "ASHAs" },
+  { href: "/anm/reports", icon: BarChart3, label: "Reports" },
+  { href: "/anm/rules", icon: ShieldAlert, label: "Rules" },
+  { href: "/anm/settings", icon: Settings, label: "Settings" },
 ];
 
 interface AppShellProps {
@@ -95,7 +94,9 @@ export function AppShell({
         {/* Nav Items */}
         <nav className="flex-1 px-3 space-y-1 overflow-y-auto">
           {ANM_NAV.map(({ href, icon: Icon, label, badge }) => {
-            const active = pathname === href || (href !== "/anm/dashboard" && pathname.startsWith(href));
+            const active =
+              pathname === href ||
+              (href !== "/anm/dashboard" && pathname.startsWith(href));
             const currentBadge = href === "/anm/alerts" ? alertCount : badge;
 
             return (
@@ -106,11 +107,20 @@ export function AppShell({
                   "flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all group",
                   active
                     ? "bg-white/20 text-white shadow-sm ring-1 ring-white/10"
-                    : "text-teal-100/90 hover:bg-white/10 hover:text-white"
+                    : "text-teal-100/90 hover:bg-white/10 hover:text-white",
                 )}
               >
-                <Icon className={cn("w-4 h-4 flex-shrink-0", active ? "text-white" : "text-teal-200 group-hover:text-white")} />
-                <span className="flex-1 text-[13px] tracking-wide">{label}</span>
+                <Icon
+                  className={cn(
+                    "w-4 h-4 flex-shrink-0",
+                    active
+                      ? "text-white"
+                      : "text-teal-200 group-hover:text-white",
+                  )}
+                />
+                <span className="flex-1 text-[13px] tracking-wide">
+                  {label}
+                </span>
                 {currentBadge && currentBadge > 0 ? (
                   <span className="bg-red-500 text-white text-[11px] font-bold px-2 py-0.5 rounded-full flex items-center justify-center shadow-xs">
                     {currentBadge}
@@ -124,7 +134,7 @@ export function AppShell({
         {/* Logout Button */}
         <div className="px-4 py-3 border-t border-white/10 relative z-10">
           <button
-            onClick={() => window.location.href = "/asha"}
+            onClick={() => (window.location.href = "/asha")}
             className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-teal-200 hover:bg-white/10 hover:text-white transition-all w-full"
           >
             <LogOut className="w-4 h-4" />
@@ -133,17 +143,46 @@ export function AppShell({
         </div>
 
         {/* Illustrated ASHA-and-Child Silhouette Fading into the bottom (from reference image) */}
-        <div className="absolute bottom-0 left-0 right-0 pointer-events-none opacity-25" aria-hidden="true">
-          <svg viewBox="0 0 240 180" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full">
-            <ellipse cx="120" cy="200" rx="140" ry="80" fill="white" fillOpacity="0.4" />
+        <div
+          className="absolute bottom-0 left-0 right-0 pointer-events-none opacity-25"
+          aria-hidden="true"
+        >
+          <svg
+            viewBox="0 0 240 180"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className="w-full"
+          >
+            <ellipse
+              cx="120"
+              cy="200"
+              rx="140"
+              ry="80"
+              fill="white"
+              fillOpacity="0.4"
+            />
             {/* Mother silhouette */}
             <circle cx="85" cy="95" r="18" fill="white" fillOpacity="0.6" />
-            <path d="M65 125 C65 110, 105 110, 105 125 L115 180 L55 180 Z" fill="white" fillOpacity="0.5" />
+            <path
+              d="M65 125 C65 110, 105 110, 105 125 L115 180 L55 180 Z"
+              fill="white"
+              fillOpacity="0.5"
+            />
             {/* Saree drape fold */}
-            <path d="M75 110 Q90 135 115 150" stroke="white" strokeWidth="2.5" strokeOpacity="0.4" fill="none" />
+            <path
+              d="M75 110 Q90 135 115 150"
+              stroke="white"
+              strokeWidth="2.5"
+              strokeOpacity="0.4"
+              fill="none"
+            />
             {/* Child silhouette held */}
             <circle cx="125" cy="115" r="11" fill="white" fillOpacity="0.6" />
-            <path d="M112 135 C112 125, 138 125, 138 135 L140 170 L110 170 Z" fill="white" fillOpacity="0.5" />
+            <path
+              d="M112 135 C112 125, 138 125, 138 135 L140 170 L110 170 Z"
+              fill="white"
+              fillOpacity="0.5"
+            />
           </svg>
         </div>
       </aside>
@@ -162,7 +201,7 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-4">
-            <SyncPill status="online" lastSync="2 min ago" />
+            <span className="text-xs text-gray-500">Demo workspace</span>
 
             <div className="h-5 w-px bg-gray-200" />
 
@@ -179,9 +218,7 @@ export function AppShell({
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 overflow-y-auto p-8">
-          {children}
-        </main>
+        <main className="flex-1 overflow-y-auto p-8">{children}</main>
       </div>
     </div>
   );

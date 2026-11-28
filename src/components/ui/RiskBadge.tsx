@@ -8,7 +8,7 @@ const riskBadgeVariants = cva(
     variants: {
       level: {
         Normal: "bg-risk-normal-bg text-risk-normal border-green-200",
-        Refer:  "bg-risk-refer-bg text-risk-refer border-yellow-200",
+        Refer: "bg-risk-refer-bg text-risk-refer border-yellow-200",
         Urgent: "bg-risk-urgent-bg text-risk-urgent border-red-200",
       },
       size: {
@@ -18,12 +18,12 @@ const riskBadgeVariants = cva(
       },
     },
     defaultVariants: { level: "Normal", size: "md" },
-  }
+  },
 );
 
 const icons = {
   Normal: CheckCircle2,
-  Refer:  Clock,
+  Refer: Clock,
   Urgent: AlertTriangle,
 };
 
@@ -31,15 +31,36 @@ interface RiskBadgeProps extends VariantProps<typeof riskBadgeVariants> {
   level: "Normal" | "Refer" | "Urgent";
   label?: string;
   className?: string;
+  incomplete?: boolean;
 }
 
-export function RiskBadge({ level, size, label, className }: RiskBadgeProps) {
+export function RiskBadge({
+  level,
+  size,
+  label,
+  className,
+  incomplete,
+}: RiskBadgeProps) {
   const Icon = icons[level];
-  const labels = { Normal: "Normal", Refer: "Refer", Urgent: "Urgent" };
+  const labels = { Normal: "No flag", Refer: "Refer", Urgent: "Urgent" };
   return (
-    <span className={cn(riskBadgeVariants({ level, size }), className)}>
-      <Icon className={size === "lg" ? "w-5 h-5" : size === "sm" ? "w-3 h-3" : "w-4 h-4"} />
-      {label ?? labels[level]}
+    <span
+      className={cn(
+        riskBadgeVariants({ level, size }),
+        incomplete &&
+          level === "Normal" &&
+          "bg-amber-50 text-amber-800 border-amber-200",
+        className,
+      )}
+    >
+      <Icon
+        className={
+          size === "lg" ? "w-5 h-5" : size === "sm" ? "w-3 h-3" : "w-4 h-4"
+        }
+      />
+      {incomplete && level === "Normal"
+        ? "Incomplete assessment"
+        : (label ?? labels[level])}
     </span>
   );
 }

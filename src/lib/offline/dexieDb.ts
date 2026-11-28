@@ -18,15 +18,22 @@ export interface OfflineVisitRecord {
   sync_status: "pending" | "syncing" | "synced" | "failed";
   sync_error?: string;
   synced_at?: string;
+  beneficiary_id?: string;
+  field_visit?: import("@/lib/field/types").Visit;
 }
 
 export class AshaOfflineDatabase extends Dexie {
   public visits!: Table<OfflineVisitRecord, string>;
+  public workspace!: Table<{ key: string; value: unknown }, string>;
 
   constructor() {
     super("AshaVoiceCopilotDB");
     this.version(1).stores({
       visits: "client_id, sync_status, beneficiary_name, createdAt, risk_level",
+    });
+    this.version(2).stores({
+      visits: "client_id, sync_status, beneficiary_name, createdAt, risk_level",
+      workspace: "key",
     });
   }
 }
@@ -47,7 +54,9 @@ export async function queueOfflineVisit(params: {
   confidence: ConfidenceMap;
   audioBlob?: Blob;
 }): Promise<{ record: OfflineVisitRecord; riskResult: RiskResult }> {
-  const clientId = params.clientId || (crypto.randomUUID ? crypto.randomUUID() : `cid-${Date.now()}`);
+  const clientId =
+    params.clientId ||
+    (crypto.randomUUID ? crypto.randomUUID() : `cid-${Date.now()}`);
 
   // Pure deterministic risk evaluation executes in the browser without network
   const riskResult = evaluateVisit({
@@ -99,11 +108,17 @@ export async function syncOfflineQueue(): Promise<{
 
   let synced = 0;
   let failed = 0;
-  const results: Array<{ client_id: string; success: boolean; error?: string }> = [];
+  const results: Array<{
+    client_id: string;
+    success: boolean;
+    error?: string;
+  }> = [];
 
   for (const visit of pendingVisits) {
     try {
-      await offlineDb.visits.update(visit.client_id, { sync_status: "syncing" });
+      await offlineDb.visits.update(visit.client_id, {
+        sync_status: "syncing",
+      });
 
       const res = await fetch("/api/visits/confirm", {
         method: "POST",
@@ -138,7 +153,11 @@ export async function syncOfflineQueue(): Promise<{
         sync_error: errMsg,
       });
       failed++;
-      results.push({ client_id: visit.client_id, success: false, error: errMsg });
+      results.push({
+        client_id: visit.client_id,
+        success: false,
+        error: errMsg,
+      });
     }
   }
 

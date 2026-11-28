@@ -22,6 +22,9 @@ export interface RiskResult {
   reasons: string[];
   ruleVersion: string;
   notes?: string[];
+  incomplete?: boolean;
+  missingFields?: string[];
+  invalidFields?: string[];
 }
 
 /**
@@ -40,6 +43,43 @@ export interface RiskResult {
  * This function is pure and has zero side effects.
  */
 export function evaluateVisit(record: VisitRecord): RiskResult {
+  const required = [
+    "bp_systolic",
+    "bp_diastolic",
+    "hemoglobin",
+    "gestation_months",
+  ] as const;
+  const missingFields = required.filter((field) => record[field] == null);
+  const bounds = {
+    bp_systolic: [70, 250],
+    bp_diastolic: [40, 150],
+    hemoglobin: [3, 18],
+    gestation_months: [1, 10],
+  };
+  const invalidFields = required.filter((field) => {
+    const value = record[field];
+    return (
+      value != null &&
+      (typeof value !== "number" ||
+        !Number.isFinite(value) ||
+        value < bounds[field][0] ||
+        value > bounds[field][1] ||
+        (field !== "hemoglobin" && !Number.isInteger(value)))
+    );
+  });
+  if (
+    record.bp_systolic != null &&
+    record.bp_diastolic != null &&
+    record.bp_systolic <= record.bp_diastolic
+  ) {
+    for (const field of ["bp_systolic", "bp_diastolic"] as const)
+      if (!invalidFields.includes(field)) invalidFields.push(field);
+  }
+  // Invalid input is never interpreted as a reassuring result. Clinical cut-offs are unchanged.
+  const numeric = (value: unknown): number | null =>
+    typeof value === "number" && Number.isFinite(value) && value > 0
+      ? value
+      : null;
   const reasons: string[] = [];
   const notes: string[] = [];
   let highestLevel: RiskLevel = "Normal";
@@ -60,10 +100,14 @@ export function evaluateVisit(record: VisitRecord): RiskResult {
   }
 
   // Headache + any danger companion → Urgent
-  const hasHeadache = symptoms.some((s) => s.toLowerCase().includes("headache"));
+  const hasHeadache = symptoms.some((s) =>
+    s.toLowerCase().includes("headache"),
+  );
   if (hasHeadache) {
     const hasDangerCompanion = symptoms.some((s) =>
-      HEADACHE_DANGER_COMBINATIONS.includes(s.toLowerCase().replace(/\s+/g, "_"))
+      HEADACHE_DANGER_COMBINATIONS.includes(
+        s.toLowerCase().replace(/\s+/g, "_"),
+      ),
     );
     if (hasDangerCompanion) {
       highestLevel = "Urgent";
@@ -89,8 +133,8 @@ export function evaluateVisit(record: VisitRecord): RiskResult {
   // ——————————————————————————————————————
   // 2. BP → Urgent / Refer
   // ——————————————————————————————————————
-  const sys = record.bp_systolic;
-  const dia = record.bp_diastolic;
+  const sys = numeric(record.bp_systolic);
+  const dia = numeric(record.bp_diastolic);
 
   if (sys != null || dia != null) {
     const sysUrgent = sys != null && sys >= BP_THRESHOLDS.URGENT_SYSTOLIC;
@@ -112,7 +156,7 @@ export function evaluateVisit(record: VisitRecord): RiskResult {
   // ——————————————————————————————————————
   // 3. Hb → Urgent / Refer
   // ——————————————————————————————————————
-  const hb = record.hemoglobin;
+  const hb = numeric(record.hemoglobin);
 
   if (hb != null) {
     if (hb < HB_THRESHOLDS.URGENT_MAX) {
@@ -121,7 +165,10 @@ export function evaluateVisit(record: VisitRecord): RiskResult {
     } else if (hb < HB_THRESHOLDS.REFER_MAX) {
       if (highestLevel === "Normal") highestLevel = "Refer";
       if (!reasons.includes("HB_LOW_REFER")) reasons.push("HB_LOW_REFER");
-    } else if (hb >= HB_THRESHOLDS.MILD_ANAEMIA_MIN && hb <= HB_THRESHOLDS.MILD_ANAEMIA_MAX) {
+    } else if (
+      hb >= HB_THRESHOLDS.MILD_ANAEMIA_MIN &&
+      hb <= HB_THRESHOLDS.MILD_ANAEMIA_MAX
+    ) {
       notes.push("MILD_ANAEMIA_ADVISE_IFA");
     }
   }
@@ -131,5 +178,8 @@ export function evaluateVisit(record: VisitRecord): RiskResult {
     reasons: [...new Set(reasons)],
     ruleVersion: RULE_VERSION,
     notes: notes.length > 0 ? notes : undefined,
+    incomplete: missingFields.length > 0 || invalidFields.length > 0,
+    missingFields,
+    invalidFields,
   };
 }
