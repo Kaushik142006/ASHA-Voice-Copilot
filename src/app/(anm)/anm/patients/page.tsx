@@ -20,7 +20,7 @@ export default function PatientsPage() {
   const filteredVisits = visits.filter(
     (v) =>
       v.patient_name.toLowerCase().includes(search.toLowerCase()) ||
-      v.village_name.toLowerCase().includes(search.toLowerCase())
+      v.village_name.toLowerCase().includes(search.toLowerCase()),
   );
 
   return (
@@ -28,8 +28,12 @@ export default function PatientsPage() {
       <div className="space-y-6 max-w-[1400px] mx-auto">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-black text-teal-950">Beneficiaries & Antenatal Patients</h1>
-            <p className="text-xs text-gray-500 mt-0.5">Primary Health Centre Rampur registered expectant mothers</p>
+            <h1 className="text-2xl font-black text-teal-950">
+              Beneficiaries & Antenatal Patients
+            </h1>
+            <p className="text-xs text-gray-500 mt-0.5">
+              Registered expectant mothers with confirmed visits
+            </p>
           </div>
 
           <div className="relative w-full sm:w-72">
@@ -61,27 +65,36 @@ export default function PatientsPage() {
               </thead>
               <tbody className="divide-y divide-gray-50">
                 {filteredVisits.map((v) => (
-                  <tr key={v.id} className="hover:bg-gray-50/60 transition-colors">
+                  <tr
+                    key={v.id}
+                    className="hover:bg-gray-50/60 transition-colors"
+                  >
                     <td className="py-3.5 px-3 font-extrabold text-teal-950 text-sm">
                       {v.patient_name}
                     </td>
                     <td className="py-3.5 px-3 text-gray-600 font-medium">
                       {v.village_name}
                     </td>
-                    <td className="py-3.5 px-3 text-gray-700">
-                      {v.asha_name}
-                    </td>
+                    <td className="py-3.5 px-3 text-gray-700">{v.asha_name}</td>
                     <td className="py-3.5 px-3 text-gray-600">
                       {v.structured.gestation_months || 7} Months
                     </td>
                     <td className="py-3.5 px-3 font-mono font-bold tabular-nums text-gray-800">
-                      {v.structured.bp_systolic && v.structured.bp_diastolic ? `${v.structured.bp_systolic}/${v.structured.bp_diastolic}` : "—"}
+                      {v.structured.bp_systolic && v.structured.bp_diastolic
+                        ? `${v.structured.bp_systolic}/${v.structured.bp_diastolic}`
+                        : "—"}
                     </td>
                     <td className="py-3.5 px-3 font-mono font-bold tabular-nums text-gray-800">
                       {v.structured.hemoglobin || "—"}
                     </td>
                     <td className="py-3.5 px-3">
-                      <RiskBadge level={(v.risk_level as "Normal" | "Refer" | "Urgent") || "Normal"} size="sm" />
+                      <RiskBadge
+                        level={
+                          (v.risk_level as "Normal" | "Refer" | "Urgent") ||
+                          "Normal"
+                        }
+                        size="sm"
+                      />
                     </td>
                     <td className="py-3.5 px-3 font-semibold text-gray-500 tabular-nums">
                       {new Date(v.visit_date).toLocaleDateString()}

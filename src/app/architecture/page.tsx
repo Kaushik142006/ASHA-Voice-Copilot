@@ -32,7 +32,8 @@ type ScenarioType = "sunita" | "anita" | "correction";
 export default function ArchitecturePage() {
   const [activeStep, setActiveStep] = useState<number>(0);
   const [isRunning, setIsRunning] = useState<boolean>(false);
-  const [selectedScenario, setSelectedScenario] = useState<ScenarioType>("sunita");
+  const [selectedScenario, setSelectedScenario] =
+    useState<ScenarioType>("sunita");
 
   const scenarios: Record<
     ScenarioType,
@@ -53,8 +54,10 @@ export default function ArchitecturePage() {
     sunita: {
       title: "Sunita Shinde (Moderate Anemia)",
       desc: "Gestational anemia checkup in Marathi resulting in Refer flag",
-      speakerText: "सुनिता शिंदे, रामपूर, सात महिने गर्भवती, ब्लड प्रेशर 135/88, हिमोग्लोबिन 8.2",
-      sttOutput: "सुनिता शिंदे, रामपूर, सात महिने गर्भवती, ब्लड प्रेशर 135/88, हिमोग्लोबिन 8.2",
+      speakerText:
+        "सुनिता शिंदे, रामपूर, सात महिने गर्भवती, ब्लड प्रेशर 135/88, हिमोग्लोबिन 8.2",
+      sttOutput:
+        "सुनिता शिंदे, रामपूर, सात महिने गर्भवती, ब्लड प्रेशर 135/88, हिमोग्लोबिन 8.2",
       jsonOutput: {
         name: "Sunita Shinde",
         village: "Rampur",
@@ -66,8 +69,12 @@ export default function ArchitecturePage() {
       },
       readbackText: "ब्लड प्रेशर 135/88, हिमोग्लोबिन 8.2, बरोबर आहे का?",
       riskLevel: "Refer",
-      riskRules: ["HB_LOW_REFER (Hb 8.2 < 11.0 g/dL)", "BP_ELEVATED (135/88 mmHg)"],
-      alertAction: "Non-urgent ANM task created. Spoken referral advice: Visit PHC within 48h.",
+      riskRules: [
+        "HB_LOW_REFER (Hb 8.2 < 11.0 g/dL)",
+        "BP_ELEVATED (135/88 mmHg)",
+      ],
+      alertAction:
+        "Non-urgent ANM task created. Spoken referral advice: Visit PHC within 48h.",
     },
     anita: {
       title: "Anita Pawar (Severe Pre-eclampsia)",
@@ -90,7 +97,8 @@ export default function ArchitecturePage() {
         "BP_DIASTOLIC_URGENT (104 >= 90 mmHg)",
         "DANGER_SYMPTOM_HEADACHE",
       ],
-      alertAction: "Real-time ANM dashboard alert. Telegram message is planned, not live.",
+      alertAction:
+        "Real-time ANM dashboard alert. Telegram message is planned, not live.",
     },
     correction: {
       title: "Voice Correction Loop (135 -> 138)",
@@ -111,7 +119,8 @@ export default function ArchitecturePage() {
       correctedValue: "Systolic updated from 135 to 138",
       riskLevel: "Refer",
       riskRules: ["HB_LOW_REFER", "BP_ELEVATED"],
-      alertAction: "Audit logged with correction trail. Risk evaluated on confirmed 138/88.",
+      alertAction:
+        "Audit logged with correction trail. Risk evaluated on confirmed 138/88.",
     },
   };
 
@@ -164,7 +173,8 @@ export default function ArchitecturePage() {
                 </span>
               </div>
               <p className="text-xs text-slate-500 font-medium">
-                Speak • Record • Alert • Care — From a Voice to a Healthier India
+                Speak • Record • Alert • Care — From a Voice to a Healthier
+                India
               </p>
             </div>
           </div>
@@ -249,7 +259,13 @@ export default function ArchitecturePage() {
               className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-2 shadow-sm transition-all"
             >
               <Play className="w-3.5 h-3.5" />
-              <span>{isRunning ? "Pause Flow" : activeStep > 0 ? "Resume Flow" : "Start Simulation"}</span>
+              <span>
+                {isRunning
+                  ? "Pause Flow"
+                  : activeStep > 0
+                    ? "Resume Flow"
+                    : "Start Simulation"}
+              </span>
             </button>
             <button
               onClick={handleReset}
@@ -268,7 +284,8 @@ export default function ArchitecturePage() {
               End-to-End Pipeline Architecture
             </h2>
             <p className="text-xs text-slate-500 mt-1 max-w-xl mx-auto">
-              Every stage is governed by strict deterministic clinical rules, confirmation gates, and multilingual adapters.
+              Every stage is governed by strict deterministic clinical rules,
+              confirmation gates, and multilingual adapters.
             </p>
           </div>
 
@@ -296,19 +313,25 @@ export default function ArchitecturePage() {
                 <h3 className="text-xs font-extrabold text-slate-900 mt-0.5">
                   ASHA Worker
                 </h3>
-                <p className="text-[11px] text-slate-500 mt-1">Speak Naturally</p>
+                <p className="text-[11px] text-slate-500 mt-1">
+                  Speak Naturally
+                </p>
                 <div className="mt-3 space-y-1">
                   <div className="flex items-center gap-1.5 text-[10px] font-semibold text-slate-600">
-                    <span className="w-1.5 h-1.5 rounded-full bg-red-400" /> Hindi
+                    <span className="w-1.5 h-1.5 rounded-full bg-red-400" />{" "}
+                    Hindi
                   </div>
                   <div className="flex items-center gap-1.5 text-[10px] font-semibold text-slate-600">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" /> Marathi
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />{" "}
+                    Marathi
                   </div>
                   <div className="flex items-center gap-1.5 text-[10px] font-semibold text-slate-600">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400" /> Kannada
+                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />{" "}
+                    Kannada
                   </div>
                   <div className="flex items-center gap-1.5 text-[10px] font-semibold text-slate-600">
-                    <span className="w-1.5 h-1.5 rounded-full bg-purple-400" /> Tamil
+                    <span className="w-1.5 h-1.5 rounded-full bg-purple-400" />{" "}
+                    Tamil
                   </div>
                 </div>
               </div>
@@ -341,16 +364,21 @@ export default function ArchitecturePage() {
                 <h3 className="text-xs font-extrabold text-slate-900 mt-0.5">
                   Sarvam Saaras v4
                 </h3>
-                <p className="text-[11px] text-slate-500 mt-1">Fallback: browser speech or typing</p>
+                <p className="text-[11px] text-slate-500 mt-1">
+                  Fallback: browser speech or typing
+                </p>
                 <div className="mt-3 space-y-1 text-[10px] text-slate-600">
                   <p className="flex items-center gap-1">
-                    <Check className="w-3 h-3 text-emerald-600" /> Indian Dialects
+                    <Check className="w-3 h-3 text-emerald-600" /> Indian
+                    Dialects
                   </p>
                   <p className="flex items-center gap-1">
-                    <Check className="w-3 h-3 text-emerald-600" /> Code-mixed speech
+                    <Check className="w-3 h-3 text-emerald-600" /> Code-mixed
+                    speech
                   </p>
                   <p className="flex items-center gap-1">
-                    <Check className="w-3 h-3 text-emerald-600" /> Works with no key
+                    <Check className="w-3 h-3 text-emerald-600" /> Works with no
+                    key
                   </p>
                 </div>
               </div>
@@ -383,7 +411,9 @@ export default function ArchitecturePage() {
                 <h3 className="text-xs font-extrabold text-slate-900 mt-0.5">
                   LLM Extraction
                 </h3>
-                <p className="text-[11px] text-slate-500 mt-1">Structured JSON</p>
+                <p className="text-[11px] text-slate-500 mt-1">
+                  Structured JSON
+                </p>
                 <div className="mt-3 bg-slate-50 p-2 rounded-xl font-mono text-[9px] text-slate-700 leading-tight border border-slate-200">
                   &#123;&quot;bp_sys&quot;: 135, &quot;hb&quot;: 8.2&#125;
                 </div>
@@ -417,7 +447,9 @@ export default function ArchitecturePage() {
                 <h3 className="text-xs font-extrabold text-slate-900 mt-0.5">
                   Read-Back Gate
                 </h3>
-                <p className="text-[11px] text-slate-500 mt-1">Audio TTS + Verify</p>
+                <p className="text-[11px] text-slate-500 mt-1">
+                  Audio TTS + Verify
+                </p>
                 <div className="mt-3 space-y-1.5">
                   <span className="text-[10px] text-slate-600 font-medium block">
                     &quot;BP 135/88, Hb 8.2, बरोबर?&quot;
@@ -461,7 +493,9 @@ export default function ArchitecturePage() {
                 <h3 className="text-xs font-extrabold text-slate-900 mt-0.5">
                   Risk Engine
                 </h3>
-                <p className="text-[11px] text-slate-500 mt-1">Deterministic Rules</p>
+                <p className="text-[11px] text-slate-500 mt-1">
+                  Deterministic Rules
+                </p>
                 <div className="mt-3 space-y-1 text-[10px] font-semibold">
                   <div className="flex items-center gap-1 text-emerald-700">
                     <CheckCircle2 className="w-3 h-3" /> Normal
@@ -503,7 +537,9 @@ export default function ArchitecturePage() {
                 <h3 className="text-xs font-extrabold text-slate-900 mt-0.5">
                   Alert & Notify
                 </h3>
-                <p className="text-[11px] text-slate-500 mt-1">Real-time Dispatch</p>
+                <p className="text-[11px] text-slate-500 mt-1">
+                  Real-time Dispatch
+                </p>
                 <div className="mt-3 space-y-1 text-[10px] text-slate-600">
                   <p>• ANM Dashboard</p>
                   <p>• Telegram (planned)</p>
@@ -589,14 +625,16 @@ export default function ArchitecturePage() {
                 </span>
                 <div className="p-2.5 bg-slate-950 rounded-xl border border-slate-800 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-300 font-bold">Risk Level:</span>
+                    <span className="text-slate-300 font-bold">
+                      Risk Level:
+                    </span>
                     <span
                       className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                         currentData.riskLevel === "Urgent"
                           ? "bg-red-500 text-white"
                           : currentData.riskLevel === "Refer"
-                          ? "bg-amber-500 text-slate-950"
-                          : "bg-emerald-500 text-white"
+                            ? "bg-amber-500 text-slate-950"
+                            : "bg-emerald-500 text-white"
                       }`}
                     >
                       {currentData.riskLevel}
@@ -623,8 +661,12 @@ export default function ArchitecturePage() {
               <WifiOff className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-xs font-extrabold text-slate-900">Offline Support</h4>
-              <p className="text-[11px] text-slate-500 mt-0.5">Record offline, sync later via Dexie</p>
+              <h4 className="text-xs font-extrabold text-slate-900">
+                Offline Support
+              </h4>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                Record offline, sync later via Dexie
+              </p>
             </div>
           </div>
 
@@ -633,8 +675,12 @@ export default function ArchitecturePage() {
               <Search className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-xs font-extrabold text-slate-900">Voice Query</h4>
-              <p className="text-[11px] text-slate-500 mt-0.5">&quot;Sunita&apos;s last visit?&quot; fuzzy lookup</p>
+              <h4 className="text-xs font-extrabold text-slate-900">
+                Voice Query
+              </h4>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                &quot;Sunita&apos;s last visit?&quot; fuzzy lookup
+              </p>
             </div>
           </div>
 
@@ -643,8 +689,12 @@ export default function ArchitecturePage() {
               <Globe2 className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-xs font-extrabold text-slate-900">Multi-Language</h4>
-              <p className="text-[11px] text-slate-500 mt-0.5">Hindi • Marathi • Kannada • Tamil</p>
+              <h4 className="text-xs font-extrabold text-slate-900">
+                Multi-Language
+              </h4>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                Hindi • Marathi • Kannada • Tamil
+              </p>
             </div>
           </div>
 
@@ -653,8 +703,12 @@ export default function ArchitecturePage() {
               <LayoutDashboard className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-xs font-extrabold text-slate-900">ANM Dashboard</h4>
-              <p className="text-[11px] text-slate-500 mt-0.5">Track, monitor, take immediate action</p>
+              <h4 className="text-xs font-extrabold text-slate-900">
+                ANM Dashboard
+              </h4>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                Track, monitor, take immediate action
+              </p>
             </div>
           </div>
         </div>
@@ -668,7 +722,9 @@ export default function ArchitecturePage() {
             </h3>
           </div>
           <p className="text-xs text-teal-100 max-w-3xl leading-relaxed">
-            Healthcare AI in community health must prevent hallucination and maintain absolute traceability. ASHA Voice Copilot enforces strict architectural bounds:
+            Healthcare AI in community health must prevent hallucination and
+            maintain absolute traceability. ASHA Voice Copilot enforces strict
+            architectural bounds:
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
@@ -677,7 +733,10 @@ export default function ArchitecturePage() {
                 1. Deterministic Rule Engine
               </span>
               <p className="text-[11px] text-slate-200 leading-relaxed">
-                Risk level (Normal, Refer, Urgent) is computed <strong>strictly by pure TypeScript functions</strong>. LLMs extract data into structured numbers; they are never allowed to evaluate clinical risk.
+                Risk level (Normal, Refer, Urgent) is computed{" "}
+                <strong>strictly by pure TypeScript functions</strong>. LLMs
+                extract data into structured numbers; they are never allowed to
+                evaluate clinical risk.
               </p>
             </div>
 
@@ -686,7 +745,9 @@ export default function ArchitecturePage() {
                 2. Explicit Confirmation Gate
               </span>
               <p className="text-[11px] text-slate-200 leading-relaxed">
-                No alert is created until the ASHA worker confirms the spoken read-back or corrects numbers (&quot;No, 138&quot;). The human worker remains in the loop.
+                No alert is created until the ASHA worker confirms the spoken
+                read-back or corrects numbers (&quot;No, 138&quot;). The human
+                worker remains in the loop.
               </p>
             </div>
 
@@ -695,7 +756,10 @@ export default function ArchitecturePage() {
                 3. Zero Diagnostic Language
               </span>
               <p className="text-[11px] text-slate-200 leading-relaxed">
-                The UI never uses words like &quot;diagnosed with&quot;. Copy strictly uses &quot;flagged&quot;, &quot;high-risk reading&quot;, and &quot;refer&quot;, clearly stating <em>&quot;Flags only. Does not diagnose.&quot;</em>
+                The UI never uses words like &quot;diagnosed with&quot;. Copy
+                strictly uses &quot;flagged&quot;, &quot;high-risk
+                reading&quot;, and &quot;refer&quot;, clearly stating{" "}
+                <em>&quot;Flags only. Does not diagnose.&quot;</em>
               </p>
             </div>
           </div>
@@ -712,16 +776,48 @@ export default function ArchitecturePage() {
   );
 }
 
-const INTEGRATIONS: { name: string; status: "Live" | "Demo" | "Planned"; note: string }[] = [
-  { name: "Sarvam Saaras v4 speech-to-text", status: "Live", note: "Needs SARVAM_API_KEY; browser speech or typing otherwise" },
-  { name: "Sarvam Bulbul v3 read-back voice", status: "Live", note: "Needs key; browser voice otherwise" },
-  { name: "Sarvam extraction and ANM questions", status: "Live", note: "Needs key; built-in rule parsers otherwise" },
-  { name: "Deterministic risk rules", status: "Live", note: "Always on; AI never sets risk" },
-  { name: "Supabase database and realtime", status: "Live", note: "When configured; in-memory fictional data otherwise" },
-  { name: "Demo records and identities", status: "Demo", note: "Fictional seed; no login yet" },
+const INTEGRATIONS: {
+  name: string;
+  status: "Live" | "Demo" | "Planned";
+  note: string;
+}[] = [
+  {
+    name: "Sarvam Saaras v4 speech-to-text",
+    status: "Live",
+    note: "Needs SARVAM_API_KEY; browser speech or typing otherwise",
+  },
+  {
+    name: "Sarvam Bulbul v3 read-back voice",
+    status: "Live",
+    note: "Needs key; browser voice otherwise",
+  },
+  {
+    name: "Sarvam extraction and ANM questions",
+    status: "Live",
+    note: "Needs key; built-in rule parsers otherwise",
+  },
+  {
+    name: "Deterministic risk rules",
+    status: "Live",
+    note: "Always on; AI never sets risk",
+  },
+  {
+    name: "Supabase database and realtime",
+    status: "Live",
+    note: "When configured; in-memory fictional data otherwise",
+  },
+  {
+    name: "Demo records and identities",
+    status: "Demo",
+    note: "Fictional seed; no login yet",
+  },
   { name: "Telegram alerts to ANM", status: "Planned", note: "Not sent today" },
   { name: "SMS / WhatsApp / IVR", status: "Planned", note: "Not implemented" },
-  { name: "Wispr Flow, Whisper, Claude", status: "Planned", note: "Code paths exist but are not part of the demo flow" },
+  {
+    name: "Wispr Flow, Whisper, Claude",
+    status: "Planned",
+    note: "Code paths exist but are not part of the demo flow",
+  },
 ];
 
 function IntegrationStatus() {
@@ -732,15 +828,24 @@ function IntegrationStatus() {
   } as const;
   return (
     <section className="mt-8 bg-white rounded-2xl border border-slate-200 p-5">
-      <h2 className="text-sm font-extrabold text-slate-900 mb-3">Integration status</h2>
+      <h2 className="text-sm font-extrabold text-slate-900 mb-3">
+        Integration status
+      </h2>
       <ul className="divide-y divide-slate-100 text-xs">
         {INTEGRATIONS.map((i) => (
-          <li key={i.name} className="py-2 flex items-center justify-between gap-3">
+          <li
+            key={i.name}
+            className="py-2 flex items-center justify-between gap-3"
+          >
             <span>
               <span className="font-bold text-slate-800">{i.name}</span>
               <span className="text-slate-500"> — {i.note}</span>
             </span>
-            <span className={`px-2 py-0.5 rounded-md border font-bold ${tone[i.status]}`}>{i.status}</span>
+            <span
+              className={`px-2 py-0.5 rounded-md border font-bold ${tone[i.status]}`}
+            >
+              {i.status}
+            </span>
           </li>
         ))}
       </ul>

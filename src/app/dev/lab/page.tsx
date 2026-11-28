@@ -1,7 +1,17 @@
 "use client";
 
 import React, { useState } from "react";
-import { Play, Mic, Download, ArrowLeft, CheckCircle2, XCircle, RefreshCw, BarChart2, ShieldCheck } from "lucide-react";
+import {
+  Play,
+  Mic,
+  Download,
+  ArrowLeft,
+  CheckCircle2,
+  XCircle,
+  RefreshCw,
+  BarChart2,
+  ShieldCheck,
+} from "lucide-react";
 import { LAB_TEST_CASES, LabTestCase } from "@/lib/voice/labTestCases";
 import { ExtractedFields } from "@/lib/llm/schema";
 import { useAudioRecorder } from "@/lib/voice/useAudioRecorder";
@@ -31,15 +41,19 @@ export default function DevLabPage() {
   const recorder = useAudioRecorder();
 
   const filteredTests = LAB_TEST_CASES.filter(
-    (t) => selectedLanguage === "all" || t.language === selectedLanguage
+    (t) => selectedLanguage === "all" || t.language === selectedLanguage,
   );
 
-  const evaluateFieldMatch = (test: LabTestCase, extracted: ExtractedFields) => {
+  const evaluateFieldMatch = (
+    test: LabTestCase,
+    extracted: ExtractedFields,
+  ) => {
     const passed: Record<string, boolean> = {};
 
     // 1. Gestation
     if (test.expected.gestation_months !== undefined) {
-      passed.gestation = extracted.gestation_months === test.expected.gestation_months;
+      passed.gestation =
+        extracted.gestation_months === test.expected.gestation_months;
     }
     // 2. BP Systolic
     if (test.expected.bp_systolic !== undefined) {
@@ -47,7 +61,8 @@ export default function DevLabPage() {
     }
     // 3. BP Diastolic
     if (test.expected.bp_diastolic !== undefined) {
-      passed.bp_diastolic = extracted.bp_diastolic === test.expected.bp_diastolic;
+      passed.bp_diastolic =
+        extracted.bp_diastolic === test.expected.bp_diastolic;
     }
     // 4. Hemoglobin
     if (test.expected.hemoglobin !== undefined) {
@@ -58,7 +73,9 @@ export default function DevLabPage() {
     }
     // 5. Danger symptoms
     if (test.expected.symptoms) {
-      const match = test.expected.symptoms.every((s) => extracted.symptoms?.includes(s));
+      const match = test.expected.symptoms.every((s) =>
+        extracted.symptoms?.includes(s),
+      );
       passed.symptoms = match;
     }
 
@@ -137,13 +154,19 @@ export default function DevLabPage() {
   // Scoreboard calculations
   const totalRun = Object.keys(results).length;
   const totalPassed = Object.values(results).filter((r) => r.allPassed).length;
-  const overallAccuracy = totalRun > 0 ? Math.round((totalPassed / totalRun) * 100) : 0;
+  const overallAccuracy =
+    totalRun > 0 ? Math.round((totalPassed / totalRun) * 100) : 0;
 
   const exportResultsJson = () => {
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(results, null, 2));
+    const dataStr =
+      "data:text/json;charset=utf-8," +
+      encodeURIComponent(JSON.stringify(results, null, 2));
     const downloadAnchor = document.createElement("a");
     downloadAnchor.setAttribute("href", dataStr);
-    downloadAnchor.setAttribute("download", `asha_voice_lab_results_${Date.now()}.json`);
+    downloadAnchor.setAttribute(
+      "download",
+      `asha_voice_lab_results_${Date.now()}.json`,
+    );
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
     downloadAnchor.remove();
@@ -167,7 +190,8 @@ export default function DevLabPage() {
               </h1>
             </div>
             <p className="text-xs text-gray-500 mt-1 ml-12">
-              40 Test Cases across Hindi, Marathi, Kannada, Tamil · Real-time Accuracy Scoreboard
+              40 Test Cases across Hindi, Marathi, Kannada, Tamil · Real-time
+              Accuracy Scoreboard
             </p>
           </div>
 
@@ -186,7 +210,9 @@ export default function DevLabPage() {
               className="bg-teal-800 hover:bg-teal-700 text-white px-5 py-2.5 rounded-xl text-xs font-extrabold shadow-md flex items-center gap-2 active:scale-95 transition-all"
             >
               <Play className="w-4 h-4 fill-current" />
-              <span>{isRunningAll ? "Running Suite..." : "Run All 40 Cases"}</span>
+              <span>
+                {isRunningAll ? "Running Suite..." : "Run All 40 Cases"}
+              </span>
             </button>
           </div>
         </div>
@@ -213,7 +239,12 @@ export default function DevLabPage() {
             </span>
             <div className="flex items-baseline gap-2 mt-1">
               <span className="text-3xl font-black text-teal-800 tabular-nums">
-                {Object.values(results).filter((r) => r.language === "mr" && r.allPassed).length}/10
+                {
+                  Object.values(results).filter(
+                    (r) => r.language === "mr" && r.allPassed,
+                  ).length
+                }
+                /10
               </span>
               <span className="text-xs text-gray-400">cases</span>
             </div>
@@ -225,7 +256,14 @@ export default function DevLabPage() {
             </span>
             <div className="flex items-baseline gap-2 mt-1">
               <span className="text-3xl font-black text-teal-800 tabular-nums">
-                {Object.values(results).filter((r) => (r.language === "kn" || r.language === "ta") && r.allPassed).length}/20
+                {
+                  Object.values(results).filter(
+                    (r) =>
+                      (r.language === "kn" || r.language === "ta") &&
+                      r.allPassed,
+                  ).length
+                }
+                /20
               </span>
               <span className="text-xs text-gray-400">cases</span>
             </div>
@@ -239,7 +277,9 @@ export default function DevLabPage() {
               <span className="text-sm font-extrabold text-teal-900 uppercase">
                 STT: {sttProvider} · LLM: {llmProvider}
               </span>
-              <span className="text-[11px] text-teal-700 font-medium">Zero-Key Fallback Active</span>
+              <span className="text-[11px] text-teal-700 font-medium">
+                Zero-Key Fallback Active
+              </span>
             </div>
           </div>
         </div>
@@ -248,12 +288,16 @@ export default function DevLabPage() {
         <div className="bg-white rounded-2xl p-4 border border-gray-200 flex flex-wrap items-center justify-between gap-4 shadow-sm">
           {/* Mode switch */}
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-gray-600 uppercase">Mode:</span>
+            <span className="text-xs font-bold text-gray-600 uppercase">
+              Mode:
+            </span>
             <div className="bg-gray-100 p-1 rounded-xl flex gap-1">
               <button
                 onClick={() => setTestMode("text")}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  testMode === "text" ? "bg-white text-teal-900 shadow-sm" : "text-gray-600"
+                  testMode === "text"
+                    ? "bg-white text-teal-900 shadow-sm"
+                    : "text-gray-600"
                 }`}
               >
                 (1) Text Mode (Extract Only)
@@ -261,7 +305,9 @@ export default function DevLabPage() {
               <button
                 onClick={() => setTestMode("live")}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  testMode === "live" ? "bg-white text-teal-900 shadow-sm" : "text-gray-600"
+                  testMode === "live"
+                    ? "bg-white text-teal-900 shadow-sm"
+                    : "text-gray-600"
                 }`}
               >
                 (2) Live Mode (STT + Extract)
@@ -279,9 +325,15 @@ export default function DevLabPage() {
                 className="text-xs font-bold bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1.5"
               >
                 <option value="mock">Demo fixture (no audio sent)</option>
-                <option value="wispr" disabled>Wispr Flow (planned)</option>
-                <option value="sarvam">Sarvam Saaras v4 (live, needs key)</option>
-                <option value="whisper" disabled>Whisper (planned)</option>
+                <option value="wispr" disabled>
+                  Wispr Flow (planned)
+                </option>
+                <option value="sarvam">
+                  Sarvam Saaras v4 (live, needs key)
+                </option>
+                <option value="whisper" disabled>
+                  Whisper (planned)
+                </option>
               </select>
             </div>
 
@@ -294,7 +346,9 @@ export default function DevLabPage() {
               >
                 <option value="mock">Built-in rules</option>
                 <option value="sarvam">Sarvam (live, needs key)</option>
-                <option value="claude" disabled>Claude (planned)</option>
+                <option value="claude" disabled>
+                  Claude (planned)
+                </option>
               </select>
             </div>
 
@@ -339,7 +393,10 @@ export default function DevLabPage() {
                   const isRunning = activeRunningId === test.id;
 
                   return (
-                    <tr key={test.id} className="hover:bg-gray-50/60 transition-colors">
+                    <tr
+                      key={test.id}
+                      className="hover:bg-gray-50/60 transition-colors"
+                    >
                       <td className="py-3.5 px-4 font-mono font-bold text-gray-700">
                         {test.id}
                       </td>
@@ -355,28 +412,59 @@ export default function DevLabPage() {
                         {test.phrase}
                       </td>
                       <td className="py-3.5 px-4 font-mono text-[11px] text-gray-600">
-                        {test.expected.bp_systolic && <div>BP: {test.expected.bp_systolic}/{test.expected.bp_diastolic}</div>}
-                        {test.expected.hemoglobin && <div>Hb: {test.expected.hemoglobin}</div>}
-                        {test.expected.gestation_months && <div>Gest: {test.expected.gestation_months}m</div>}
-                        {test.expected.symptoms && test.expected.symptoms.length > 0 && (
-                          <div className="text-red-600 font-bold">{test.expected.symptoms.join(", ")}</div>
+                        {test.expected.bp_systolic && (
+                          <div>
+                            BP: {test.expected.bp_systolic}/
+                            {test.expected.bp_diastolic}
+                          </div>
                         )}
+                        {test.expected.hemoglobin && (
+                          <div>Hb: {test.expected.hemoglobin}</div>
+                        )}
+                        {test.expected.gestation_months && (
+                          <div>Gest: {test.expected.gestation_months}m</div>
+                        )}
+                        {test.expected.symptoms &&
+                          test.expected.symptoms.length > 0 && (
+                            <div className="text-red-600 font-bold">
+                              {test.expected.symptoms.join(", ")}
+                            </div>
+                          )}
                       </td>
                       <td className="py-3.5 px-4 font-mono text-[11px]">
                         {runRes ? (
                           <div>
                             {runRes.extracted.bp_systolic && (
-                              <span className={runRes.passedFields.bp_systolic ? "text-green-700 font-bold" : "text-red-600 font-bold"}>
-                                BP: {runRes.extracted.bp_systolic}/{runRes.extracted.bp_diastolic}{" "}
+                              <span
+                                className={
+                                  runRes.passedFields.bp_systolic
+                                    ? "text-green-700 font-bold"
+                                    : "text-red-600 font-bold"
+                                }
+                              >
+                                BP: {runRes.extracted.bp_systolic}/
+                                {runRes.extracted.bp_diastolic}{" "}
                               </span>
                             )}
                             {runRes.extracted.hemoglobin && (
-                              <span className={runRes.passedFields.hemoglobin ? "text-green-700 font-bold" : "text-red-600 font-bold"}>
+                              <span
+                                className={
+                                  runRes.passedFields.hemoglobin
+                                    ? "text-green-700 font-bold"
+                                    : "text-red-600 font-bold"
+                                }
+                              >
                                 Hb: {runRes.extracted.hemoglobin}{" "}
                               </span>
                             )}
                             {runRes.extracted.gestation_months && (
-                              <span className={runRes.passedFields.gestation ? "text-green-700" : "text-red-600"}>
+                              <span
+                                className={
+                                  runRes.passedFields.gestation
+                                    ? "text-green-700"
+                                    : "text-red-600"
+                                }
+                              >
                                 {runRes.extracted.gestation_months}m
                               </span>
                             )}
@@ -411,7 +499,11 @@ export default function DevLabPage() {
                           disabled={isRunning}
                           className="px-3 py-1.5 rounded-lg border border-teal-700 text-teal-800 font-bold hover:bg-teal-50 active:scale-95 transition-all text-[11px]"
                         >
-                          {isRunning ? <RefreshCw className="w-3 h-3 animate-spin" /> : "Run"}
+                          {isRunning ? (
+                            <RefreshCw className="w-3 h-3 animate-spin" />
+                          ) : (
+                            "Run"
+                          )}
                         </button>
                       </td>
                     </tr>
@@ -426,7 +518,10 @@ export default function DevLabPage() {
         <div className="p-4 bg-teal-900/5 border border-teal-900/10 rounded-2xl flex items-center justify-between text-xs text-teal-900">
           <div className="flex items-center gap-2 font-medium">
             <ShieldCheck className="w-4 h-4 text-teal-700" />
-            <span>Rule: The LLM extraction engine never assigns clinical risk levels. Deterministic evaluateVisit() rules govern all referrals.</span>
+            <span>
+              Rule: The LLM extraction engine never assigns clinical risk
+              levels. Deterministic evaluateVisit() rules govern all referrals.
+            </span>
           </div>
           <span className="font-bold">Flags only. Does not diagnose.</span>
         </div>

@@ -57,10 +57,10 @@ export default function AshasPage() {
                 <p className="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
                   <MapPin className="w-3.5 h-3.5 text-teal-700" /> {a.village}
                 </p>
-                <div className="mt-4 pt-3 border-t border-gray-100 grid grid-cols-3 gap-2 text-xs">
+                <div className="mt-4 pt-3 border-t border-gray-100 space-y-1.5 text-xs">
                   <Stat label="Language" value={a.language.toUpperCase()} />
-                  <Stat label="Today" value={`${a.visitsToday}`} />
-                  <Stat label="This month" value={`${a.visitsMonth}`} />
+                  <Stat label="Visits today" value={`${a.visitsToday}`} />
+                  <Stat label="Visits this month" value={`${a.visitsMonth}`} />
                 </div>
               </div>
               <div className="mt-5 pt-3 border-t border-gray-100 flex items-center justify-between text-xs">
@@ -87,8 +87,8 @@ export default function AshasPage() {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div>
-      <span className="text-gray-400 block text-[11px]">{label}</span>
+    <div className="flex items-center justify-between">
+      <span className="text-gray-400">{label}</span>
       <span className="font-bold text-gray-900 tabular-nums">{value}</span>
     </div>
   );

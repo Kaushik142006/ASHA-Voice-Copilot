@@ -15,8 +15,14 @@ import {
   Loader2,
 } from "lucide-react";
 import { RiskBadge } from "@/components/ui/RiskBadge";
-import { listen, speak, stopPlayback, type ListenHandle } from "@/lib/field/voice";
+import {
+  listen,
+  speak,
+  stopPlayback,
+  type ListenHandle,
+} from "@/lib/field/voice";
 import type { Locale } from "@/lib/field/types";
+import { useAnmData, type AnmData } from "@/lib/anm/useAnmData";
 
 interface QueryRow {
   visit_id: string;
@@ -50,13 +56,21 @@ const SPEECH_LANGS: { id: Locale; label: string }[] = [
   { id: "ta", label: "தமிழ்" },
 ];
 
-const SAMPLE_CHIPS = [
-  "Sunita's last visit",
-  "Urgent cases in Shirur this week",
-  "BP 140 से ऊपर वाले मरीज़",
-  "Anaemia cases in Rampur",
-  "Open alerts not yet acknowledged",
-];
+/** Example questions built from the current records, so every name shown exists. */
+function sampleChips(data: AnmData | null) {
+  const visited = data?.visits[0]?.patient_name?.split(" ")[0];
+  const urgentVillage = data?.alerts.find(
+    (a) => a.level === "Urgent",
+  )?.village_name;
+  const anyVillage = data?.villages[0]?.name;
+  return [
+    visited && `${visited}'s last visit`,
+    urgentVillage && `Urgent cases in ${urgentVillage} this week`,
+    "BP 140 से ऊपर वाले मरीज़",
+    anyVillage && `Anaemia cases in ${anyVillage}`,
+    "Open alerts not yet acknowledged",
+  ].filter((c): c is string => !!c);
+}
 
 const fmt = (iso: string) =>
   new Date(iso).toLocaleString("en-IN", {
@@ -67,6 +81,8 @@ const fmt = (iso: string) =>
   });
 
 export default function EnquiryPage() {
+  const { data: records } = useAnmData();
+  const chips = sampleChips(records);
   const [query, setQuery] = useState("");
   const [lang, setLang] = useState<Locale>("en");
   const [mic, setMic] = useState<"idle" | "recording" | "transcribing">("idle");
@@ -91,7 +107,8 @@ export default function EnquiryPage() {
         body: JSON.stringify({ question, language: lang }),
       });
       const data = (await res.json()) as QueryResponse;
-      if (!res.ok) throw new Error(data.error || `Query failed (${res.status})`);
+      if (!res.ok)
+        throw new Error(data.error || `Query failed (${res.status})`);
       setResult(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Query failed");
@@ -145,10 +162,12 @@ export default function EnquiryPage() {
           <div className="w-12 h-12 rounded-2xl bg-teal-800 text-white flex items-center justify-center mx-auto mb-3 shadow-sm">
             <Sparkles className="w-6 h-6" />
           </div>
-          <h1 className="text-2xl font-black text-teal-950">Ask about visits</h1>
+          <h1 className="text-2xl font-black text-teal-950">
+            Ask about visits
+          </h1>
           <p className="text-xs text-gray-500 mt-1 max-w-md mx-auto">
-            Speak or type a question in English, Hindi, Marathi, Kannada or Tamil. Answers come
-            only from recorded visits.
+            Speak or type a question in English, Hindi, Marathi, Kannada or
+            Tamil. Answers come only from recorded visits.
           </p>
         </div>
 
@@ -160,7 +179,7 @@ export default function EnquiryPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && void runSearch(query)}
-              placeholder="e.g. 'Sunita's last visit' or 'Urgent cases in Shirur'"
+              placeholder={`e.g. '${chips[0] ?? "Open alerts not yet acknowledged"}'`}
               aria-label="Question"
               className="flex-1 min-w-0 h-12 px-2 text-sm font-semibold text-gray-800 focus:outline-none"
             />
@@ -193,13 +212,17 @@ export default function EnquiryPage() {
                 <Mic className="w-4 h-4" />
               )}
               <span>
-                {mic === "recording" ? "Stop" : mic === "transcribing" ? "Transcribing…" : "Speak"}
+                {mic === "recording"
+                  ? "Stop"
+                  : mic === "transcribing"
+                    ? "Transcribing…"
+                    : "Speak"}
               </span>
             </button>
           </div>
 
           <div className="flex flex-wrap gap-2 justify-center mt-3">
-            {SAMPLE_CHIPS.map((chip) => (
+            {chips.map((chip) => (
               <button
                 key={chip}
                 onClick={() => void runSearch(chip)}
@@ -229,19 +252,26 @@ export default function EnquiryPage() {
           <div className="space-y-4 pt-2">
             <div className="rounded-3xl border border-teal-100 bg-teal-50 p-5 space-y-2">
               <div className="flex items-start justify-between gap-3">
-                <p className="text-base font-bold text-teal-950 leading-relaxed">{result.answer}</p>
+                <p className="text-base font-bold text-teal-950 leading-relaxed">
+                  {result.answer}
+                </p>
                 <button
                   onClick={readAnswer}
                   aria-label={speaking ? "Stop reading" : "Read answer aloud"}
                   className="shrink-0 h-9 w-9 rounded-full bg-white border border-teal-200 flex items-center justify-center text-teal-800"
                 >
-                  {speaking ? <Square className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+                  {speaking ? (
+                    <Square className="w-4 h-4" />
+                  ) : (
+                    <Volume2 className="w-4 h-4" />
+                  )}
                 </button>
               </div>
               <p className="text-[11px] text-teal-800/80">
-                Heard: “{result.question}” · Searched: {result.filterText} · Question understood
-                by {result.parser === "sarvam" ? "Sarvam AI" : "built-in rules"}; results are
-                read directly from visit records.
+                Heard: “{result.question}” · Searched: {result.filterText} ·
+                Question understood by{" "}
+                {result.parser === "sarvam" ? "Sarvam AI" : "built-in rules"};
+                results are read directly from visit records.
               </p>
             </div>
 
@@ -258,7 +288,9 @@ export default function EnquiryPage() {
               >
                 <div className="flex items-start justify-between pb-2 border-b border-gray-50">
                   <div>
-                    <h4 className="text-lg font-black text-gray-900">{row.patient}</h4>
+                    <h4 className="text-lg font-black text-gray-900">
+                      {row.patient}
+                    </h4>
                     <span className="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
                       <MapPin className="w-3.5 h-3.5 text-teal-700" />
                       <span>
@@ -273,7 +305,9 @@ export default function EnquiryPage() {
                     row.gestation != null ? `${row.gestation} months` : null,
                     row.bp ? `BP ${row.bp}` : "BP not recorded",
                     row.hb != null ? `Hb ${row.hb} g/dL` : "Hb not recorded",
-                    row.symptoms.length ? row.symptoms.join(", ").replace(/_/g, " ") : null,
+                    row.symptoms.length
+                      ? row.symptoms.join(", ").replace(/_/g, " ")
+                      : null,
                   ]
                     .filter(Boolean)
                     .join(" · ")}
@@ -282,7 +316,9 @@ export default function EnquiryPage() {
                   <span className="flex items-center gap-1">
                     <Clock className="w-3.5 h-3.5" />
                     <span>{fmt(row.date)}</span>
-                    {row.alert_status && <span className="ml-2">· alert {row.alert_status}</span>}
+                    {row.alert_status && (
+                      <span className="ml-2">· alert {row.alert_status}</span>
+                    )}
                   </span>
                   <a
                     href="/anm/alerts"
@@ -294,7 +330,9 @@ export default function EnquiryPage() {
                 </div>
               </div>
             ))}
-            <p className="text-center text-[11px] text-gray-400">Flags only. Does not diagnose.</p>
+            <p className="text-center text-[11px] text-gray-400">
+              Flags only. Does not diagnose.
+            </p>
           </div>
         )}
       </div>

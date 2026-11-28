@@ -14,6 +14,17 @@ export async function GET(req: NextRequest) {
     const enrichedAlerts = enrichAlerts(data),
       enrichedVisits = enrichVisits(data);
 
+    if (type === "header") {
+      const facility = data.facilities[0];
+      return NextResponse.json({
+        openAlerts: data.alerts.filter((a) => a.status === "new").length,
+        anm: data.profiles.find((p) => p.id === MOCK_ANM_ID)?.full_name ?? null,
+        facility: facility
+          ? [facility.name, facility.district].filter(Boolean).join(", ")
+          : null,
+      });
+    }
+
     if (type === "alerts") {
       return NextResponse.json({ alerts: enrichedAlerts });
     }

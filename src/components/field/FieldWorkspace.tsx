@@ -1,5 +1,11 @@
 "use client";
 import { refreshHouseholds } from "@/lib/field/storage";
+import { MOCK_ASHAS, MOCK_VILLAGES } from "@/lib/db/schema";
+
+// Demo identity until the Phase 4 role picker: the first seeded ASHA.
+const DEMO_ASHA = MOCK_ASHAS[0];
+const DEMO_ASHA_VILLAGE =
+  MOCK_VILLAGES.find((v) => v.id === DEMO_ASHA.village_id)?.name ?? "";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -629,7 +635,7 @@ export default function FieldWorkspace() {
       clientId: draft.id,
       patientId: patient.id,
       at: new Date().toISOString(),
-      asha: "Rupali Patil",
+      asha: DEMO_ASHA.full_name,
       language: locale,
       input: draft.input,
       risk: evaluateVisit(draft.input),
@@ -873,10 +879,16 @@ export default function FieldWorkspace() {
             <ChevronRight size={16} />
           </Link>
           <div className="field-user">
-            <span className="field-avatar small">RP</span>
+            <span className="field-avatar small">
+              {DEMO_ASHA.full_name
+                .split(" ")
+                .map((n) => n[0])
+                .join("")
+                .slice(0, 2)}
+            </span>
             <div>
-              <strong>Rupali Patil</strong>
-              <small>ASHA · Rampur</small>
+              <strong>{DEMO_ASHA.full_name}</strong>
+              <small>ASHA · {DEMO_ASHA_VILLAGE} (demo)</small>
             </div>
           </div>
         </div>

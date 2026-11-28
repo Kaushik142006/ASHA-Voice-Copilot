@@ -30,7 +30,7 @@ interface NavItem {
 
 const ANM_NAV: NavItem[] = [
   { href: "/anm/dashboard", icon: LayoutDashboard, label: "Dashboard" },
-  { href: "/anm/alerts", icon: Bell, label: "Alerts", badge: 3 },
+  { href: "/anm/alerts", icon: Bell, label: "Alerts" },
   { href: "/anm/patients", icon: Users, label: "Patients" },
   { href: "/anm/map", icon: Map, label: "Visit Map" },
   { href: "/anm/enquiry", icon: HelpCircle, label: "Enquiry" },
@@ -51,23 +51,32 @@ interface AppShellProps {
 export function AppShell({
   children,
   mode = "anm",
-  userName = "ANM Sunanda Jadhav",
+  userName,
   locale = "mr",
-  liveAlertCount = 3,
+  liveAlertCount,
 }: AppShellProps) {
   const pathname = usePathname();
-  const [alertCount, setAlertCount] = useState(liveAlertCount);
+  const [alertCount, setAlertCount] = useState<number | undefined>(
+    liveAlertCount,
+  );
+  const [who, setWho] = useState<{ name: string; facility: string } | null>(
+    null,
+  );
 
   // Badge = open (unacknowledged) alerts, refreshed on every server change.
   const loadCount = async () => {
     try {
-      const res = await fetch("/api/anm/data?type=alerts", {
+      const res = await fetch("/api/anm/data?type=header", {
         cache: "no-store",
       });
       if (!res.ok) return;
-      const data = (await res.json()) as { alerts?: { status: string }[] };
-      if (data.alerts)
-        setAlertCount(data.alerts.filter((a) => a.status === "new").length);
+      const d = (await res.json()) as {
+        openAlerts: number;
+        anm: string | null;
+        facility: string | null;
+      };
+      setAlertCount(d.openAlerts);
+      setWho({ name: d.anm ?? "ANM", facility: d.facility ?? "" });
     } catch {}
   };
   useEffect(() => {
@@ -201,10 +210,10 @@ export function AppShell({
         <header className="bg-white/90 backdrop-blur-md border-b border-gray-100 px-8 py-3.5 flex items-center justify-between flex-shrink-0 z-10">
           <div>
             <h1 className="text-xl font-black text-teal-950 leading-tight">
-              Welcome, {userName}
+              Welcome, {userName ?? who?.name ?? "…"}
             </h1>
             <p className="text-xs text-gray-500 font-medium">
-              Primary Health Centre, Rampur (Pune)
+              {who?.facility ?? ""}
             </p>
           </div>
 
