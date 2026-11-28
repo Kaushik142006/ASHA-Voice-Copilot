@@ -42,3 +42,13 @@ Hard acceptance: a public fresh checkout must run with `docker compose up --buil
 - [x] 1.6 implementation: audit rows (UUID, actor, action, before/after) are written by the repository in memory and by the 002 RPCs in Postgres, in the same transaction as the change. A contract test pins this down.
 - Checks: tsc OK, 129 tests passed, lint has one pre-existing warning (middleware), production build OK.
 - Pending on the user: a Supabase project with migrations 001–003 applied, and keys set in local `.env` and Vercel. Hosted realtime under 1 s and restart durability are verified only after that.
+
+## Phase 2 — nothing hard-coded or fake
+
+- [x] 2.1 Reports: 7/30/60-day per-village visits, high-risk alerts, open alerts, average time to acknowledge and coverage from records (`src/lib/anm/stats.ts`, unit-tested). Real CSV of the same figures; Print / PDF; "Data as of".
+- [x] 2.2 Map: villages placed by stored lat/lng and coloured by live open alerts, with the open cases per village; drawer actions save.
+- [x] 2.3 ASHAs: visits today/this month, last active (latest synced visit), alerts raised/open. No fake online status.
+- [x] 2.4 Settings: saved through `/api/anm/settings` (memory or Supabase `settings`) and applied to new alerts. Verified: saving 5 min made the next urgent alert escalate at +5 min.
+- [x] 2.5 Architecture page lists every integration as Live, Demo or Planned; no Wispr, WhatsApp or SMS claims. `/dev/lab` and `/dev/design-system` return 404 in production unless `ENABLE_DEV_PAGES=true`; `/dev/demo` stays.
+- [x] 2.6 Sweep: ANM name, facility, alert badge, field ASHA identity, enquiry examples and rule thresholds come from records or the risk engine.
+- Checks: tsc OK, 134 tests, production build OK, keyless smoke PASS, screens checked in the browser.

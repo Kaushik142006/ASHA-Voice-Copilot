@@ -154,12 +154,13 @@ Severity: 🔴 critical (breaks the demo or loses credibility), 🟠 high, 🟡 
 - *Done when:* confirming an urgent visit on a phone shows the alert on the dashboard in under 1 s on another device, and a server restart or redeploy loses nothing.
 
 ### Phase 2: Remove everything hard-coded or fake (≈3–4 h) 🔴 (fixes B4, B5, B6, B7, B11)
-- [ ] **2.1 Reports:** compute per-village visits, high-risk counts, average time to acknowledge and coverage from the database for a date range. Export **real** CSV and a printable PDF summary. Add a "Data as of <time>" label.
-- [ ] **2.2 Map:** village markers coloured by **live** open-alert counts from the database, with a list of open cases per village. Remove the fixed `villages` array data.
-- [ ] **2.3 ASHAs page:** visits today and this month, last sync (latest visit `synced_at`) and alerts raised, all from the database. Remove "online" unless it is actually tracked; otherwise show "last active".
-- [ ] **2.4 Settings:** save escalation minutes and notification channel per ANM in a `settings` table. The server reads them when creating alerts (B7).
-- [ ] **2.5** `/architecture` and `/dev/*`: hide them from navigation in production builds, and label every integration as **Live**, **Demo** or **Planned**. Nothing may claim Wispr, Whisper, Claude or SMS works.
-- [ ] **2.6** Search the codebase for fixed numbers and names in UI code (`grep -rnE "[0-9]+%|min ago|Sunita|Rampur" src/app src/components`). Every hit must come from data or be removed.
+- [x] **2.1 Reports:** compute per-village visits, high-risk counts, average time to acknowledge and coverage from the database for a date range. Export **real** CSV and a printable PDF summary. Add a "Data as of <time>" label.
+- [x] **2.2 Map:** village markers coloured by **live** open-alert counts from the database, with a list of open cases per village. Remove the fixed `villages` array data.
+- [x] **2.3 ASHAs page:** visits today and this month, last sync (latest visit `synced_at`) and alerts raised, all from the database. Remove "online" unless it is actually tracked; otherwise show "last active".
+- [x] **2.4 Settings:** save escalation minutes and notification channel per ANM in a `settings` table. The server reads them when creating alerts (B7).
+- [x] **2.5** `/architecture` and `/dev/*`: hide them from navigation in production builds, and label every integration as **Live**, **Demo** or **Planned**. Nothing may claim Wispr, Whisper, Claude or SMS works.
+- [x] **2.6** Search the codebase for fixed numbers and names in UI code (`grep -rnE "[0-9]+%|min ago|Sunita|Rampur" src/app src/components`). Every hit must come from data or be removed.
+- *Status:* done and checked in the browser (keyless). Map uses stored lat/lng without map tiles so it works offline; Telegram stays Planned until 5.2.
 - *Done when:* a reviewer can't find a single number or name on any screen that isn't from the database or the current session.
 
 ### Phase 3: Voice reliability and extraction quality (≈3–4 h) 🔴/🟠 (fixes B12, B13, B18, B19, B21, B23)
