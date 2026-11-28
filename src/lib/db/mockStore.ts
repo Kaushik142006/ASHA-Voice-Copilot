@@ -146,15 +146,7 @@ class MockDataStore {
 
   public visits: Visit[] = [];
   public alerts: Alert[] = [];
-  public auditLogs: Array<{
-    id: string;
-    user_id: string;
-    action: string;
-    table_name: string;
-    record_id: string;
-    created_at: string;
-    details: unknown;
-  }> = [];
+  public auditLogs: import("./schema").AuditLog[] = [];
 
   private listeners: Array<() => void> = [];
 

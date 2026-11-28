@@ -32,3 +32,5 @@ Hard acceptance: a public fresh checkout must run with `docker compose up --buil
 
 - [x] 1.1 implementation: migration 002 adds assessment/delivery/settings fields, scoped read policies, service-only atomic confirmation and acknowledgement functions, UUID audit rows, row publication and metadata-only broadcast invalidation. No patient data is broadcast publicly.
 - Local PostgreSQL 17 validation: migrations 001 + 002 applied successfully. Transaction tests passed for confirmation requirement, idempotency, worker ownership, audit, acknowledgement, ASHA/ANM read scopes and denial of anonymous/direct writes. Test fixtures roll back. Hosted Supabase Auth and websocket delivery remain unverified until project configuration; local compatibility stubs do not simulate them.
+
+- [x] 1.2 implementation: typed memory/Supabase repository with atomic save/update RPCs, explicit configuration errors and paginated reads. No database error silently changes storage. Six repository contract tests passed; TypeScript passed. Memory acknowledgement is idempotent and writes before/after UUID audit entries. Hosted database behavior remains pending setup.

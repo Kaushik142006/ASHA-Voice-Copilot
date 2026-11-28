@@ -6,7 +6,7 @@ import { z } from "zod";
 export const RiskLevelSchema = z.enum(["Normal", "Refer", "Urgent"]);
 export type RiskLevel = z.infer<typeof RiskLevelSchema>;
 
-export const UserRoleSchema = z.enum(["asha", "anm", "mo"]);
+export const UserRoleSchema = z.enum(["asha", "anm", "mo", "admin"]);
 export type UserRole = z.infer<typeof UserRoleSchema>;
 
 export const LanguageSchema = z.enum(["en", "hi", "mr", "kn", "ta"]);
@@ -70,6 +70,7 @@ export const ProfileSchema = z.object({
   full_name: z.string(),
   role: UserRoleSchema,
   language: LanguageSchema,
+  district: z.string().nullable().optional(),
   phone: z.string().nullable().optional(),
   facility_id: z.string().uuid().nullable().optional(),
   village_id: z.string().uuid().nullable().optional(),
@@ -141,6 +142,13 @@ export const AlertSchema = z.object({
   acknowledged_by: z.string().uuid().nullable().optional(),
   acknowledged_at: z.string().nullable().optional(),
   escalate_at: z.string().nullable().optional(),
+  escalated_at: z.string().nullable().optional(),
+  delivery_status: z
+    .enum(["not_configured", "pending", "sent", "failed", "unknown"])
+    .optional(),
+  delivery_attempted_at: z.string().nullable().optional(),
+  delivery_error: z.string().nullable().optional(),
+  delivery_message_id: z.string().nullable().optional(),
   created_at: z.string(),
   updated_at: z.string(),
 });
@@ -152,6 +160,7 @@ export const AuditLogSchema = z.object({
   action: z.string(),
   table_name: z.string(),
   record_id: z.string().uuid().nullable().optional(),
+  details: z.unknown().optional(),
   old_data: z.unknown().nullable().optional(),
   new_data: z.unknown().nullable().optional(),
   created_at: z.string(),
@@ -167,6 +176,7 @@ export const MOCK_ANM_ID = "c0000000-0000-0000-0000-000000000001";
 export const MOCK_ASHAS: Asha[] = [
   {
     id: "d0000000-0000-0000-0000-000000000001",
+    profile_id: "c0000000-0000-0000-0000-000000000002",
     full_name: "Rupali Patil",
     language: "mr",
     village_id: "b0000000-0000-0000-0000-000000000001",
@@ -176,6 +186,7 @@ export const MOCK_ASHAS: Asha[] = [
   },
   {
     id: "d0000000-0000-0000-0000-000000000002",
+    profile_id: "c0000000-0000-0000-0000-000000000003",
     full_name: "Lakshmi Gowda",
     language: "kn",
     village_id: "b0000000-0000-0000-0000-000000000002",
@@ -185,6 +196,7 @@ export const MOCK_ASHAS: Asha[] = [
   },
   {
     id: "d0000000-0000-0000-0000-000000000003",
+    profile_id: "c0000000-0000-0000-0000-000000000004",
     full_name: "Meena Devi",
     language: "hi",
     village_id: "b0000000-0000-0000-0000-000000000003",
@@ -194,6 +206,7 @@ export const MOCK_ASHAS: Asha[] = [
   },
   {
     id: "d0000000-0000-0000-0000-000000000004",
+    profile_id: "c0000000-0000-0000-0000-000000000005",
     full_name: "Selvi Murugan",
     language: "ta",
     village_id: "b0000000-0000-0000-0000-000000000004",
