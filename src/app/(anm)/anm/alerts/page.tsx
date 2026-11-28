@@ -6,17 +6,27 @@ import { RiskBadge } from "@/components/ui/RiskBadge";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { CaseDetailDrawer } from "@/components/anm/CaseDetailDrawer";
 import { EnrichedAlert } from "@/lib/db/mockStore";
-import { realtimeHub } from "@/lib/realtime/hub";
-import { Search, Filter, Clock, ChevronRight, AlertTriangle } from "lucide-react";
+import { useLiveRecords } from "@/lib/realtime/useLiveRecords";
+import {
+  Search,
+  Filter,
+  Clock,
+  ChevronRight,
+  AlertTriangle,
+} from "lucide-react";
 
 export default function AlertsInboxPage() {
   const [alerts, setAlerts] = useState<EnrichedAlert[]>([]);
   const [filter, setFilter] = useState<string>("all");
-  const [selectedAlert, setSelectedAlert] = useState<EnrichedAlert | null>(null);
+  const [selectedAlert, setSelectedAlert] = useState<EnrichedAlert | null>(
+    null,
+  );
 
   const loadAlerts = async () => {
     try {
-      const res = await fetch("/api/anm/data?type=alerts");
+      const res = await fetch("/api/anm/data?type=alerts", {
+        cache: "no-store",
+      });
       const data = await res.json();
       if (data.alerts) setAlerts(data.alerts);
     } catch (e) {
@@ -26,13 +36,8 @@ export default function AlertsInboxPage() {
 
   useEffect(() => {
     loadAlerts();
-    const unsub = realtimeHub.subscribe((e) => {
-      if (e.type === "VISIT_CONFIRMED" || e.type === "ALERT_STATUS_CHANGED") {
-        loadAlerts();
-      }
-    });
-    return unsub;
   }, []);
+  useLiveRecords(loadAlerts);
 
   const filteredAlerts = alerts.filter((a) => {
     if (filter === "all") return true;
@@ -48,16 +53,28 @@ export default function AlertsInboxPage() {
       <div className="space-y-6 max-w-[1400px] mx-auto">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-black text-teal-950">High Risk Alerts Inbox</h1>
-            <p className="text-xs text-gray-500 mt-0.5">Real-time flagged cases awaiting ANM review</p>
+            <h1 className="text-2xl font-black text-teal-950">
+              High Risk Alerts Inbox
+            </h1>
+            <p className="text-xs text-gray-500 mt-0.5">
+              Real-time flagged cases awaiting ANM review
+            </p>
           </div>
 
           {/* Filter Chips */}
           <div className="flex flex-wrap gap-2">
             {[
               { id: "all", label: `All (${alerts.length})` },
-              { id: "urgent", label: "Urgent", count: alerts.filter((a) => a.level === "Urgent").length },
-              { id: "refer", label: "Refer", count: alerts.filter((a) => a.level === "Refer").length },
+              {
+                id: "urgent",
+                label: "Urgent",
+                count: alerts.filter((a) => a.level === "Urgent").length,
+              },
+              {
+                id: "refer",
+                label: "Refer",
+                count: alerts.filter((a) => a.level === "Refer").length,
+              },
               { id: "acknowledged", label: "Acknowledged" },
               { id: "closed", label: "Closed" },
             ].map((f) => (
@@ -101,7 +118,10 @@ export default function AlertsInboxPage() {
                     className="hover:bg-gray-50/70 transition-colors cursor-pointer"
                   >
                     <td className="py-4 px-3 font-semibold text-gray-700 tabular-nums">
-                      {new Date(a.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                      {new Date(a.created_at).toLocaleTimeString([], {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
                     </td>
                     <td className="py-4 px-3 font-extrabold text-teal-950 text-sm">
                       {a.patient_name}
@@ -109,20 +129,29 @@ export default function AlertsInboxPage() {
                     <td className="py-4 px-3 text-gray-600 font-medium">
                       {a.village_name}
                     </td>
-                    <td className="py-4 px-3 text-gray-600">
-                      {a.asha_name}
-                    </td>
+                    <td className="py-4 px-3 text-gray-600">{a.asha_name}</td>
                     <td className="py-4 px-3 font-mono font-bold tabular-nums text-gray-900">
-                      {a.bp_systolic && a.bp_diastolic ? `${a.bp_systolic}/${a.bp_diastolic}` : "—"}
+                      {a.bp_systolic && a.bp_diastolic
+                        ? `${a.bp_systolic}/${a.bp_diastolic}`
+                        : "—"}
                     </td>
                     <td className="py-4 px-3 font-mono font-bold tabular-nums text-gray-900">
                       {a.hemoglobin || "—"}
                     </td>
                     <td className="py-4 px-3">
-                      <RiskBadge level={a.level as "Normal" | "Refer" | "Urgent"} size="sm" />
+                      <RiskBadge
+                        level={a.level as "Normal" | "Refer" | "Urgent"}
+                        size="sm"
+                      />
                     </td>
                     <td className="py-4 px-3">
-                      <StatusPill status={a.status as "new" | "acknowledged" | "referred" | "closed"} label={a.status} />
+                      <StatusPill
+                        status={
+                          a.status as
+                            "new" | "acknowledged" | "referred" | "closed"
+                        }
+                        label={a.status}
+                      />
                     </td>
                     <td className="py-4 px-3 text-right">
                       <button className="text-teal-700 hover:text-teal-900 font-bold flex items-center gap-1 ml-auto">
@@ -148,7 +177,8 @@ export default function AlertsInboxPage() {
             body: JSON.stringify({ alert_id: id, action: "acknowledge" }),
           });
           loadAlerts();
-          if (selectedAlert) setSelectedAlert({ ...selectedAlert, status: "acknowledged" });
+          if (selectedAlert)
+            setSelectedAlert({ ...selectedAlert, status: "acknowledged" });
         }}
         onRefer={async (id) => {
           await fetch("/api/visits/confirm", {
@@ -157,7 +187,8 @@ export default function AlertsInboxPage() {
             body: JSON.stringify({ alert_id: id, action: "refer" }),
           });
           loadAlerts();
-          if (selectedAlert) setSelectedAlert({ ...selectedAlert, status: "referred" });
+          if (selectedAlert)
+            setSelectedAlert({ ...selectedAlert, status: "referred" });
         }}
         onCloseCase={async (id) => {
           await fetch("/api/visits/confirm", {

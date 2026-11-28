@@ -1,34 +1,30 @@
-type RealtimeListener = (event: { type: string; payload: unknown }) => void;
+// Server-only change notifier for the keyless in-memory mode.
+// Stored on globalThis so every route bundle in one Node process shares it.
+// Events carry no patient data: clients re-fetch through the API.
+export type RecordsChanged = { type: string; at: string };
+type Listener = (event: RecordsChanged) => void;
 
-class RealtimeEventHub {
-  private static instance: RealtimeEventHub;
-  private listeners: Set<RealtimeListener> = new Set();
+const g = globalThis as typeof globalThis & { __ashaHub?: Set<Listener> };
+const listeners = (g.__ashaHub ??= new Set<Listener>());
 
-  private constructor() {}
-
-  public static getInstance(): RealtimeEventHub {
-    if (!RealtimeEventHub.instance) {
-      RealtimeEventHub.instance = new RealtimeEventHub();
-    }
-    return RealtimeEventHub.instance;
-  }
-
-  public subscribe(listener: RealtimeListener): () => void {
-    this.listeners.add(listener);
+export const realtimeHub = {
+  subscribe(fn: Listener): () => void {
+    listeners.add(fn);
     return () => {
-      this.listeners.delete(listener);
+      listeners.delete(fn);
     };
-  }
-
-  public publish(type: string, payload: unknown) {
-    this.listeners.forEach((listener) => {
+  },
+  publish(type: string) {
+    const event = { type, at: new Date().toISOString() };
+    for (const fn of listeners) {
       try {
-        listener({ type, payload });
-      } catch (err) {
-        console.error("Realtime event delivery error:", err);
+        fn(event);
+      } catch {
+        console.warn("Realtime listener failed");
       }
-    });
-  }
-}
-
-export const realtimeHub = RealtimeEventHub.getInstance();
+    }
+  },
+  get size() {
+    return listeners.size;
+  },
+};

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import {
   Users,
@@ -16,7 +16,7 @@ import { RiskBadge } from "@/components/ui/RiskBadge";
 import { DonutChart } from "@/components/ui/DonutChart";
 import { EnrichedAlert, EnrichedVisit } from "@/lib/db/mockStore";
 import { CaseDetailDrawer } from "@/components/anm/CaseDetailDrawer";
-import { realtimeHub } from "@/lib/realtime/hub";
+import { useLiveRecords } from "@/lib/realtime/useLiveRecords";
 
 export default function AnmDashboardPage() {
   const [alerts, setAlerts] = useState<EnrichedAlert[]>([]);
@@ -36,14 +36,31 @@ export default function AnmDashboardPage() {
     level: string;
   } | null>(null);
 
-  // Load initial seeded data
+  // Alert ids already shown; a new Refer/Urgent id after the first load raises a toast.
+  const seenAlerts = useRef<Set<string> | null>(null);
   const loadData = async () => {
     try {
-      const res = await fetch("/api/anm/data");
+      const res = await fetch("/api/anm/data", { cache: "no-store" });
       if (!res.ok) throw new Error("Dashboard unavailable");
       const data = await res.json();
       setLoadError(false);
-      if (data.alerts) setAlerts(data.alerts);
+      if (data.alerts) {
+        const list = data.alerts as EnrichedAlert[];
+        const seen = seenAlerts.current;
+        const fresh = seen
+          ? list.filter((a) => !seen.has(a.id) && a.status === "new")
+          : [];
+        seenAlerts.current = new Set(list.map((a) => a.id));
+        setAlerts(list);
+        if (fresh.length) {
+          const top = fresh.find((a) => a.level === "Urgent") ?? fresh[0];
+          setShowToast({
+            message: `New High-Risk Alert: ${top.patient_name} (${top.level})`,
+            level: top.level,
+          });
+          setTimeout(() => setShowToast(null), 5000);
+        }
+      }
       if (data.visits) setVisits(data.visits);
       if (data.kpis) setKpis(data.kpis);
     } catch {
@@ -53,43 +70,8 @@ export default function AnmDashboardPage() {
 
   useEffect(() => {
     loadData();
-    const poll = setInterval(loadData, 4000);
-
-    // Subscribe to realtime visit confirmation events
-    const unsub = realtimeHub.subscribe((event) => {
-      if (event.type === "VISIT_CONFIRMED") {
-        const payload = event.payload as {
-          visit: EnrichedVisit;
-          alert?: EnrichedAlert;
-        };
-        if (payload.alert) {
-          setAlerts((prev) => [payload.alert!, ...prev]);
-          setKpis((prev) => ({
-            ...prev,
-            highRiskCases: prev.highRiskCases + 1,
-            visitsThisMonth: prev.visitsThisMonth + 1,
-          }));
-
-          // Trigger Live Realtime Toast
-          setShowToast({
-            message: `New High-Risk Alert: ${payload.alert.patient_name} (${payload.alert.level})`,
-            level: payload.alert.level,
-          });
-          setTimeout(() => setShowToast(null), 5000);
-        }
-      } else if (
-        event.type === "ALERT_STATUS_CHANGED" ||
-        event.type === "ALERT_UPDATE"
-      ) {
-        loadData();
-      }
-    });
-
-    return () => {
-      clearInterval(poll);
-      unsub();
-    };
   }, []);
+  useLiveRecords(loadData);
 
   const [updating, setUpdating] = useState(false);
   const [actionError, setActionError] = useState("");

@@ -19,7 +19,7 @@ import {
 import { cn } from "@/lib/utils";
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
 import React, { useState, useEffect } from "react";
-import { realtimeHub } from "@/lib/realtime/hub";
+import { useLiveRecords } from "@/lib/realtime/useLiveRecords";
 
 interface NavItem {
   href: string;
@@ -50,6 +50,7 @@ interface AppShellProps {
 
 export function AppShell({
   children,
+  mode = "anm",
   userName = "ANM Sunanda Jadhav",
   locale = "mr",
   liveAlertCount = 3,
@@ -57,15 +58,22 @@ export function AppShell({
   const pathname = usePathname();
   const [alertCount, setAlertCount] = useState(liveAlertCount);
 
-  // Subscribe to realtime alert events
+  // Badge = open (unacknowledged) alerts, refreshed on every server change.
+  const loadCount = async () => {
+    try {
+      const res = await fetch("/api/anm/data?type=alerts", {
+        cache: "no-store",
+      });
+      if (!res.ok) return;
+      const data = (await res.json()) as { alerts?: { status: string }[] };
+      if (data.alerts)
+        setAlertCount(data.alerts.filter((a) => a.status === "new").length);
+    } catch {}
+  };
   useEffect(() => {
-    const unsub = realtimeHub.subscribe((event) => {
-      if (event.type === "VISIT_CONFIRMED") {
-        setAlertCount((prev) => prev + 1);
-      }
-    });
-    return unsub;
-  }, []);
+    if (mode === "anm") loadCount();
+  }, [mode]);
+  useLiveRecords(loadCount, mode === "anm");
 
   return (
     <div className="flex h-screen bg-page-bg overflow-hidden font-sans">

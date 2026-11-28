@@ -11,7 +11,7 @@ export async function POST() {
     const repo = getRepository();
     await repo.reset();
     const data = await repo.snapshot();
-    realtimeHub.publish("ALERT_UPDATE", { reset: true });
+    realtimeHub.publish("RESET");
 
     return NextResponse.json({
       success: true,

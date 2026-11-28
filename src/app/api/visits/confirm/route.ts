@@ -90,7 +90,7 @@ export async function POST(req: NextRequest) {
         ) ?? null)
       : null;
     if (result.created)
-      realtimeHub.publish("VISIT_CONFIRMED", { visit: result.visit, alert });
+      realtimeHub.publish("VISIT_CONFIRMED");
     return NextResponse.json({
       success: true,
       created: result.created,
@@ -136,12 +136,7 @@ export async function PATCH(req: NextRequest) {
         parsed.data.action,
         MOCK_ANM_ID,
       );
-    realtimeHub.publish("ALERT_STATUS_CHANGED", {
-      alert_id: alert.id,
-      visit_id: alert.visit_id,
-      status: alert.status,
-      acknowledged_at: alert.acknowledged_at,
-    });
+    realtimeHub.publish("ALERT_STATUS_CHANGED");
     return NextResponse.json({ success: true, alert, storage: repo.mode });
   } catch (error) {
     return NextResponse.json(
