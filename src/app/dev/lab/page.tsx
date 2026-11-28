@@ -278,10 +278,10 @@ export default function DevLabPage() {
                 onChange={(e) => setSttProvider(e.target.value)}
                 className="text-xs font-bold bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1.5"
               >
-                <option value="mock">Mock (Deterministic)</option>
-                <option value="wispr">Wispr Flow (API)</option>
-                <option value="sarvam">Sarvam AI (API)</option>
-                <option value="whisper">Whisper (API)</option>
+                <option value="mock">Demo fixture (no audio sent)</option>
+                <option value="wispr" disabled>Wispr Flow (planned)</option>
+                <option value="sarvam">Sarvam Saaras v4 (live, needs key)</option>
+                <option value="whisper" disabled>Whisper (planned)</option>
               </select>
             </div>
 
@@ -292,8 +292,9 @@ export default function DevLabPage() {
                 onChange={(e) => setLlmProvider(e.target.value)}
                 className="text-xs font-bold bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1.5"
               >
-                <option value="mock">Mock Extractor</option>
-                <option value="claude">Claude 3.5 Sonnet</option>
+                <option value="mock">Built-in rules</option>
+                <option value="sarvam">Sarvam (live, needs key)</option>
+                <option value="claude" disabled>Claude (planned)</option>
               </select>
             </div>
 

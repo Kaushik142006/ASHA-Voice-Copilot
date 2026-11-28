@@ -90,7 +90,7 @@ export default function ArchitecturePage() {
         "BP_DIASTOLIC_URGENT (104 >= 90 mmHg)",
         "DANGER_SYMPTOM_HEADACHE",
       ],
-      alertAction: "Real-time ANM popup + WhatsApp dispatch. Immediate hospital referral.",
+      alertAction: "Real-time ANM dashboard alert. Telegram message is planned, not live.",
     },
     correction: {
       title: "Voice Correction Loop (135 -> 138)",
@@ -339,24 +339,24 @@ export default function ArchitecturePage() {
                   Stage 2
                 </span>
                 <h3 className="text-xs font-extrabold text-slate-900 mt-0.5">
-                  Wispr Flow API
+                  Sarvam Saaras v4
                 </h3>
-                <p className="text-[11px] text-slate-500 mt-1">Fallback: Sarvam AI</p>
+                <p className="text-[11px] text-slate-500 mt-1">Fallback: browser speech or typing</p>
                 <div className="mt-3 space-y-1 text-[10px] text-slate-600">
                   <p className="flex items-center gap-1">
                     <Check className="w-3 h-3 text-emerald-600" /> Indian Dialects
                   </p>
                   <p className="flex items-center gap-1">
-                    <Check className="w-3 h-3 text-emerald-600" /> Real-time STT
+                    <Check className="w-3 h-3 text-emerald-600" /> Code-mixed speech
                   </p>
                   <p className="flex items-center gap-1">
-                    <Check className="w-3 h-3 text-emerald-600" /> &lt;450ms Latency
+                    <Check className="w-3 h-3 text-emerald-600" /> Works with no key
                   </p>
                 </div>
               </div>
               <div className="mt-4 pt-3 border-t border-slate-100">
                 <span className="text-[9px] font-bold bg-blue-50 text-blue-800 px-2 py-0.5 rounded-md block text-center">
-                  Wispr / Sarvam / Mock
+                  Sarvam (Live) · Browser (fallback)
                 </span>
               </div>
             </motion.div>
@@ -506,7 +506,7 @@ export default function ArchitecturePage() {
                 <p className="text-[11px] text-slate-500 mt-1">Real-time Dispatch</p>
                 <div className="mt-3 space-y-1 text-[10px] text-slate-600">
                   <p>• ANM Dashboard</p>
-                  <p>• WhatsApp / SMS</p>
+                  <p>• Telegram (planned)</p>
                   <p>• Spoken Advice</p>
                 </div>
               </div>
@@ -699,6 +699,8 @@ export default function ArchitecturePage() {
               </p>
             </div>
           </div>
+
+          <IntegrationStatus />
         </div>
       </main>
 
@@ -707,5 +709,41 @@ export default function ArchitecturePage() {
         <p>A Voice-First Healthcare Solution for a Healthier, Stronger India</p>
       </footer>
     </div>
+  );
+}
+
+const INTEGRATIONS: { name: string; status: "Live" | "Demo" | "Planned"; note: string }[] = [
+  { name: "Sarvam Saaras v4 speech-to-text", status: "Live", note: "Needs SARVAM_API_KEY; browser speech or typing otherwise" },
+  { name: "Sarvam Bulbul v3 read-back voice", status: "Live", note: "Needs key; browser voice otherwise" },
+  { name: "Sarvam extraction and ANM questions", status: "Live", note: "Needs key; built-in rule parsers otherwise" },
+  { name: "Deterministic risk rules", status: "Live", note: "Always on; AI never sets risk" },
+  { name: "Supabase database and realtime", status: "Live", note: "When configured; in-memory fictional data otherwise" },
+  { name: "Demo records and identities", status: "Demo", note: "Fictional seed; no login yet" },
+  { name: "Telegram alerts to ANM", status: "Planned", note: "Not sent today" },
+  { name: "SMS / WhatsApp / IVR", status: "Planned", note: "Not implemented" },
+  { name: "Wispr Flow, Whisper, Claude", status: "Planned", note: "Code paths exist but are not part of the demo flow" },
+];
+
+function IntegrationStatus() {
+  const tone = {
+    Live: "bg-emerald-50 text-emerald-800 border-emerald-200",
+    Demo: "bg-amber-50 text-amber-800 border-amber-200",
+    Planned: "bg-slate-100 text-slate-600 border-slate-200",
+  } as const;
+  return (
+    <section className="mt-8 bg-white rounded-2xl border border-slate-200 p-5">
+      <h2 className="text-sm font-extrabold text-slate-900 mb-3">Integration status</h2>
+      <ul className="divide-y divide-slate-100 text-xs">
+        {INTEGRATIONS.map((i) => (
+          <li key={i.name} className="py-2 flex items-center justify-between gap-3">
+            <span>
+              <span className="font-bold text-slate-800">{i.name}</span>
+              <span className="text-slate-500"> — {i.note}</span>
+            </span>
+            <span className={`px-2 py-0.5 rounded-md border font-bold ${tone[i.status]}`}>{i.status}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
