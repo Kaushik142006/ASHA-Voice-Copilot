@@ -109,7 +109,7 @@ export function extractReadings(text: string): {
   const BP_LABEL =
     "(?:\\bbp\\b|b\\.p\\.?|blood pressure|बीपी|बी\\.पी\\.?|रक्तदाब|रक्तचाप|ಬಿಪಿ|இரத்த அழுத்தம்|பிபி)";
   const BP_SEP =
-    "(?:by|upon|over|on|बाय|ಬೈ|பை|\\/|पर|aur|और|आणि|ani|and|to|-|,)";
+    "(?:by|upon|over|on|बाय|ಬೈ|பை|ಮತ್ತು|மற்றும்|\\/|पर|aur|और|आणि|ani|and|to|-|,)";
   const FILLER =
     "(?:\\s*(?:is|was|hai|है|था|थी|होता|आहे|ahe|aahe|कितना|reading))*";
   const pairs: [number, number][] = [];

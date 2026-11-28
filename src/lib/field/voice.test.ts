@@ -169,19 +169,27 @@ describe("local and server extraction are reconciled safely", () => {
   it("a server 'present' never becomes absent because the local parser said absent", () => {
     const text = "रक्तस्राव नहीं रुक रहा";
     const local = { ...base, symptoms: { bleeding: "absent" as const } };
-    const out = reconcileServerFields(base, local, text, { symptoms: ["bleeding"] });
+    const out = reconcileServerFields(base, local, text, {
+      symptoms: ["bleeding"],
+    });
     expect(out.symptoms.bleeding).toBe("uncertain");
   });
   it("uses the server value when only the server read a number (spoken number words)", () => {
     const text = "BP ek sau tees by pachasi";
     const local = mergeTranscript(base, text);
-    const out = reconcileServerFields(base, local, text, { bp_systolic: 130, bp_diastolic: 85 });
+    const out = reconcileServerFields(base, local, text, {
+      bp_systolic: 130,
+      bp_diastolic: 85,
+    });
     expect(out).toMatchObject({ systolic: 130, diastolic: 85 });
   });
   it("clears and re-asks a number when local and server disagree", () => {
     const text = "BP 130 by 85";
     const local = mergeTranscript(base, text);
-    const out = reconcileServerFields(base, local, text, { bp_systolic: 150, bp_diastolic: 85 });
+    const out = reconcileServerFields(base, local, text, {
+      bp_systolic: 150,
+      bp_diastolic: 85,
+    });
     expect(out.systolic).toBeNull();
     expect(out.unclear).toContain("systolic");
     expect(out.diastolic).toBe(85);
@@ -249,10 +257,44 @@ describe("first-utterance BP formats", () => {
     ["बीपी एक सौ चालीस बाय नब्बे", 140, 90],
     ["130 by 85, 8 mahine", 130, 85],
   ])("%s", (text, sys, dia) => {
-    expect(extractReadings(text).patch).toMatchObject({ systolic: sys, diastolic: dia });
+    expect(extractReadings(text).patch).toMatchObject({
+      systolic: sys,
+      diastolic: dia,
+    });
   });
   it("keeps the upper number when only it is said, so only the lower one is asked", () => {
-    expect(extractReadings("BP 140, Hb 9").patch).toMatchObject({ systolic: 140, hb: 9 });
+    expect(extractReadings("BP 140, Hb 9").patch).toMatchObject({
+      systolic: 140,
+      hb: 9,
+    });
     expect(extractReadings("BP 140, Hb 9").patch.diastolic).toBeUndefined();
+  });
+});
+
+describe("Kannada and Tamil numbers 1–199 (3.5)", () => {
+  it.each([
+    ["ಇಪ್ಪತ್ತೊಂದು", "21"],
+    ["ಇಪ್ಪತ್ಮೂರು", "23"],
+    ["ನಲವತ್ತೈದು", "45"],
+    ["ನೂರೈವತ್ತೆರಡು", "152"],
+    ["ನೂರ ಐವತ್ತೆರಡು", "152"],
+    ["ಇಪ್ಪತ್ತು ಮೂರು", "23"],
+    ["இருபத்தொன்று", "21"],
+    ["இருபத்துமூன்று", "23"],
+    ["நாற்பத்தைந்து", "45"],
+    ["நூற்றைம்பத்திரண்டு", "152"],
+    ["நூறு நாற்பது", "140"],
+    ["நூற்று இருபது", "120"],
+  ])("%s -> %s", (words, digits) => {
+    expect(wordsToDigits(words)).toBe(digits);
+  });
+  it("extracts a spoken Kannada and Tamil BP", () => {
+    expect(extractReadings("ಬಿಪಿ ನೂರೈವತ್ತೆರಡು ಮತ್ತು ತೊಂಬತ್ತು").patch).toMatchObject({
+      systolic: 152,
+      diastolic: 90,
+    });
+    expect(extractReadings("பிபி நூற்று நாற்பது பை தொண்ணூறு").patch).toMatchObject(
+      { systolic: 140, diastolic: 90 },
+    );
   });
 });
