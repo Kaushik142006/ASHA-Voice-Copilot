@@ -71,3 +71,11 @@ Over 160 unit and route tests cover the risk rules, extraction, negation, number
 - [KNOWN_LIMITS.md](KNOWN_LIMITS.md): what is not done or not verified.
 - [DEMO_CHECKLIST.md](DEMO_CHECKLIST.md): the 3-minute demo script and backup plan.
 - [docs/PROTOTYPE_ROADMAP.md](docs/PROTOTYPE_ROADMAP.md) and [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md): roadmap and per-task notes.
+
+
+### Additional prototype checks
+
+- Open `/dev/recordings` to record the four fictional speech scenarios locally. Download the WAV and permission JSON for each; see `public/demo-audio/README.md`. Run `pnpm recordings:check` after team review. Until then it intentionally reports missing recordings.
+- Optional Bhashini speech-to-text: server settings and live-verification limits are in `docs/CONFIGURATION.md`.
+- `/anm/rules` contains source/page references and test IDs with clinician review clearly pending.
+- The dashboard response/coverage panel uses confirmed visits and first acknowledgements, with explicit date windows and denominators. These fictional process metrics are not measured health impact.

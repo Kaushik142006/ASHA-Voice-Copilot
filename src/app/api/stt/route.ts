@@ -104,7 +104,7 @@ export async function POST(req: NextRequest) {
       transcriptLen: result.transcript.length,
     });
     return NextResponse.json(result);
-  } catch (error: unknown) {
+  } catch {
     // Provider bodies can contain credentials or echoed audio; never expose/log them.
     return NextResponse.json(
       {

@@ -57,5 +57,9 @@ Each visit has a `client_id` from the device, so a retried upload never creates 
 | Telegram alerts | Live when keyed and chosen in Settings |
 | Automatic escalation to a medical officer | Planned (the countdown is shown; nothing is sent when it ends) |
 | SMS / WhatsApp / IVR | Planned (SMS needs TRAI DLT registration) |
-| Bhashini, ABDM / FHIR export | Planned |
+| Bhashini ASR | Optional adapter implemented; credentials/live verification pending |
+| ABDM / FHIR export | Planned |
 | Wispr, Whisper, Claude adapters | Legacy code paths, not part of the tested flow |
+
+
+The dashboard's response/coverage panel computes figures from one confirmed-record snapshot. It includes offline delay, distinguishes waiting urgent windows from missed ones, and reports unique registered women visited. `/anm/rules` exposes implemented thresholds, source references, mapping gaps and pending clinician review. `/dev/recordings` captures human demo WAVs locally and downloads publication-permission metadata; it never uploads recordings itself.

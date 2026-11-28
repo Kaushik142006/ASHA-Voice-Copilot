@@ -1,6 +1,6 @@
 # Roadmap implementation status
 
-All work is merged into `main`; feature branches were removed.
+Earlier roadmap work was merged into `main`. The additional requested tasks below are on local branch `codex/tasks-3.6-and-7.5`, based on `origin/main` at `66649b2`; they have not been pushed or deployed.
 
 ## Phase 0 — stabilise and integrate
 
@@ -60,9 +60,9 @@ Hard acceptance: a public fresh checkout must run with `docker compose up --buil
 - [x] 3.3 An uncertain symptom that would raise the rule-engine level if present must be answered yes/no. Guided voice asks it once; the review screen blocks saving (button and voice confirm) until answered. Tested in jsdom.
 - [x] 3.4 Speech confidence is only stored when the provider returns one; no invented 0.93/0.88/0.95.
 - [x] 3.5 Kannada and Tamil numbers 1–199, including joined forms and "nooru"; Kannada/Tamil "and" accepted between BP numbers. Native review: **pending**, tracked in `docs/NUMBER_WORDS_REVIEW.md`.
-- [ ] 3.6 Real demo recordings: needs 4 consented fictional recordings from the team.
+- [ ] 3.6 Real demo recordings: recorder and permission exports implemented; four team recordings and listening review still needed.
 - [x] 3.7 Enquiry answers translated with Sarvam (mayura:v1) into the question's language and read aloud in it. If a number changes or the service fails, English is shown with a note. Verified live in Hindi and Marathi.
-- [ ] 3.8 Bhashini: not started. Needs ULCA credentials, and the browser's WebM audio converted to WAV on the server.
+- [x] 3.8 adapter implemented (see additional tasks below). Live verification needs ULCA credentials; browser WAV conversion avoids a server transcoder.
 - Checks: tsc OK, 156 tests, production build OK, keyless smoke PASS.
 
 ## Phase 4 — deadline scope: demo sign-in, reset protection, rate limit
@@ -86,3 +86,12 @@ Hard acceptance: a public fresh checkout must run with `docker compose up --buil
 - 7.2 implementation: `/anm/rules` now derives its matrix from threshold constants and lists exact executable case IDs, source sections/pages, mapping gaps, and unfilled clinician/date fields. Checked the official 2010 MoHFW ANC PDF visually at printed pages 18, 29 and 37. No clinical thresholds changed. Identified unresolved source differences for isolated headache/vision symptoms, the app's Hb referral/advisory split and the exact systolic urgent cutoff. Removed the unsupported “NHM compliance” claim. Rule versions are read from saved visits on alert badges/drawers. 36 matrix/engine traceability tests and TypeScript passed. Clinician and current-guideline approval remain pending.
 
 - 7.5 implementation: dashboard response/coverage panel with 7/30/60-day windows. Computes median recorded-visit-to-first-acknowledgement (including upload delay), urgent acknowledgements within 10 min, and unique registered women visited. Denominators and still-open windows are shown; overdue unacknowledged alerts count as not met, empty denominators show no value, and invalid acknowledgements never improve scores. All inputs come from one API snapshot and show its timestamp/stale state. Seven metric tests and TypeScript passed. Fictional process measures are not presented as health outcomes.
+
+### Final checks for the additional tasks
+
+- 219 tests passed, including recorder permission/microphone-denial UI checks; TypeScript passed.
+- Production build passed. Lint passed with existing unused-code/hook warnings; no claim of a warning-free baseline.
+- Keyless production smoke passed on port 3003: sign-in required, admin-only reset, ASHA ownership, rate limit, explicit confirmation, deterministic Urgent alert, idempotency and persisted acknowledgement (87 ms delivery in this run).
+- Browser checks: recorder scripts/disabled controls; dashboard 7-day versus 30-day measures; rule-matrix source gaps, pending reviewer fields and successful JSON download. Team speech recording and live Bhashini are not covered by these checks.
+- Scanned 61 client assets: zero exact matches for configured server secret values. No secret values were printed.
+- Fresh keyless Docker rebuild/start passed; full smoke passed (44 ms delivery in this run). Container inspection confirmed no Sarvam, Bhashini or Supabase credentials and no `.env`/`.env.local`. These delivery times are local test observations, not pilot targets or service guarantees.

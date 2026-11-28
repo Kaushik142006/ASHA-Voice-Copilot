@@ -12,7 +12,7 @@
 - Speech needs the network. Offline, the ASHA types the readings; local warnings still work.
 - The visit map background is OpenStreetMap tiles and needs the network; village pins still show without it. Village locations are fictional.
 - The ANM side's interface is in English (answers to enquiries come in the question's language).
-- Bhashini is not integrated (roadmap 3.8).
+- Bhashini ASR is implemented as an optional provider (3.8), but has not been tested against a live account. See server configuration instructions.
 
 ## Security and data
 - Sign-in is a **demo identity picker** over fictional accounts, not real authentication. Anyone with the URL can pick any identity.
@@ -27,5 +27,5 @@
 - "Received by server" is not the same as an ANM acknowledgement; the two are shown separately.
 
 ## Not built
-- Patient registration, FHIR/ABDM export, HMIS reports, data-protection page and impact panel (Phases 6–7).
+- Patient registration, FHIR/ABDM export, HMIS reports and data-protection page (remaining Phases 6–7). The rule matrix and process-impact panel are implemented; neither demonstrates clinical approval or health outcomes.
 - Not yet verified: a live microphone trial on an Android phone over HTTPS, three runs in a row on the deployed URL, and Lighthouse accessibility.
