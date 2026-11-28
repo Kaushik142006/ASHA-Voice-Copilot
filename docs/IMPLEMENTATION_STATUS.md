@@ -16,7 +16,7 @@ The earlier in-progress Sarvam transport is preserved at local branch `codex/sar
 ## External inputs and verification
 
 - Supabase project and server-side credentials: awaiting user setup; no values should be pasted into chat.
-- Hosting target: asked whether Hugging Face Spaces or Vercel should be used.
+- Hosting target: Vercel, confirmed by the user; project setup pending.
 - Telegram bot/chat setup: not configured or tested.
 - Clinician verification and native-speaker review: cannot be fabricated or marked complete by automated tests.
 - Human voice recordings with consent: not supplied; generated audio must be labelled synthetic.
@@ -27,3 +27,8 @@ The earlier in-progress Sarvam transport is preserved at local branch `codex/sar
 Vercel + Supabase. User creates the accounts and sets local/Vercel variables; no secret values are requested in chat. Until the Supabase URL is supplied, use the memory repository and local Docker. Complete Phases 0, 1, 2, 3, then Telegram task 5.2 and Phase 8. Phase 4 is limited to a demo role picker, reset protection and Sarvam rate limiting. Phases 6 and 7 are deferred.
 
 Hard acceptance: a public fresh checkout must run with `docker compose up --build` and no `.env`, Supabase, or Sarvam key; visit capture, explicit confirmation, rules and ANM alerts must work using memory storage and browser/manual fallbacks. Supabase/Sarvam activate only when configured.
+
+## Phase 1 — repository and persistence
+
+- [x] 1.1 implementation: migration 002 adds assessment/delivery/settings fields, scoped read policies, service-only atomic confirmation and acknowledgement functions, UUID audit rows, row publication and metadata-only broadcast invalidation. No patient data is broadcast publicly.
+- Local PostgreSQL 17 validation: migrations 001 + 002 applied successfully. Transaction tests passed for confirmation requirement, idempotency, worker ownership, audit, acknowledgement, ASHA/ANM read scopes and denial of anonymous/direct writes. Test fixtures roll back. Hosted Supabase Auth and websocket delivery remain unverified until project configuration; local compatibility stubs do not simulate them.
