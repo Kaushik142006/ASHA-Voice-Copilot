@@ -357,5 +357,27 @@
     "movementNote": "The source supports referral for reduced movement; gestational context still needs review.",
     "softwareNote": "This is software behavior, not a diagnosis or a clinical guideline.",
     "advisory": "Advisory"
+  },
+  "impact": {
+    "title": "Response and coverage",
+    "intro": "Calculated from the fictional records in this workspace. These are process measures, not evidence of improved health outcomes.",
+    "period": "Period",
+    "days": "days",
+    "asOf": "Data as of",
+    "median": "Median visit → ANM acknowledgement",
+    "ackBasis": "{n} acknowledged / {total} flagged visits",
+    "speed": "Urgent acknowledged within 10 minutes",
+    "speedBasis": "{n} / {total} completed or acknowledged windows",
+    "waiting": "{n} urgent alerts still inside the 10-minute window",
+    "coverage": "Registered women visited",
+    "coverageBasis": "{n} / {total} registered women; each woman counted once",
+    "noData": "No eligible records",
+    "loading": "Loading record-based measures…",
+    "unavailable": "Measures unavailable until records load.",
+    "note": "Timing starts at the recorded visit time and includes offline/network delay. Overdue unacknowledged urgent alerts count as not met. Coverage means at least one confirmed visit during this period; it does not measure adherence to an ANC schedule.",
+    "invalid": "{n} invalid acknowledgement timestamps excluded from timing; they do not count as timely.",
+    "minutes": "min",
+    "unacknowledged": "{n} flagged visits have no valid acknowledgement",
+    "stale": "Refresh failed — measures reflect the last received records."
   }
 }

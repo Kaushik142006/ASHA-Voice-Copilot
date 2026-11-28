@@ -10,6 +10,8 @@ import {
   ChevronRight,
   MapPin,
 } from "lucide-react";
+import { ImpactPanel } from "@/components/anm/ImpactPanel";
+import type { ImpactRecords } from "@/lib/anm/impact";
 import { AppShell } from "@/components/ui/AppShell";
 import { KpiCard } from "@/components/ui/KpiCard";
 import { RiskBadge } from "@/components/ui/RiskBadge";
@@ -19,6 +21,10 @@ import { CaseDetailDrawer } from "@/components/anm/CaseDetailDrawer";
 import { useLiveRecords } from "@/lib/realtime/useLiveRecords";
 
 export default function AnmDashboardPage() {
+  const [impactSnapshot, setImpactSnapshot] = useState<{
+    records: ImpactRecords;
+    asOf: string;
+  } | null>(null);
   const [alerts, setAlerts] = useState<EnrichedAlert[]>([]);
   const [visits, setVisits] = useState<EnrichedVisit[]>([]);
   const [selectedAlert, setSelectedAlert] = useState<EnrichedAlert | null>(
@@ -45,6 +51,14 @@ export default function AnmDashboardPage() {
       if (!res.ok) throw new Error("Dashboard unavailable");
       const data = await res.json();
       setLoadError(false);
+      setImpactSnapshot({
+        records: {
+          visits: data.visits ?? [],
+          alerts: data.alerts ?? [],
+          beneficiaries: data.beneficiaries ?? [],
+        },
+        asOf: data.generated_at,
+      });
       if (data.alerts) {
         const list = data.alerts as EnrichedAlert[];
         const seen = seenAlerts.current;
@@ -206,6 +220,12 @@ export default function AnmDashboardPage() {
             label="Sync Success Rate"
           />
         </div>
+
+        <ImpactPanel
+          records={impactSnapshot?.records ?? null}
+          asOf={impactSnapshot?.asOf ?? null}
+          stale={loadError}
+        />
 
         {/* ——— Row 2: High Risk Alerts Panel & Visit Coverage / Recorded readings ——— */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

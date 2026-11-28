@@ -215,7 +215,7 @@ Severity: 🔴 critical (breaks the demo or loses credibility), 🟠 high, 🟡 
 - [x] **7.2** A **rule verification matrix** page, generated from `thresholds.ts`: each rule, its threshold, its source (PMSMA/MoHFW clause), reviewer and date, and the test case IDs. Rule version is shown on every alert.
 - [ ] **7.3** HMIS-style monthly report: ANC visits, high-risk pregnancies identified and referrals made per village, as CSV and PDF.
 - [ ] **7.4** A data-protection page covering what is collected, why, where it's stored (Supabase region), retention, and the consent text. A "delete this beneficiary's data" admin action with an audit entry.
-- [ ] **7.5** An impact panel on the dashboard (real data only): time from visit to ANM acknowledgement, the share of urgent alerts acknowledged within 10 minutes, and coverage.
+- [x] **7.5** An impact panel on the dashboard (real data only): time from visit to ANM acknowledgement, the share of urgent alerts acknowledged within 10 minutes, and coverage.
 
 ### Phase 8: Deployment, documentation and demo (≈2–3 h) 🟠
 - [x] **8.1** Deploy to Vercel with the Supabase environment variables. Use a custom subdomain if free. Seed the demo data, and keep an `admin` "Reset demo" button.
