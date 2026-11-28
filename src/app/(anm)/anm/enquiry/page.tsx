@@ -43,6 +43,9 @@ interface QueryResponse {
   parser: "sarvam" | "rules";
   filterText: string;
   answer: string;
+  answerLanguage?: Locale;
+  answerEnglish?: string;
+  translationNote?: string;
   rows: QueryRow[];
   total: number;
   error?: string;
@@ -151,7 +154,9 @@ export default function EnquiryPage() {
       return;
     }
     setSpeaking(true);
-    const started = speak(result.answer, "en", () => setSpeaking(false));
+    const started = speak(result.answer, result.answerLanguage ?? "en", () =>
+      setSpeaking(false),
+    );
     if (!started) setSpeaking(false);
   };
 
@@ -252,9 +257,21 @@ export default function EnquiryPage() {
           <div className="space-y-4 pt-2">
             <div className="rounded-3xl border border-teal-100 bg-teal-50 p-5 space-y-2">
               <div className="flex items-start justify-between gap-3">
-                <p className="text-base font-bold text-teal-950 leading-relaxed">
-                  {result.answer}
-                </p>
+                <div>
+                  <p className="text-base font-bold text-teal-950 leading-relaxed">
+                    {result.answer}
+                  </p>
+                  {result.answerLanguage !== "en" && result.answerEnglish && (
+                    <p className="text-xs text-teal-800/70 mt-1">
+                      English: {result.answerEnglish}
+                    </p>
+                  )}
+                  {result.translationNote && (
+                    <p className="text-[11px] text-amber-700 mt-1">
+                      {result.translationNote}
+                    </p>
+                  )}
+                </div>
                 <button
                   onClick={readAnswer}
                   aria-label={speaking ? "Stop reading" : "Read answer aloud"}

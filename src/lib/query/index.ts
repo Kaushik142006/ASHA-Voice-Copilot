@@ -119,7 +119,8 @@ export function parseQueryRules(
   const village = matchName(q, ctx.villages);
 
   const levels: (typeof RISK_LEVELS)[number][] = [];
-  if (/urgent|emergency|critical|तातडी|तत्काल|गंभीर/.test(q)) levels.push("Urgent");
+  if (/urgent|emergency|critical|तातडी|तत्काल|गंभीर/.test(q))
+    levels.push("Urgent");
   if (/\brefer|referral|रेफर/.test(q)) levels.push("Refer");
   if (/high[- ]risk|flagged|danger|risky|खतरा|धोका/.test(q) && !levels.length)
     levels.push("Urgent", "Refer");
@@ -129,12 +130,16 @@ export function parseQueryRules(
     const m = q.match(re);
     return m ? Number(m[1]) : null;
   };
-  const bpPair = q.match(/(?:bp|blood pressure|बीपी)[^\d]{0,20}(\d{2,3})\s*(?:\/|by|over|बाय)\s*(\d{2,3})/);
+  const bpPair = q.match(
+    /(?:bp|blood pressure|बीपी)[^\d]{0,20}(\d{2,3})\s*(?:\/|by|over|बाय)\s*(\d{2,3})/,
+  );
   const bp_systolic_min = bpPair
     ? Number(bpPair[1])
     : num(/(?:bp|blood pressure|बीपी|systolic)[^\d]{0,25}(\d{2,3})/);
   const bp_diastolic_min = bpPair ? Number(bpPair[2]) : null;
-  const hb_max = num(/(?:hb|ha?emoglobin|हीमोग्लोबिन|हिमोग्लोबिन)[^\d]{0,25}(\d{1,2}(?:\.\d)?)/);
+  const hb_max = num(
+    /(?:hb|ha?emoglobin|हीमोग्लोबिन|हिमोग्लोबिन)[^\d]{0,25}(\d{1,2}(?:\.\d)?)/,
+  );
 
   const symptom =
     (Object.entries(SYMPTOM_WORDS).find(([, words]) =>
@@ -150,7 +155,8 @@ export function parseQueryRules(
         : num(/(?:last|past)\s+(\d{1,3})\s+days?/);
 
   const lowHb = /low hb|anaemi|anemi|low ha?emoglobin|खून की कमी/.test(q);
-  const highBp = /high bp|high blood pressure|hypertens|बीपी ज्यादा|उच्च रक्तदाब/.test(q);
+  const highBp =
+    /high bp|high blood pressure|hypertens|बीपी ज्यादा|उच्च रक्तदाब/.test(q);
 
   return QueryFilterSchema.parse({
     intent: patient ? "patient_history" : "search",
@@ -193,10 +199,14 @@ Schema:
 }
 
 function extractJson(raw: string): unknown {
-  const t = raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "");
+  const t = raw
+    .trim()
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/i, "");
   const start = t.indexOf("{");
   const end = t.lastIndexOf("}");
-  if (start < 0 || end < start) throw new Error("No JSON object in model output");
+  if (start < 0 || end < start)
+    throw new Error("No JSON object in model output");
   return JSON.parse(t.slice(start, end + 1));
 }
 
@@ -208,7 +218,10 @@ export async function parseQuerySarvam(
 ): Promise<QueryFilter> {
   const res = await fetch("https://api.sarvam.ai/v1/chat/completions", {
     method: "POST",
-    headers: { "api-subscription-key": apiKey, "Content-Type": "application/json" },
+    headers: {
+      "api-subscription-key": apiKey,
+      "Content-Type": "application/json",
+    },
     signal: AbortSignal.timeout(timeoutMs),
     body: JSON.stringify({
       model: "sarvam-105b-conversations",
@@ -234,21 +247,23 @@ export async function parseQuerySarvam(
     filter.unmatched_name ??= filter.village;
     filter.village = null;
   }
-  if (!filter.patient && filter.intent === "patient_history") filter.intent = "search";
+  if (!filter.patient && filter.intent === "patient_history")
+    filter.intent = "search";
   return filter;
 }
 
 /** Stored visits use the risk engine's symptom names (e.g. "fits"), which differ for a few symptoms. */
-const STORED_SYMPTOM_NAMES: Record<(typeof QUERY_SYMPTOMS)[number], string[]> = {
-  bleeding: ["bleeding"],
-  convulsions: ["convulsions", "fits"],
-  unconsciousness: ["unconsciousness", "unconscious"],
-  severe_headache: ["severe_headache", "headache"],
-  blurred_vision: ["blurred_vision"],
-  face_hands_swelling: ["face_hands_swelling", "swelling_feet_face"],
-  reduced_fetal_movement: ["reduced_fetal_movement", "absent_fetal_movement"],
-  feet_swelling: ["feet_swelling"],
-};
+const STORED_SYMPTOM_NAMES: Record<(typeof QUERY_SYMPTOMS)[number], string[]> =
+  {
+    bleeding: ["bleeding"],
+    convulsions: ["convulsions", "fits"],
+    unconsciousness: ["unconsciousness", "unconscious"],
+    severe_headache: ["severe_headache", "headache"],
+    blurred_vision: ["blurred_vision"],
+    face_hands_swelling: ["face_hands_swelling", "swelling_feet_face"],
+    reduced_fetal_movement: ["reduced_fetal_movement", "absent_fetal_movement"],
+    feet_swelling: ["feet_swelling"],
+  };
 
 // ——— Deterministic execution ————————————————————————————————————————————
 
@@ -266,20 +281,36 @@ export function runQuery(
       const s = v.structured;
       if (filter.patient && v.patient_name !== filter.patient) return false;
       if (filter.village && v.village_name !== filter.village) return false;
-      if (filter.levels && !filter.levels.includes((v.risk_level ?? "Normal") as never))
+      if (
+        filter.levels &&
+        !filter.levels.includes((v.risk_level ?? "Normal") as never)
+      )
         return false;
       if (filter.bp_systolic_min !== null || filter.bp_diastolic_min !== null) {
         const sysHit =
-          filter.bp_systolic_min !== null && (s.bp_systolic ?? 0) >= filter.bp_systolic_min;
+          filter.bp_systolic_min !== null &&
+          (s.bp_systolic ?? 0) >= filter.bp_systolic_min;
         const diaHit =
-          filter.bp_diastolic_min !== null && (s.bp_diastolic ?? 0) >= filter.bp_diastolic_min;
+          filter.bp_diastolic_min !== null &&
+          (s.bp_diastolic ?? 0) >= filter.bp_diastolic_min;
         if (!sysHit && !diaHit) return false;
       }
-      if (filter.hb_max !== null && !(s.hemoglobin != null && s.hemoglobin <= filter.hb_max))
+      if (
+        filter.hb_max !== null &&
+        !(s.hemoglobin != null && s.hemoglobin <= filter.hb_max)
+      )
         return false;
-      if (filter.symptom && !s.symptoms.some((x) => STORED_SYMPTOM_NAMES[filter.symptom!].includes(x)))
+      if (
+        filter.symptom &&
+        !s.symptoms.some((x) =>
+          STORED_SYMPTOM_NAMES[filter.symptom!].includes(x),
+        )
+      )
         return false;
-      if (filter.since_days !== null && now - Date.parse(v.visit_date) > filter.since_days * 86400000)
+      if (
+        filter.since_days !== null &&
+        now - Date.parse(v.visit_date) > filter.since_days * 86400000
+      )
         return false;
       if (filter.open_alerts_only) {
         const st = alertByVisit.get(v.id);
@@ -300,7 +331,7 @@ export function runQuery(
           ? `${v.structured.bp_systolic}/${v.structured.bp_diastolic}`
           : null,
       hb: v.structured.hemoglobin ?? null,
-      level: ((v.risk_level as QueryRow["level"]) ?? "Normal"),
+      level: (v.risk_level as QueryRow["level"]) ?? "Normal",
       reasons: v.risk_reasons,
       symptoms: v.structured.symptoms,
       alert_status: alertByVisit.get(v.id) ?? null,
@@ -317,10 +348,12 @@ export function describeFilter(f: QueryFilter): string {
   if (f.village) parts.push(`village ${f.village}`);
   if (f.levels) parts.push(f.levels.join(" or "));
   if (f.bp_systolic_min !== null) parts.push(`systolic ≥ ${f.bp_systolic_min}`);
-  if (f.bp_diastolic_min !== null) parts.push(`diastolic ≥ ${f.bp_diastolic_min}`);
+  if (f.bp_diastolic_min !== null)
+    parts.push(`diastolic ≥ ${f.bp_diastolic_min}`);
   if (f.hb_max !== null) parts.push(`Hb ≤ ${f.hb_max}`);
   if (f.symptom) parts.push(f.symptom.replace(/_/g, " "));
-  if (f.since_days !== null) parts.push(`last ${f.since_days} day${f.since_days > 1 ? "s" : ""}`);
+  if (f.since_days !== null)
+    parts.push(`last ${f.since_days} day${f.since_days > 1 ? "s" : ""}`);
   if (f.open_alerts_only) parts.push("open alerts");
   return parts.length ? parts.join(" · ") : "all visits";
 }

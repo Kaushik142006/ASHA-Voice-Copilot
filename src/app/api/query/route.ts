@@ -10,6 +10,7 @@ import {
   runQuery,
   type QueryFilter,
 } from "@/lib/query";
+import { translateAnswer } from "@/lib/query/translate";
 
 const Body = z.object({
   question: z.string().trim().min(1).max(500),
@@ -28,7 +29,7 @@ export async function POST(req: NextRequest) {
       { error: "question is required" },
       { status: 400 },
     );
-  const { question } = parsed.data;
+  const { question, language } = parsed.data;
 
   try {
     const data = await getRepository().snapshot();
@@ -61,6 +62,16 @@ export async function POST(req: NextRequest) {
     }
 
     const rows = runQuery(filter, enrichVisits(data), data.alerts);
+    const answerEn = answerFromRows(filter, rows);
+    // Answer in the question's language when Sarvam is available; numbers are checked unchanged.
+    const translated = key
+      ? await translateAnswer(answerEn, language, key)
+      : {
+          text: answerEn,
+          language: "en" as const,
+          note:
+            language === "en" ? undefined : "Translation needs SARVAM_API_KEY",
+        };
 
     return NextResponse.json({
       question,
@@ -68,7 +79,10 @@ export async function POST(req: NextRequest) {
       parserError,
       filter,
       filterText: describeFilter(filter),
-      answer: answerFromRows(filter, rows),
+      answer: translated.text,
+      answerLanguage: translated.language,
+      answerEnglish: answerEn,
+      translationNote: translated.note,
       rows: rows.slice(0, 50),
       total: rows.length,
     });
