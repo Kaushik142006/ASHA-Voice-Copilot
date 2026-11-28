@@ -283,6 +283,10 @@
     "anm_acknowledged": "Acknowledged by ANM",
     "anm_referred": "ANM marked referred",
     "anm_closed": "ANM closed this follow-up",
-    "queueHint": "This visit is saved only on this device until upload succeeds. The ANM has not received this queued record."
+    "queueHint": "This visit is saved only on this device until upload succeeds. The ANM has not received this queued record.",
+    "nav_home": "Home",
+    "nav_patients": "Women",
+    "nav_visits": "Visits",
+    "nav_settings": "Settings"
   }
 }

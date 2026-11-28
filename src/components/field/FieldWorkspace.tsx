@@ -309,6 +309,9 @@ export default function FieldWorkspace() {
       );
     document.documentElement.lang = locale;
   }, [locale, phone, hydrated]);
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, [view, editing, draft?.stage, result?.id]);
   const patient = db.patients.find((p) => p.id === draft?.input.patientId);
   const risk = draft ? evaluateVisit(draft.input) : null;
   const stopVoice = () => {
@@ -1719,7 +1722,7 @@ export default function FieldWorkspace() {
             onClick={() => navigate(n.id)}
           >
             <n.icon size={21} />
-            <span>{t(n.label)}</span>
+            <span>{t(`nav_${n.id}` as MessageKey)}</span>
           </button>
         ))}
       </nav>

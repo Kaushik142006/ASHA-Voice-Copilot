@@ -59,6 +59,7 @@ async function reply(text: string) {
 beforeEach(async () => {
   await resetDatabase();
   localStorage.clear();
+  window.scrollTo = vi.fn();
   spoken = [];
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.stubGlobal(
