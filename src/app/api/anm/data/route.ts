@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getRepository, RepositoryError } from "@/lib/db/repository";
 import { enrichAlerts, enrichVisits } from "@/lib/db/views";
+import { MOCK_ANM_ID } from "@/lib/db/schema";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
@@ -58,6 +59,10 @@ export async function GET(req: NextRequest) {
       villages: data.villages,
       ashas: data.ashas,
       beneficiaries: data.beneficiaries,
+      facility: data.facilities[0] ?? null,
+      anm: data.profiles.find((p) => p.id === MOCK_ANM_ID) ?? null,
+      settings: data.settings.find((s) => s.profile_id === MOCK_ANM_ID) ?? null,
+      generated_at: new Date().toISOString(),
     });
   } catch (error) {
     return NextResponse.json(
