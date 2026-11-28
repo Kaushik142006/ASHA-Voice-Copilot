@@ -11,7 +11,8 @@
     "test:watch": "vitest",
     "typecheck": "next typegen && tsc --noEmit",
     "smoke:core": "node scripts/smoke-core.mjs",
-    "db:seed": "vite-node --config vitest.config.ts scripts/db-seed.ts"
+    "db:seed": "vite-node --config vitest.config.ts scripts/db-seed.ts",
+    "recordings:check": "node scripts/check-recordings.mjs"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.1.2",

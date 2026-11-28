@@ -284,6 +284,7 @@ export default function DemoStudioPage() {
               <span>Reset</span>
             </button>
 
+            <Link href="/dev/recordings" className="px-3 py-2 text-xs font-semibold text-teal-200 underline">Record demo audio</Link>
             {/* Architecture Link */}
             <Link
               href="/architecture"

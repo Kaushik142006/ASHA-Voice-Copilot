@@ -299,5 +299,31 @@
     "no": "No",
     "heard": "Heard",
     "signOut": "Sign out"
+  },
+  "recordings": {
+    "title": "Record fictional demo speech",
+    "intro": "Record your own voice reading one script. Audio stays on this device until you download and share it. Do not use real patient details.",
+    "script": "Script",
+    "alias": "Speaker alias (use a pseudonym)",
+    "consent": "I am the speaker and agree to publish this recording in the public demo repository. I understand others can download and reuse it.",
+    "start": "Start recording",
+    "stop": "Stop recording",
+    "recording": "Recording… stops after 45 seconds",
+    "ready": "Listen before downloading. Retake if the words or numbers are unclear.",
+    "download": "Download WAV",
+    "metadata": "Download permission record",
+    "error": "Recording failed. Allow microphone access and retry in Chrome using HTTPS or localhost.",
+    "unsupported": "Recording is unavailable here. Use Chrome over HTTPS or localhost.",
+    "pending": "Human recordings pending — scripts below are not audio fixtures.",
+    "back": "Open demo",
+    "language": "Interface language",
+    "permission": "Permission must be checked and an alias entered before recording.",
+    "processing": "Preparing WAV…",
+    "case_hi": "Hindi · urgent reading",
+    "case_mr": "Marathi · referral reading",
+    "case_kn": "Kannada · no flag",
+    "case_mixed": "Hindi + English · negation",
+    "instructions": "Download both files. Listen, review the transcript, then give the WAV and permission JSON to the team for review before publication.",
+    "duration": "Seconds"
   }
 }

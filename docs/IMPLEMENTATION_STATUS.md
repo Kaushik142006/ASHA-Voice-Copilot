@@ -75,3 +75,8 @@ Hard acceptance: a public fresh checkout must run with `docker compose up --buil
 - [x] Fix: a build that had `NEXT_PUBLIC_SUPABASE_URL` fixed in at build time, run without server keys, now stays in memory mode instead of failing.
 - Checks: tsc OK, 157 tests, keyless production smoke PASS (sign-in required, reset admin-only, ASHA-scoped, rate-limited, full core flow), browser check against Supabase (ANM and ASHA sign-in, Lakshmi sees only her 6 women in Shirur).
 - Not done: 4.4 consent records, 4.5 security headers.
+
+## Additional requested tasks — 2026-11-28
+
+- 3.6 preparation: `/dev/recordings` records a willing team member locally with four fictional scripts, public-publication permission, a pseudonym, WAV download and SHA-256-linked permission metadata. Removed the old sine-wave fixtures and generator. `recordings:check` correctly reports four missing pairs; task completion awaits the team's human recordings and listening review. Three WAV/script unit tests and TypeScript passed. No synthetic audio is represented as human speech.
+- Scope added by user: 3.8 (optional Bhashini STT), 7.2 (rule verification matrix), 7.5 (record-derived impact panel). Other deferred tasks are unchanged.
