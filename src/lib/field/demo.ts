@@ -1,61 +1,4 @@
-import {
-  emptyInput,
-  type Locale,
-  type Patient,
-  type VisitInput,
-} from "./types";
-export const patients: Patient[] = [
-  {
-    id: "e0000000-0000-0000-0000-000000000001",
-    name: "Sunita Shinde",
-    native: { mr: "सुनीता शिंदे", hi: "सुनीता शिंदे" },
-    village: "Rampur",
-    household: "Ramesh Shinde",
-    age: 24,
-    gestation: 7,
-    consent: true,
-  },
-  {
-    id: "e0000000-0000-0000-0000-000000000004",
-    name: "Pooja Jadhav",
-    native: { hi: "पूजा जाधव" },
-    village: "Wadgaon",
-    household: "Amit Jadhav",
-    age: 26,
-    gestation: 6,
-    consent: true,
-  },
-  {
-    id: "e0000000-0000-0000-0000-000000000009",
-    name: "Geetha Rao",
-    native: { kn: "ಗೀತಾ ರಾವ್" },
-    village: "Shirur",
-    household: "Suresh Rao",
-    age: 29,
-    gestation: 8,
-    consent: true,
-  },
-  {
-    id: "e0000000-0000-0000-0000-000000000010",
-    name: "Kavitha Kumar",
-    native: { ta: "கவிதா குமார்" },
-    village: "Nimgaon",
-    household: "Ravi Kumar",
-    age: 23,
-    gestation: 5,
-    consent: true,
-  },
-  {
-    id: "e0000000-0000-0000-0000-000000000002",
-    name: "Anita Pawar",
-    native: { mr: "अनिता पवार", hi: "अनिता पवार" },
-    village: "Rampur",
-    household: "Ganesh Pawar",
-    age: 28,
-    gestation: 4,
-    consent: true,
-  },
-];
+import { emptyInput, type Locale, type VisitInput } from "./types";
 export const scenarios: {
   id: string;
   patient: string;
@@ -91,7 +34,7 @@ export const scenarios: {
       diastolic: 76,
       hb: 11.5,
     },
-    worker: "Meena Yadav",
+    worker: "Meena Devi",
   },
   {
     id: "kannada",
@@ -105,7 +48,7 @@ export const scenarios: {
       diastolic: 80,
       hb: 6.2,
     },
-    worker: "Lakshmi Rao",
+    worker: "Lakshmi Gowda",
   },
   {
     id: "tamil",
@@ -120,6 +63,6 @@ export const scenarios: {
       hb: 11.2,
       symptoms: { bleeding: "absent" },
     },
-    worker: "Selvi Kumar",
+    worker: "Selvi Murugan",
   },
 ];

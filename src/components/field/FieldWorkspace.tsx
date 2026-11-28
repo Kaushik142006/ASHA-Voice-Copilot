@@ -1,4 +1,5 @@
 "use client";
+import { refreshHouseholds } from "@/lib/field/storage";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -237,6 +238,9 @@ export default function FieldWorkspace() {
   const draftTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stopMic = useRef<ListenHandle | null>(null);
   const draftWrites = useRef<Promise<void>>(Promise.resolve());
+  useEffect(() => {
+    if (navigator.onLine) void refreshHouseholds().catch(() => {});
+  }, []);
   const refresh = useCallback(async () => {
     try {
       setDb(await readDatabase());

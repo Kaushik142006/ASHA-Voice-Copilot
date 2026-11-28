@@ -95,6 +95,10 @@ export type Asha = z.infer<typeof AshaSchema>;
 export const BeneficiarySchema = z.object({
   id: z.string().uuid(),
   full_name: z.string(),
+  household: z.string().nullable().optional(),
+  native_names: z.record(LanguageSchema, z.string()).optional(),
+  gestation_months: z.number().int().nullable().optional(),
+  demo_consent: z.boolean().optional(),
   age: z.number().int().nullable().optional(),
   village_id: z.string().uuid().nullable().optional(),
   asha_id: z.string().uuid().nullable().optional(),

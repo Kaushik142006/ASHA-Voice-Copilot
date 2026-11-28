@@ -15,6 +15,7 @@ export type Symptom = (typeof SYMPTOMS)[number];
 export type Presence = "present" | "absent" | "uncertain";
 export type Field = "gestation" | "systolic" | "diastolic" | "hb";
 export interface Patient {
+  ashaId?: string;
   id: string;
   name: string;
   native: Partial<Record<Locale, string>>;

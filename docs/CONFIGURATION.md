@@ -93,3 +93,13 @@ Optional Python check (needs `pip install sarvamai`): `python3 scripts/sarvam_ch
 - The key is used only in server route handlers (`src/app/api/*`). It is never sent to the browser.
 - Audio is sent to Sarvam for transcription and not stored by this app. Use **fictional data only**; this prototype has no login or encryption at rest.
 - Each request spends Sarvam credits. Don't expose a keyed dev server publicly for long (stop ngrok after testing).
+
+## Optional Supabase repository
+
+With no Supabase variables, the Node process shares an in-memory fictional dataset. It resets on restart; it is suitable for the keyless Docker demo, not durable Vercel storage.
+
+For your own **demo** project, apply migrations `001_initial_schema.sql`, `002_repository_and_realtime.sql` and `003_demo_household_metadata.sql` in that order. Set `SUPABASE_URL` (or `NEXT_PUBLIC_SUPABASE_URL`) and `SUPABASE_SERVICE_ROLE_KEY` only in local/server environment settings. A partially configured database produces a visible error; failed writes never fall back silently to memory. The service-role key must never use a `NEXT_PUBLIC_` name.
+
+Run `pnpm db:seed` to validate the fictional seed without contacting a service. Run `ALLOW_DEMO_SEED=true pnpm db:seed --apply` to upsert it into your configured demo project. This deliberately updates the fixed fictional seed IDs; use a separate project from any real data. The seed has 25 women, four ASHAs, five villages and 100 visits across the previous 60 days; risk levels and reasons come from the same deterministic rules as new visits. `demo_consent` is only fictional scenario metadata, not a legal consent record.
+
+Hosted database, Auth and realtime verification remains pending until a project is configured. The demo identity picker is not production authentication. Do not enter real patient information.

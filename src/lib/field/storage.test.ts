@@ -85,6 +85,9 @@ describe("durable confirmation and retry queue", () => {
     expect((await readDatabase()).visits[0].share).toBe("queued");
     await Promise.all([syncVisits(), syncVisits()]);
     expect(request).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(request.mock.calls[0][1].body).asha_id).toBe(
+      "d0000000-0000-0000-0000-000000000002",
+    );
     expect(JSON.parse(request.mock.calls[0][1].body).client_id).toBe(
       v.clientId,
     );

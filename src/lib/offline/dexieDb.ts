@@ -19,6 +19,7 @@ export interface OfflineVisitRecord {
   sync_error?: string;
   synced_at?: string;
   beneficiary_id?: string;
+  asha_id?: string;
   field_visit?: import("@/lib/field/types").Visit;
 }
 

@@ -69,47 +69,7 @@ const defaultSettings = (id: string): Settings => ({
   updated_at: new Date().toISOString(),
 });
 export function demoProfiles(): Profile[] {
-  const now = new Date().toISOString();
-  return [
-    ...mockStore.ashas.map((a) => ({
-      id: a.profile_id!,
-      full_name: a.full_name,
-      role: "asha" as const,
-      language: a.language,
-      facility_id: a.facility_id,
-      village_id: a.village_id,
-      created_at: now,
-      updated_at: now,
-    })),
-    {
-      id: MOCK_ANM_ID,
-      full_name: "Sunanda Jadhav (demo)",
-      role: "anm",
-      language: "mr",
-      facility_id: MOCK_FACILITY_ID,
-      created_at: now,
-      updated_at: now,
-    },
-    {
-      id: "c0000000-0000-0000-0000-000000000006",
-      full_name: "District officer (demo)",
-      role: "mo",
-      language: "en",
-      district: "Pune",
-      facility_id: MOCK_FACILITY_ID,
-      created_at: now,
-      updated_at: now,
-    },
-    {
-      id: "c0000000-0000-0000-0000-000000000007",
-      full_name: "Demo administrator",
-      role: "admin",
-      language: "en",
-      facility_id: MOCK_FACILITY_ID,
-      created_at: now,
-      updated_at: now,
-    },
-  ];
+  return mockStore.profiles;
 }
 export class MemoryRepository implements Repository {
   readonly mode = "memory" as const;

@@ -1,5 +1,6 @@
 import { offlineDb } from "@/lib/offline/dexieDb";
-import { patients as demoPatients } from "./demo";
+import { makeDemoSeed, fieldPatients } from "@/lib/db/demoSeed";
+const demoPatients = fieldPatients(makeDemoSeed());
 import { toStructured } from "./risk";
 import { evaluateVisit } from "@/lib/risk";
 import type { Database, Draft, Patient, Visit } from "./types";
@@ -81,6 +82,7 @@ export async function commitVisit(visit: Visit) {
       await offlineDb.visits.add({
         client_id: visit.clientId,
         beneficiary_id: patient.id,
+        asha_id: patient.ashaId,
         createdAt: visit.at,
         beneficiary_name: patient.name,
         village_name: patient.village,
@@ -125,6 +127,7 @@ export function syncVisits(): Promise<number> {
           body: JSON.stringify({
             client_id: row.client_id,
             beneficiary_id: row.beneficiary_id,
+            asha_id: row.asha_id,
             beneficiary_name: row.beneficiary_name,
             village_name: row.village_name,
             language: row.language,
@@ -214,5 +217,23 @@ export async function resetDatabase() {
       });
     },
   );
+  notify();
+}
+
+/** Refresh the one canonical household list without discarding offline visits or draft. */
+export async function refreshHouseholds() {
+  const response = await fetch("/api/field/data", {
+    cache: "no-store",
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!response.ok) throw new Error("Households could not be refreshed");
+  const data = await response.json();
+  if (!Array.isArray(data.patients))
+    throw new Error("Invalid household response");
+  const state = await workspace();
+  await offlineDb.workspace.put({
+    key: KEY,
+    value: { ...state, patients: data.patients },
+  });
   notify();
 }
