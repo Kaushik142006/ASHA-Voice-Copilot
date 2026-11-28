@@ -32,6 +32,7 @@ interface RiskBadgeProps extends VariantProps<typeof riskBadgeVariants> {
   label?: string;
   className?: string;
   incomplete?: boolean;
+  ruleVersion?: string;
 }
 
 export function RiskBadge({
@@ -40,6 +41,7 @@ export function RiskBadge({
   label,
   className,
   incomplete,
+  ruleVersion,
 }: RiskBadgeProps) {
   const Icon = icons[level];
   const labels = { Normal: "No flag", Refer: "Refer", Urgent: "Urgent" };
@@ -61,6 +63,9 @@ export function RiskBadge({
       {incomplete && level === "Normal"
         ? "Incomplete assessment"
         : (label ?? labels[level])}
+      {ruleVersion && (
+        <span className="font-normal opacity-75">v{ruleVersion}</span>
+      )}
     </span>
   );
 }

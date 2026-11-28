@@ -212,7 +212,7 @@ Severity: 🔴 critical (breaks the demo or loses credibility), 🟠 high, 🟡 
 
 ### Phase 7: Government-readiness layer (≈3–4 h) 🟡
 - [ ] **7.1** **FHIR R4 export** endpoint `/api/fhir/Patient/:id/$everything`. It maps visits to `Encounter`, BP/Hb/gestation to `Observation` (LOINC `85354-9`, `8480-6`, `8462-4`, `718-7`), and flags to `Flag`. Validate against the FHIR schema. Show an "ABDM-ready" export button on the case page (an ABHA linking mock using the ABDM sandbox flow is optional).
-- [ ] **7.2** A **rule verification matrix** page, generated from `thresholds.ts`: each rule, its threshold, its source (PMSMA/MoHFW clause), reviewer and date, and the test case IDs. Rule version is shown on every alert.
+- [x] **7.2** A **rule verification matrix** page, generated from `thresholds.ts`: each rule, its threshold, its source (PMSMA/MoHFW clause), reviewer and date, and the test case IDs. Rule version is shown on every alert.
 - [ ] **7.3** HMIS-style monthly report: ANC visits, high-risk pregnancies identified and referrals made per village, as CSV and PDF.
 - [ ] **7.4** A data-protection page covering what is collected, why, where it's stored (Supabase region), retention, and the consent text. A "delete this beneficiary's data" admin action with an audit entry.
 - [ ] **7.5** An impact panel on the dashboard (real data only): time from visit to ANM acknowledgement, the share of urgent alerts acknowledged within 10 minutes, and coverage.

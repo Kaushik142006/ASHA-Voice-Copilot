@@ -1,6 +1,7 @@
 import type { Alert, Visit } from "./schema";
 import { makeDemoSeed } from "./demoSeed";
 export interface EnrichedAlert extends Alert {
+  rule_version?: string;
   patient_name: string;
   patient_age: number;
   village_name: string;

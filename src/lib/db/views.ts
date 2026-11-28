@@ -26,6 +26,7 @@ export function enrichAlerts(data: Snapshot): EnrichedAlert[] {
         village = data.villages.find((v) => v.id === person?.village_id);
       return {
         ...alert,
+        rule_version: visit?.rule_version,
         patient_name: visit?.patient_name ?? "Unknown beneficiary",
         patient_age: person?.age ?? 0,
         village_name: visit?.village_name ?? "Unknown village",

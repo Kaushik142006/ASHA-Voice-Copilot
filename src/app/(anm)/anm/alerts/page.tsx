@@ -152,6 +152,7 @@ export default function AlertsInboxPage() {
                     </td>
                     <td className="py-4 px-3">
                       <RiskBadge
+                        ruleVersion={a.rule_version}
                         level={a.level as "Normal" | "Refer" | "Urgent"}
                         size="sm"
                       />

@@ -278,6 +278,7 @@ export default function AnmDashboardPage() {
 
                     <div className="flex items-center gap-2">
                       <RiskBadge
+                        ruleVersion={a.rule_version}
                         level={a.level as "Normal" | "Refer" | "Urgent"}
                         size="sm"
                       />

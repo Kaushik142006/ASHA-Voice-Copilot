@@ -175,6 +175,7 @@ export function CaseDetailDrawer({
                 Case File #{alert.id.slice(0, 8)}
               </span>
               <RiskBadge
+                ruleVersion={alert.rule_version}
                 level={alert.level as "Normal" | "Refer" | "Urgent"}
                 size="sm"
               />
@@ -421,7 +422,10 @@ export function CaseDetailDrawer({
 
           <div className="flex items-center justify-center gap-1 text-[11px] text-gray-400 font-medium">
             <ShieldCheck className="w-3.5 h-3.5 text-teal-700" />
-            <span>Flags only. Does not diagnose.</span>
+            <span>
+              Flags only. Does not diagnose. · {"v"}
+              {alert.rule_version ?? "—"}
+            </span>
           </div>
         </div>
       </div>

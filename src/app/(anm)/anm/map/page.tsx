@@ -134,7 +134,7 @@ export default function VisitMapPage() {
                     <span className="font-extrabold text-sm text-gray-900">
                       {a.patient_name}
                     </span>
-                    <RiskBadge level={a.level} size="sm" />
+                    <RiskBadge level={a.level} ruleVersion={a.rule_version} size="sm" />
                   </div>
                   <div className="text-xs text-gray-600">
                     {a.bp_systolic != null
