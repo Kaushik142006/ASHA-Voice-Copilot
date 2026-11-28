@@ -63,6 +63,13 @@ export function answerForField(text: string, context: Field): Partial<VisitInput
   return null;
 }
 
+/** A number that was clearly said for this field but is outside the believable range (e.g. BP 279). */
+export function outOfRangeNumber(text: string, context: Field): number | null {
+  const numbers = [...normalizeNumbers(text).matchAll(/\d+(?:\.\d+)?/g)].map((m) => Number(m[0]));
+  if (!numbers.length || numbers.some((v) => inRange(context, v))) return null;
+  return numbers[0];
+}
+
 export function extractReadings(text: string): {
   patch: Partial<VisitInput>;
   unclear: Field[];
@@ -110,7 +117,7 @@ export function extractReadings(text: string): {
     "gestation",
     [
       ...input.matchAll(
-        /(\d+)\s*(?:months?|mahine|mahina|maheene|mahinay|महिना|महिने|महीना|महीने|महिन्यांची|ತಿಂಗಳು|ತಿಂಗಳ|மாதம்|மாத)/gu,
+        /(\d+)(?:st|nd|rd|th)?\s*(?:months?|mahine|mahina|maheene|mahinay|महिना|महिने|महीना|महीने|महिन्यांची|ತಿಂಗಳು|ತಿಂಗಳ|மாதம்|மாத)/gu,
       ),
     ].map((m) => Number(m[1])),
   );

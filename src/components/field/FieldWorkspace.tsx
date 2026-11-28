@@ -59,6 +59,7 @@ import {
 import {
   extractReadings,
   extractWithServer,
+  outOfRangeNumber,
   isNotMeasured,
   confirmationReply,
   listen,
@@ -220,6 +221,11 @@ export default function FieldWorkspace() {
   const [notice, setNotice] = useState("");
   const pendingSpeech = useRef<(() => void) | null>(null);
   const voiceEpoch = useRef(0);
+  const voiceMisses = useRef<{
+    draftId: string | null;
+    failures: Partial<Record<Field, number>>;
+    skipped: Set<Field>;
+  }>({ draftId: null, failures: {}, skipped: new Set() });
   const autoReview = useRef(false);
   const voiceConfirmationRef = useRef<((consented?: boolean) => void) | null>(
     null,
@@ -473,8 +479,12 @@ export default function FieldWorkspace() {
     let working = draft.input;
     const skipped = new Set<Field>();
     // Misheard answers per question: re-ask once with a hint, then leave that field for typing.
-    const failures: Partial<Record<Field, number>> = {};
-    let retryHint = false;
+    // Keep miss counts for this visit across mic taps, so a re-tap never restarts the loop.
+    if (voiceMisses.current.draftId !== draft.id)
+      voiceMisses.current = { draftId: draft.id, failures: {}, skipped: new Set() };
+    const failures = voiceMisses.current.failures;
+    voiceMisses.current.skipped.forEach((f) => skipped.add(f));
+    let retryHint = "";
     const listenFor = (context?: Field) => {
       if (epoch !== voiceEpoch.current) return;
       setListening(true);
@@ -507,10 +517,16 @@ export default function FieldWorkspace() {
               !!context && next[context] !== null && !next.unclear.includes(context);
             if (context && !answered) {
               failures[context] = (failures[context] ?? 0) + 1;
+              const heard = outOfRangeNumber(text, context);
               if (failures[context]! >= 2) {
                 skipped.add(context);
+                voiceMisses.current.skipped.add(context);
                 setError("unclearAudio");
-              } else retryHint = true;
+              } else
+                retryHint =
+                  heard !== null
+                    ? t("ask_outOfRange").replace("{value}", String(heard))
+                    : t("ask_retry");
             }
           }
           setDraft((prev) => (prev ? { ...prev, input: working } : prev));
@@ -525,9 +541,9 @@ export default function FieldWorkspace() {
           );
           if (nextField) {
             const question = retryHint
-              ? `${t("ask_retry")} ${t(`ask_${nextField}` as MessageKey)}`
+              ? `${retryHint} ${t(`ask_${nextField}` as MessageKey)}`
               : t(`ask_${nextField}` as MessageKey);
-            retryHint = false;
+            retryHint = "";
             setVoicePrompt(question);
             const started = speak(question, locale, (played) => {
               setAudio(false);

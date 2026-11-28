@@ -173,3 +173,19 @@ it("accepts spoken-word answers, asks only what is missing, and re-asks a mishea
   expect(host.querySelector(".field-review-fields")?.textContent).toContain("135");
   expect(host.querySelector(".field-review-fields")?.textContent).toContain("88");
 });
+
+it("says back an impossible BP instead of silently re-asking", async () => {
+  await act(async () => click(".field-demo-cases button"));
+  await act(async () =>
+    click(".field-identity-list + .field-identity-confirm + button"),
+  );
+  await act(async () => click(".field-mic"));
+  await act(async () => click("dialog .field-primary"));
+  await reply("सातवा महिना");
+  await act(async () =>
+    spoken.at(-1)?.onend?.(new Event("end") as SpeechSynthesisEvent),
+  );
+  await reply("279");
+  expect(spoken.at(-1)?.text).toContain("279");
+  expect(spoken.at(-1)?.text).toContain("वरचा");
+});
