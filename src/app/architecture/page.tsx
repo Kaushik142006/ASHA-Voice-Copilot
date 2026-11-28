@@ -812,6 +812,7 @@ const INTEGRATIONS: {
     note: "Fictional seed; no login yet",
   },
   { name: "Telegram alerts to ANM", status: "Live", note: "When the bot is configured and the ANM picks Telegram" },
+  { name: "Bhashini speech-to-text", status: "Demo", note: "Optional adapter implemented; credentials and live speech verification pending" },
   { name: "SMS / WhatsApp / IVR", status: "Planned", note: "Not implemented" },
   {
     name: "Wispr Flow, Whisper, Claude",

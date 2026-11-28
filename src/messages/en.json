@@ -176,7 +176,7 @@
     "extract": "Use these readings",
     "manual": "Enter readings by hand",
     "prepared": "Prepared demo transcript",
-    "speechConsent": "Device speech recognition may send audio to your browser’s speech service. Continue only with consent.",
+    "speechConsent": "Speech may send audio to the configured Sarvam or Bhashini service, or your browser’s speech service. Continue only with permission.",
     "micUnavailable": "Speech is unavailable here. Use the keypad or a prepared demo.",
     "unclearAudio": "We couldn’t understand that. Keep the readings you have and enter the rest.",
     "gestation": "Pregnancy month",
@@ -298,7 +298,8 @@
     "yes": "Yes",
     "no": "No",
     "heard": "Heard",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "via_bhashini": "Via Bhashini speech"
   },
   "recordings": {
     "title": "Record fictional demo speech",

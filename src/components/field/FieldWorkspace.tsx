@@ -216,7 +216,7 @@ export default function FieldWorkspace() {
   const [correctValue, setCorrectValue] = useState("");
   const [correctionText, setCorrectionText] = useState("");
   const [voiceProvider, setVoiceProvider] = useState<
-    "sarvam" | "browser" | "manual"
+    "sarvam" | "bhashini" | "browser" | "manual"
   >("manual");
   const [listening, setListening] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
@@ -291,7 +291,7 @@ export default function FieldWorkspace() {
     };
     const providerChanged = (event: Event) => {
       const value = (event as CustomEvent).detail;
-      if (["sarvam", "browser", "manual"].includes(value)) {
+      if (["sarvam", "bhashini", "browser", "manual"].includes(value)) {
         setVoiceProvider(value);
         setTranscribing(false);
         setListening(value !== "manual");

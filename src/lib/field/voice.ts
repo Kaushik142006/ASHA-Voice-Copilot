@@ -1,3 +1,4 @@
+import { pcmWav } from "@/lib/demo/recordings";
 import {
   SYMPTOMS,
   type Field,
@@ -284,12 +285,13 @@ export function stopPlayback() {
 export type ListenErrorReason =
   "permission" | "empty" | "network" | "unsupported";
 
-function listenSarvam(
+function listenServer(
   locale: Locale,
   onText: (text: string) => void,
   onEnd: () => void,
   onError: (reason?: ListenErrorReason) => void,
   onProcessing?: () => void,
+  provider: "sarvam" | "bhashini" = "sarvam",
 ): ListenHandle {
   if (mediaRecorderSupported()) {
     let aborted = false;
@@ -341,7 +343,7 @@ function listenSarvam(
           if (aborted) return;
           const rawMime = recorder?.mimeType || mimeType || "audio/webm";
           const cleanMime = (rawMime.split(";")[0] || "audio/webm").trim();
-          const blob = new Blob(chunks, { type: cleanMime });
+          let blob = new Blob(chunks, { type: cleanMime });
           if (!blob.size) {
             onEnd();
             onError("empty");
@@ -349,10 +351,36 @@ function listenSarvam(
           }
           onProcessing?.();
           try {
+            if (provider === "bhashini") {
+              const context = new AudioContext();
+              try {
+                const audio = await context.decodeAudioData(
+                  await blob.arrayBuffer(),
+                );
+                blob = new Blob(
+                  [
+                    pcmWav(
+                      Array.from({ length: audio.numberOfChannels }, (_, i) =>
+                        audio.getChannelData(i),
+                      ),
+                      audio.sampleRate,
+                    ),
+                  ],
+                  { type: "audio/wav" },
+                );
+              } finally {
+                await context.close();
+              }
+              if (aborted) return;
+            }
             const formData = new FormData();
-            formData.append("audio", blob, "visit.webm");
+            formData.append(
+              "audio",
+              blob,
+              provider === "bhashini" ? "visit.wav" : "visit.webm",
+            );
             formData.append("language", locale);
-            formData.append("provider", "sarvam");
+            formData.append("provider", provider);
             const res = await fetch("/api/stt", {
               method: "POST",
               body: formData,
@@ -466,12 +494,22 @@ function listenBrowser(
   return stop;
 }
 
-function announceVoiceProvider(provider: "sarvam" | "browser" | "manual") {
+function announceVoiceProvider(
+  provider: "sarvam" | "bhashini" | "browser" | "manual",
+) {
   window.dispatchEvent(
     new CustomEvent("asha-voice-provider", { detail: provider }),
   );
 }
-export function listen(...args: Parameters<typeof listenSarvam>): ListenHandle {
+export function listen(
+  ...args: [
+    Locale,
+    (text: string) => void,
+    () => void,
+    (reason?: ListenErrorReason) => void,
+    (() => void)?,
+  ]
+): ListenHandle {
   const [locale, onText, onEnd, onError, onProcessing] = args;
   const browser = () => {
     const available = !!(
@@ -498,8 +536,9 @@ export function listen(...args: Parameters<typeof listenSarvam>): ListenHandle {
         fallback();
         return;
       }
-      announceVoiceProvider("sarvam");
-      active = listenSarvam(
+      const selected = config.provider === "bhashini" ? "bhashini" : "sarvam";
+      announceVoiceProvider(selected);
+      active = listenServer(
         locale,
         onText,
         onEnd,
@@ -509,6 +548,7 @@ export function listen(...args: Parameters<typeof listenSarvam>): ListenHandle {
           else onError(reason);
         },
         onProcessing,
+        selected,
       );
     })
     .catch(() => fallback());

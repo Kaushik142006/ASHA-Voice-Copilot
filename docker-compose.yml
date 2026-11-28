@@ -8,6 +8,9 @@ services:
       HOSTNAME: 0.0.0.0
       # Read .env when present; empty providers auto-select Sarvam only when a key exists.
       SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      BHASHINI_USER_ID: ${BHASHINI_USER_ID:-}
+      BHASHINI_ULCA_API_KEY: ${BHASHINI_ULCA_API_KEY:-}
+      BHASHINI_PIPELINE_ID: ${BHASHINI_PIPELINE_ID:-}
       STT_PROVIDER: ${STT_PROVIDER:-}
       LLM_PROVIDER: ${LLM_PROVIDER:-}
       TTS_PROVIDER: ${TTS_PROVIDER:-}

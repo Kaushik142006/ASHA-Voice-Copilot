@@ -80,3 +80,5 @@ Hard acceptance: a public fresh checkout must run with `docker compose up --buil
 
 - 3.6 preparation: `/dev/recordings` records a willing team member locally with four fictional scripts, public-publication permission, a pseudonym, WAV download and SHA-256-linked permission metadata. Removed the old sine-wave fixtures and generator. `recordings:check` correctly reports four missing pairs; task completion awaits the team's human recordings and listening review. Three WAV/script unit tests and TypeScript passed. No synthetic audio is represented as human speech.
 - Scope added by user: 3.8 (optional Bhashini STT), 7.2 (rule verification matrix), 7.5 (record-derived impact panel). Other deferred tasks are unchanged.
+
+- 3.8 implementation: optional Bhashini ASR adapter, server-only discovery/compute credentials, language service selection, validated Dhruva callback, 7.5 s deadline, and browser PCM WAV conversion compatible with Vercel. Real-audio errors no longer fall back to mock transcripts. Nine targeted tests and TypeScript passed; Bhashini live-account and real-microphone verification remain pending.

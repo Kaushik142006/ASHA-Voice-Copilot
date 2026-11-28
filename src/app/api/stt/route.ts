@@ -1,24 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
+import { speechConfiguration } from "@/lib/stt/config";
+import { BhashiniSttAdapter } from "@/lib/stt/bhashini";
 import { rateLimited } from "@/lib/auth/rateLimit";
-import {
-  transcribeWithFallback,
-  MockSttAdapter,
-  SarvamSttAdapter,
-} from "@/lib/stt";
+import { MockSttAdapter, SarvamSttAdapter } from "@/lib/stt";
 
 export const dynamic = "force-dynamic";
 export async function GET() {
-  return NextResponse.json(
-    {
-      configured:
-        !!process.env.SARVAM_API_KEY && process.env.STT_PROVIDER !== "mock",
-      provider:
-        process.env.SARVAM_API_KEY && process.env.STT_PROVIDER !== "mock"
-          ? "sarvam"
-          : "browser",
-    },
-    { headers: { "Cache-Control": "no-store" } },
-  );
+  return NextResponse.json(speechConfiguration(), {
+    headers: { "Cache-Control": "no-store" },
+  });
 }
 export async function POST(req: NextRequest) {
   const limited = await rateLimited(req, "sarvam");
@@ -78,27 +68,35 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(result);
     }
 
-    // Real audio must never get a canned demo transcript: refuse when no real provider is configured.
-    const realProviderConfigured = Boolean(
-      process.env.SARVAM_API_KEY ||
-      process.env.OPENAI_API_KEY ||
-      process.env.WISPR_FLOW_API_KEY,
-    );
-    if (!realProviderConfigured) {
+    if (!["en", "hi", "mr", "kn", "ta"].includes(language))
+      return NextResponse.json(
+        { error: "Unsupported language" },
+        { status: 400 },
+      );
+    if (
+      !(audioBlob instanceof Blob) ||
+      !audioBlob.size ||
+      audioBlob.size > 2_000_000
+    )
+      return NextResponse.json(
+        { error: "Audio must be a nonempty file under 2 MB" },
+        { status: 400 },
+      );
+    const config = speechConfiguration();
+    if (!config.configured)
       return NextResponse.json(
         {
-          error:
-            "No speech-to-text provider is configured. Set SARVAM_API_KEY in .env (see docs/CONFIGURATION.md).",
+          error: "No speech provider configured; use browser speech or typing",
           provider: "none",
         },
         { status: 503 },
       );
-    }
-
-    const result =
-      preferredProvider.toLowerCase() === "sarvam" && process.env.SARVAM_API_KEY
-        ? await new SarvamSttAdapter().transcribe(audioBlob, language)
-        : await transcribeWithFallback(audioBlob, language, preferredProvider);
+    // Server configuration controls real audio. Mock fixtures are never an audio fallback.
+    const adapter =
+      config.provider === "bhashini"
+        ? new BhashiniSttAdapter()
+        : new SarvamSttAdapter();
+    const result = await adapter.transcribe(audioBlob, language);
     console.info("[/api/stt]", {
       provider: result.provider,
       language,
@@ -107,12 +105,13 @@ export async function POST(req: NextRequest) {
     });
     return NextResponse.json(result);
   } catch (error: unknown) {
-    const message =
-      error instanceof Error ? error.message : "STT Processing Failed";
-    console.error("[/api/stt] Error:", message);
+    // Provider bodies can contain credentials or echoed audio; never expose/log them.
     return NextResponse.json(
-      { error: message, provider: "failed" },
-      { status: 500 },
+      {
+        error: "Speech provider unavailable; try browser speech or typing",
+        provider: "failed",
+      },
+      { status: 503 },
     );
   }
 }

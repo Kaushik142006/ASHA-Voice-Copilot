@@ -171,8 +171,8 @@ Severity: 🔴 critical (breaks the demo or loses credibility), 🟠 high, 🟡 
 - [x] **3.5** Extend Kannada and Tamil number words to 0–199 (tens and the "nooru" forms). Ask native speakers to review all four lists and record who reviewed them and when (B18).
 - [ ] **3.6** Replace `public/demo-audio/*.wav` with 4 real, consented, fictional recordings (Hindi urgent, Marathi refer, Kannada normal, code-mixed) (B19).
 - [x] **3.7** Enquiry answers in the question's language: translate the template answer with Sarvam Translate, keeping the numbers from the database, and read it aloud in that language (B21).
-- [ ] **3.8** Add Bhashini as a second speech-to-text provider behind the same adapter (free, Government of India).
-- *Status:* 3.1–3.5 and 3.7 done. 3.5 native-speaker review is still pending (docs/NUMBER_WORDS_REVIEW.md). 3.6 needs real consented recordings from the team. 3.8 Bhashini is not started: it needs Bhashini (ULCA) credentials and server-side WebM→WAV conversion.
+- [x] **3.8** Add Bhashini as a second speech-to-text provider behind the same adapter (free, Government of India).
+- *Status:* 3.1–3.5 and 3.7 done. 3.5 native-speaker review is still pending (docs/NUMBER_WORDS_REVIEW.md). 3.6 needs real consented recordings from the team. 3.8 adapter implemented with browser WAV conversion; ULCA credentials and live verification remain pending.
 - *Done when:* the demo works with Sarvam blocked (browser speech), and 20 scripted test utterances per language extract correctly.
 
 ### Phase 4: Login, roles and security (≈3–4 h) 🔴 (fixes B8, B15, B16)

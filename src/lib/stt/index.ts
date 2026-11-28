@@ -1,7 +1,8 @@
+import { BhashiniSttAdapter, bhashiniConfigured } from "./bhashini";
 import type { SttAdapter, SttResult } from "../adapters";
 
 export interface SttExecutionResult extends SttResult {
-  provider: "mock" | "wispr" | "sarvam" | "whisper";
+  provider: "mock" | "wispr" | "sarvam" | "whisper" | "bhashini";
   latencyMs: number;
   attempts?: Array<{ provider: string; error?: string; latencyMs: number }>;
 }
@@ -308,7 +309,7 @@ export class WhisperSttAdapter implements SttAdapter {
 
 /**
  * Resilient STT Engine with automatic fallback chain:
- * Wispr Flow -> Sarvam AI -> Whisper -> Mock
+ * Configured real providers only; failures never return mock patient text
  */
 export async function transcribeWithFallback(
   audio: Blob | ArrayBuffer,
@@ -326,8 +327,8 @@ export async function transcribeWithFallback(
   if (preferredProvider && preferredProvider !== "mock") {
     order.push(preferredProvider);
   }
-  // Standard fallback order: wispr -> sarvam -> whisper -> mock
-  ["wispr", "sarvam", "whisper", "mock"].forEach((p) => {
+  // Real providers only. The app route uses its selected provider and client fallback.
+  ["sarvam", "bhashini", "wispr", "whisper"].forEach((p) => {
     if (!order.includes(p)) order.push(p);
   });
 
@@ -349,8 +350,8 @@ export async function transcribeWithFallback(
         const res = await adapter.transcribe(audio, language);
         res.attempts = attempts;
         return res;
-      } else if (provider === "mock") {
-        const adapter = new MockSttAdapter();
+      } else if (provider === "bhashini" && bhashiniConfigured()) {
+        const adapter = new BhashiniSttAdapter();
         const res = await adapter.transcribe(audio, language);
         res.attempts = attempts;
         return res;
@@ -365,16 +366,16 @@ export async function transcribeWithFallback(
     }
   }
 
-  // Final fallback to mock if everything failed
-  const fallback = new MockSttAdapter();
-  const res = await fallback.transcribe(audio, language);
-  res.attempts = attempts;
-  return res;
+  throw new Error(
+    "All configured speech providers failed; use browser speech or typing",
+  );
 }
 
 export function createSttAdapter(): SttAdapter {
   const provider = (process.env.STT_PROVIDER || "mock").toLowerCase();
   switch (provider) {
+    case "bhashini":
+      return new BhashiniSttAdapter();
     case "wispr":
       return new WisprFlowSttAdapter();
     case "sarvam":
