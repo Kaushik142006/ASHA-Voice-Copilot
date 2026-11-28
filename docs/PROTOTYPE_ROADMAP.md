@@ -193,6 +193,7 @@ Severity: 🔴 critical (breaks the demo or loses credibility), 🟠 high, 🟡 
 - [ ] **5.4** Acknowledge from the notification link, and show the ASHA "ANM acknowledged at hh:mm" live.
 - [ ] **5.5** Keep the SMS/IVR adapter interface with a clearly labelled "planned: Exotel/Gupshup, needs DLT" stub.
 - *Done when:* an urgent visit sends a Telegram message within 5 s, and an alert left alone escalates on schedule.
+- *Status:* code done (sender, delivery status on the alert, Settings channel, `?alert=` deep link, unit tests). Live send not yet verified: needs a bot token and chat id in `.env`.
 
 ### Phase 6: Interface polish and consistency (≈3–4 h) 🟡 (fixes B17, B24)
 - [ ] **6.1** Split `FieldWorkspace.tsx` into a `useVisitFlow` hook plus step components (identity, capture, review, result, history). Behaviour must not change; the existing tests must pass unchanged.

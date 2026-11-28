@@ -6,6 +6,7 @@ import {
   SettingsSchema,
 } from "@/lib/db/repository";
 import { sessionFrom } from "@/lib/auth/session";
+import { telegramConfig } from "@/lib/notify/telegram";
 
 export const dynamic = "force-dynamic";
 
@@ -45,6 +46,7 @@ export async function GET(req: NextRequest) {
     const data = await getRepository().snapshot();
     return NextResponse.json({
       settings: data.settings.find((s) => s.profile_id === session.sub) ?? null,
+      telegramConfigured: telegramConfig() !== null,
     });
   } catch (e) {
     return fail(e);

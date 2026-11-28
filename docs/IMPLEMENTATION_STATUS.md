@@ -17,7 +17,7 @@ The earlier in-progress Sarvam transport is preserved at local branch `codex/sar
 
 - Supabase project and server-side credentials: awaiting user setup; no values should be pasted into chat.
 - Hosting target: Vercel, confirmed by the user; project setup pending.
-- Telegram bot/chat setup: not configured or tested.
+- Telegram (5.2): code done and unit-tested; bot token/chat id not configured, so no live send verified yet.
 - Clinician verification and native-speaker review: cannot be fabricated or marked complete by automated tests.
 - Human voice recordings with consent: not supplied; generated audio must be labelled synthetic.
 - Sarvam credits are finite; no claim of permanently free inference will be made.

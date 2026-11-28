@@ -34,9 +34,21 @@ export default function AlertsInboxPage() {
     }
   };
 
+  // Deep link from the Telegram message: /anm/alerts?alert=<id> opens that case.
+  const [deepLink] = useState(() =>
+    typeof window === "undefined"
+      ? null
+      : new URLSearchParams(window.location.search).get("alert"),
+  );
   useEffect(() => {
     loadAlerts();
   }, []);
+  useEffect(() => {
+    if (!deepLink || selectedAlert) return;
+    const target = alerts.find((a) => a.id === deepLink);
+    if (target) setSelectedAlert(target);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [alerts, deepLink]);
   useLiveRecords(loadAlerts);
 
   const filteredAlerts = alerts.filter((a) => {

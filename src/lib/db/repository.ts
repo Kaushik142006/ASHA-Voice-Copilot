@@ -58,8 +58,15 @@ export interface Repository {
   confirm(visit: Visit): Promise<ConfirmResult>;
   updateAlert(id: string, action: AlertAction, actor: string): Promise<Alert>;
   saveSettings(settings: Settings): Promise<Settings>;
+  recordDelivery(id: string, delivery: Delivery): Promise<void>;
   reset(): Promise<void>;
 }
+/** Outcome of sending an alert notification (Telegram), stored on the alert. */
+export type Delivery = {
+  status: "sent" | "failed";
+  messageId?: string;
+  error?: string;
+};
 const state = globalThis as typeof globalThis & { __ashaSettings?: Settings[] };
 const defaultSettings = (id: string): Settings => ({
   profile_id: id,
@@ -231,6 +238,15 @@ export class MemoryRepository implements Repository {
     ];
     return structuredClone(settings);
   }
+  async recordDelivery(id: string, d: Delivery) {
+    const alert = mockStore.alerts.find((a) => a.id === id);
+    if (!alert) throw new RepositoryError("Alert not found", 404);
+    alert.delivery_status = d.status;
+    alert.delivery_attempted_at = new Date().toISOString();
+    alert.delivery_message_id = d.messageId ?? null;
+    alert.delivery_error = d.error ?? null;
+    mockStore.notifyListeners();
+  }
   async reset() {
     mockStore.auditLogs = [];
     state.__ashaSettings = undefined;
@@ -317,6 +333,19 @@ export class SupabaseRepository implements Repository {
       .single();
     if (error) throw new RepositoryError("Database could not save settings");
     return SettingsSchema.parse(data);
+  }
+  async recordDelivery(id: string, d: Delivery): Promise<void> {
+    const { error } = await this.client
+      .from("alerts")
+      .update({
+        delivery_status: d.status,
+        delivery_attempted_at: new Date().toISOString(),
+        delivery_message_id: d.messageId ?? null,
+        delivery_error: d.error ?? null,
+      })
+      .eq("id", id);
+    if (error)
+      throw new RepositoryError("Database could not record alert delivery");
   }
   async reset(): Promise<void> {
     throw new RepositoryError(

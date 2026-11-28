@@ -171,8 +171,29 @@ export function CaseDetailDrawer({
               {alert.patient_name}
             </h2>
             <p className="text-xs text-gray-500 mt-0.5">
-              वय {alert.patient_age} वर्षे · {alert.village_name} · ASHA{" "}
+              Age {alert.patient_age} · {alert.village_name} · ASHA{" "}
               {alert.asha_name}
+            </p>
+            <p className="text-[11px] mt-1 font-semibold">
+              {alert.delivery_status === "sent" ? (
+                <span className="text-green-700">
+                  Telegram sent
+                  {alert.delivery_attempted_at
+                    ? ` at ${new Date(alert.delivery_attempted_at).toLocaleTimeString()}`
+                    : ""}
+                </span>
+              ) : alert.delivery_status === "failed" ? (
+                <span className="text-red-700">
+                  Telegram not delivered
+                  {alert.delivery_error ? `: ${alert.delivery_error}` : ""}
+                </span>
+              ) : alert.delivery_status === "pending" ? (
+                <span className="text-amber-700">Telegram sending…</span>
+              ) : (
+                <span className="text-gray-500">
+                  Dashboard only (no message sent)
+                </span>
+              )}
             </p>
           </div>
           <button
@@ -196,7 +217,10 @@ export function CaseDetailDrawer({
                     Demo escalation timer
                   </span>
                   <span className="text-xs text-red-700">
-                    No automatic call or SMS is sent
+                    No call or SMS is sent
+                    {alert.delivery_status === "sent"
+                      ? " · Telegram message sent"
+                      : ""}
                   </span>
                 </div>
               </div>

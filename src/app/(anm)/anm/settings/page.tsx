@@ -15,6 +15,7 @@ type Editable = Pick<
 export default function AnmSettingsPage() {
   const [form, setForm] = useState<Editable | null>(null);
   const [savedAt, setSavedAt] = useState<string | null>(null);
+  const [telegramReady, setTelegramReady] = useState(false);
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">(
     "idle",
   );
@@ -23,7 +24,8 @@ export default function AnmSettingsPage() {
   useEffect(() => {
     fetch("/api/anm/settings", { cache: "no-store" })
       .then((r) => r.json())
-      .then((d: { settings: Settings | null }) => {
+      .then((d: { settings: Settings | null; telegramConfigured?: boolean }) => {
+        setTelegramReady(!!d.telegramConfigured);
         const s = d.settings;
         setForm({
           urgent_escalation_minutes: s?.urgent_escalation_minutes ?? 10,
@@ -125,7 +127,11 @@ export default function AnmSettingsPage() {
               </Row>
               <Row
                 title="Notification channel"
-                note="Telegram delivery is planned (Phase 5). Until then alerts appear on this dashboard only."
+                note={
+                  telegramReady
+                    ? "Telegram: new Refer and Urgent alerts are also sent to the ANM's Telegram chat. Delivery status shows on each case."
+                    : "Telegram is not configured on the server (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID). Alerts appear on this dashboard only."
+                }
               >
                 <select
                   value={form.notification_channel}
@@ -138,7 +144,9 @@ export default function AnmSettingsPage() {
                   className="bg-gray-50 border border-gray-200 text-teal-900 font-bold px-3 py-1.5 rounded-xl"
                 >
                   <option value="none">Dashboard only</option>
-                  <option value="telegram">Telegram (planned)</option>
+                  <option value="telegram" disabled={!telegramReady}>
+                    Telegram{telegramReady ? "" : " (not configured)"}
+                  </option>
                 </select>
               </Row>
               <div className="flex items-center gap-3 pt-2">

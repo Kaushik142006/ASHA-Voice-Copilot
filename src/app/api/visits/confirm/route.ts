@@ -5,6 +5,7 @@ import { enrichAlerts } from "@/lib/db/views";
 import { realtimeHub } from "@/lib/realtime/hub";
 import { type Visit } from "@/lib/db/schema";
 import { sessionFrom } from "@/lib/auth/session";
+import { alertMessage, sendTelegram, telegramConfig } from "@/lib/notify/telegram";
 import { z } from "zod";
 import { ExtractedFieldsSchema } from "@/lib/llm/schema";
 const ConfirmBody = z.object({
@@ -94,17 +95,45 @@ export async function POST(req: NextRequest) {
       synced_at: now,
     };
     const result = await repo.confirm(visit);
-    const alert = result.alert
+    let alert = result.alert
       ? (enrichAlerts(await repo.snapshot()).find(
           (a) => a.id === result.alert!.id,
         ) ?? null)
       : null;
+    // Telegram: only for a newly created alert whose ANM chose Telegram ("pending").
+    // A retry of the same visit never sends a second message.
+    if (result.created && alert?.delivery_status === "pending") {
+      const cfg = telegramConfig();
+      const delivery = cfg
+        ? await sendTelegram(
+            alertMessage(alert, cfg.baseUrl ?? req.nextUrl.origin),
+            cfg,
+          )
+        : ({
+            status: "failed",
+            error: "Telegram is not configured on the server",
+          } as const);
+      try {
+        await repo.recordDelivery(alert.id, {
+          status: delivery.status,
+          messageId: delivery.status === "sent" ? delivery.messageId : undefined,
+          error: delivery.status === "failed" ? delivery.error : undefined,
+        });
+        alert = {
+          ...alert,
+          delivery_status: delivery.status,
+          delivery_error: delivery.status === "failed" ? delivery.error : null,
+        };
+      } catch {
+        // The visit and alert are saved; a failed status write leaves "pending", which is honest.
+      }
+    }
     if (result.created) realtimeHub.publish("VISIT_CONFIRMED");
     return NextResponse.json({
       success: true,
       created: result.created,
       storage: repo.mode,
-      notification_status: result.alert?.delivery_status ?? "not_configured",
+      notification_status: alert?.delivery_status ?? "not_configured",
       assessment_incomplete: result.visit.assessment_incomplete,
       visit: result.visit,
       alert,

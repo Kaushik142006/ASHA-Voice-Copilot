@@ -112,3 +112,20 @@ Every page and API needs a sign-in. `/login` lists the fictional identities: the
 - `/anm/*`, `/api/anm/*` and `/api/query` need a supervisor sign-in. `/api/dev/reset` needs the administrator, and it only works in keyless memory mode.
 - Sarvam-spending routes allow `RATE_LIMIT_PER_MINUTE` (default 30) requests per minute per user. The counter lives in server memory, so on Vercel each warm instance counts separately.
 - Sessions are signed with `SESSION_SECRET`. If unset, the secret is derived from the server-only Supabase key; with neither (keyless Docker) a fixed local value is used. On Vercel, set `SESSION_SECRET` to a long random value, for example `openssl rand -base64 32`.
+
+## Telegram alerts (optional)
+
+New **Refer** and **Urgent** alerts are sent to the ANM's Telegram when the ANM picks
+"Telegram" as the notification channel in Settings. Delivery status (sent / failed with
+reason) is stored on the alert and shown on the case. Without the variables below the
+option is disabled and alerts appear on the dashboard only.
+
+1. In Telegram, open @BotFather, send `/newbot`, and keep the token it gives you.
+2. Send any message to your new bot from the ANM's Telegram account.
+3. Put `TELEGRAM_BOT_TOKEN` in `.env` (hidden input, never paste it into chat), then find
+   the chat id: `curl -s "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/getUpdates"` and
+   read `message.chat.id`. Set it as `TELEGRAM_CHAT_ID`.
+4. Optionally set `APP_BASE_URL` so the message links to the case (`/anm/alerts?alert=<id>`).
+
+The message holds only what the ANM needs to act on (name, village, readings, reasons, ASHA)
+and is marked as fictional demo data. Production would use SMS/IVR (needs TRAI DLT registration).
