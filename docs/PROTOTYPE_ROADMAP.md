@@ -188,12 +188,12 @@ Severity: 🔴 critical (breaks the demo or loses credibility), 🟠 high, 🟡 
 - [ ] **5.1** An escalation job (Supabase `pg_cron` or a scheduled Edge Function, every minute):
   - if an alert is still `new` after the ANM's escalation minutes, set `escalated`, notify the medical officer, and write the audit log;
   - the countdown in `CaseDetailDrawer` shows "Escalated to MO" when it reaches zero (B9).
-- [ ] **5.2** A `NotifyAdapter` implementation for the **Telegram Bot API**, which is free: urgent alerts go to the ANM's Telegram with patient, village, readings, reasons and a deep link to the case. Delivery status is stored on the alert.
+- [x] **5.2** A `NotifyAdapter` implementation for the **Telegram Bot API**, which is free: urgent alerts go to the ANM's Telegram with patient, village, readings, reasons and a deep link to the case. Delivery status is stored on the alert.
 - [ ] **5.3** Fix the notification text: no "undefined", no hard-coded phone or name; use the ANM from the database (B14).
 - [ ] **5.4** Acknowledge from the notification link, and show the ASHA "ANM acknowledged at hh:mm" live.
 - [ ] **5.5** Keep the SMS/IVR adapter interface with a clearly labelled "planned: Exotel/Gupshup, needs DLT" stub.
 - *Done when:* an urgent visit sends a Telegram message within 5 s, and an alert left alone escalates on schedule.
-- *Status:* code done (sender, delivery status on the alert, Settings channel, `?alert=` deep link, unit tests). Live send not yet verified: needs a bot token and chat id in `.env`.
+- *Status:* code done (sender, delivery status on the alert, Settings channel, `?alert=` deep link, unit tests). Verified live 2026-11-28: an urgent visit sent a Telegram message in 3.5 s (dev server, Supabase); status `sent` and message id stored on the alert. Escalation timing is 5.1.
 
 ### Phase 6: Interface polish and consistency (≈3–4 h) 🟡 (fixes B17, B24)
 - [ ] **6.1** Split `FieldWorkspace.tsx` into a `useVisitFlow` hook plus step components (identity, capture, review, result, history). Behaviour must not change; the existing tests must pass unchanged.

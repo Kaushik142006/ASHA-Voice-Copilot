@@ -811,7 +811,7 @@ const INTEGRATIONS: {
     status: "Demo",
     note: "Fictional seed; no login yet",
   },
-  { name: "Telegram alerts to ANM", status: "Planned", note: "Not sent today" },
+  { name: "Telegram alerts to ANM", status: "Live", note: "When the bot is configured and the ANM picks Telegram" },
   { name: "SMS / WhatsApp / IVR", status: "Planned", note: "Not implemented" },
   {
     name: "Wispr Flow, Whisper, Claude",
