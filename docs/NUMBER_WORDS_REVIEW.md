@@ -16,9 +16,9 @@ step (the ASHA confirms every number) as the safeguard.
 
 1. Generate the full list:
    ```bash
-   pnpm exec vite-node -e 'import("./src/lib/field/numbers.ts").then(m=>{for(const [w,v] of m.KANNADA_NUMBERS)console.log(v,w)})'
+   pnpm exec vite-node scripts/print-number-words.ts kn
    ```
-   (use `TAMIL_NUMBERS` for Tamil).
+   (use `ta` for Tamil).
 2. Mark any word that is wrong or that people don't say, and add the common spoken variants.
 3. Fill in the table above with your name, the date and the changes. Don't mark a row reviewed unless a native speaker checked it.
 
