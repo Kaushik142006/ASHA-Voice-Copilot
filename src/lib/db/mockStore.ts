@@ -18,6 +18,7 @@ export interface EnrichedAlert extends Alert {
   language?: string;
   confirmed_at?: string;
   negative_symptoms?: string[];
+  other_complaints?: string[];
   reading_sources?: Record<string, string>;
   assessment_incomplete?: boolean;
 }

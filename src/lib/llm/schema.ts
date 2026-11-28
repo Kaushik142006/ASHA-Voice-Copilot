@@ -32,6 +32,12 @@ export const ExtractedFieldsSchema = z.object({
   symptoms: z.array(z.string()).default([]),
   negative_symptoms: z.array(z.string()).optional(),
   uncertain_symptoms: z.array(z.string()).optional(),
+  /** Stored form: "English label (her words)". */
+  other_complaints: z.array(z.string().max(200)).max(12).optional(),
+  /** Extractor output: complaints outside the danger-sign list. */
+  complaints: z
+    .array(z.object({ en: z.string(), said: z.string() }))
+    .optional(),
   reading_sources: z
     .record(z.string(), z.enum(["today", "mcp_card"]))
     .optional(),

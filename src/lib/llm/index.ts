@@ -299,10 +299,23 @@ function buildExtractionResponse(
       negative_symptoms: Array.isArray(parsed.negative_symptoms)
         ? parsed.negative_symptoms.filter((x) => typeof x === "string")
         : [],
-      notes:
-        Array.isArray(parsed.other_complaints) && parsed.other_complaints.length
-          ? `Other complaints: ${parsed.other_complaints.join(", ")}`
-          : null,
+      complaints: Array.isArray(parsed.other_complaints)
+        ? parsed.other_complaints
+            .map((c) =>
+              typeof c === "string"
+                ? { en: c, said: c }
+                : c && typeof c === "object"
+                  ? {
+                      en: String((c as { en?: unknown }).en ?? "").trim(),
+                      said: String((c as { said?: unknown }).said ?? "").trim(),
+                    }
+                  : null,
+            )
+            .filter(
+              (c): c is { en: string; said: string } => !!c && !!(c.en || c.said),
+            )
+            .slice(0, 8)
+        : [],
       fetal_movement: parsed.fetal_movement ?? null,
       out_of_range_flags: Array.isArray(parsed.out_of_range_flags)
         ? parsed.out_of_range_flags
@@ -367,7 +380,7 @@ Instead of calling a tool, respond ONLY with a single valid JSON object (no mark
   "weight": number | null,
   "symptoms": string[],
   "negative_symptoms": string[],
-  "other_complaints": string[],
+  "other_complaints": [{ "en": string, "said": string }],
   "fetal_movement": "reduced" | "normal" | "absent" | null,
   "confidence": Record<string, number>,
   "out_of_range_flags": string[]

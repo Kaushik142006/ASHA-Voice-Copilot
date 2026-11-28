@@ -2,6 +2,7 @@
 
 ## Clinical
 - A prototype for fictional visits, not for clinical use. Thresholds and symptom rules (`src/lib/risk/thresholds.ts`) need clinician verification against current MoHFW/PMSMA guidance.
+- "Other complaints" (anything outside the 8 danger signs, e.g. abdominal pain or fever) are recorded for the ANM but do not affect the flag. Severe abdominal pain and high fever may need their own rules after clinician review.
 - Isolated severe headache, blurred vision, bleeding and reduced fetal movement are treated as Urgent. Swelling on its own marks the assessment incomplete; no "safe" conclusion is ever shown.
 - Values outside the accepted range are kept on the device as unverified with a remeasure notice. The server refuses them.
 

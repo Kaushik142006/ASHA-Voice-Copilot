@@ -329,6 +329,12 @@ export function CaseDetailDrawer({
               BP {alert.bp_systolic ?? "—"}/{alert.bp_diastolic ?? "—"} · Hb{" "}
               {alert.hemoglobin ?? "—"} g/dL · Gestation{" "}
               {alert.gestation_months ?? "—"} months.
+              {alert.other_complaints?.length ? (
+                <p>
+                  Other complaints (not used by the rules):{" "}
+                  {alert.other_complaints.join(", ")}
+                </p>
+              ) : null}
               {alert.negative_symptoms?.length ? (
                 <p>
                   Reported absent:{" "}

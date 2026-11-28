@@ -21,6 +21,11 @@ export function toStructured(input: VisitInput) {
     uncertain_symptoms: Object.entries(input.symptoms)
       .filter(([, v]) => v === "uncertain")
       .map(([k]) => k),
+    other_complaints: (input.complaints ?? []).map((c) =>
+      c.en && c.en.toLowerCase() !== c.said.toLowerCase()
+        ? `${c.en} (${c.said})`
+        : c.said || c.en,
+    ),
     reading_sources: input.sources,
     unclear_fields: input.unclear,
     out_of_range_flags: [],

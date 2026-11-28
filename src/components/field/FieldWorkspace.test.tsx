@@ -238,3 +238,16 @@ it("asks yes/no for an uncertain danger sign and blocks confirmation until answe
   ].at(-1)!;
   expect(save.disabled).toBe(false);
 });
+
+it("keeps a problem that is not on the danger-sign list instead of saying 'not understood'", async () => {
+  await startVoiceVisit();
+  await answer("सातवा महिना, BP 118 बाय 76, हिमोग्लोबिन 11.5");
+  expect(spoken.at(-1)?.text).toContain("काही त्रास आहे का");
+  await answer("उनको हल्के से पेट में दर्द है");
+  // No re-ask: straight to review, with her words kept and read back.
+  expect(spoken.at(-1)?.text).not.toContain("समजले नाही");
+  expect(host.querySelector(".field-complaints")?.textContent).toContain(
+    "पेट में दर्द",
+  );
+  expect(spoken.at(-1)?.text).toContain("पेट में दर्द");
+});

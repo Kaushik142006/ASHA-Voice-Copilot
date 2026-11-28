@@ -67,6 +67,7 @@ import {
   outOfRangeNumber,
   isNotMeasured,
   isNoneReply,
+  addComplaints,
   confirmationReply,
   listen,
   speak,
@@ -648,8 +649,23 @@ export default function FieldWorkspace() {
             Object.keys(next.symptoms).some(
               (k) =>
                 next.symptoms[k as Symptom] !== before.symptoms[k as Symptom],
-            );
-          if (!understood && symptomTries++ < 1) return askSymptoms(true);
+            ) ||
+            (next.complaints?.length ?? 0) > (before.complaints?.length ?? 0);
+          if (!understood) {
+            // A one-word mumble gets one more try. Anything longer is a problem she described:
+            // keep her words for the ANM instead of saying "not understood".
+            const words = text.trim().split(/\s+/).filter(Boolean).length;
+            if (words < 2 && symptomTries++ < 1) return askSymptoms(true);
+            if (words > 0) {
+              working = {
+                ...working,
+                complaints: addComplaints(working.complaints, [
+                  { said: text.trim(), en: "" },
+                ]),
+              };
+              commit();
+            }
+          }
           askDanger(uncertainDangerSymptoms(working));
         },
       );
@@ -1588,6 +1604,35 @@ export default function FieldWorkspace() {
                           </div>
                         ))}
                       </div>
+                      {(draft.input.complaints?.length ?? 0) > 0 && (
+                        <div className="field-review-symptoms field-complaints">
+                          <h2>{t("otherComplaints")}</h2>
+                          <p className="field-muted">{t("otherComplaintsHint")}</p>
+                          {draft.input.complaints!.map((c, i) => (
+                            <div key={`${c.said}-${i}`}>
+                              <span>
+                                {c.said}
+                                {c.en && locale !== "en" ? (
+                                  <small> · {c.en}</small>
+                                ) : null}
+                              </span>
+                              <button
+                                className="field-text-button"
+                                aria-label={`${t("remove")}: ${c.said}`}
+                                onClick={() =>
+                                  patchInput({
+                                    complaints: draft.input.complaints!.filter(
+                                      (_, j) => j !== i,
+                                    ),
+                                  })
+                                }
+                              >
+                                {t("remove")}
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                       {risk?.incomplete && (
                         <div className="field-info">
                           <AlertTriangle size={19} />

@@ -1,6 +1,7 @@
 import { pcmWav } from "@/lib/demo/recordings";
 import {
   SYMPTOMS,
+  type Complaint,
   type Field,
   type Locale,
   type Presence,
@@ -862,6 +863,44 @@ export function isNoneReply(text: string) {
   );
 }
 
+const DANGER_HINTS: [Symptom, RegExp][] = [
+  ["bleeding", /bleed|haemorrh|hemorrh|blood loss|spotting|रक्तस्राव|ರಕ್ತಸ್ರಾವ|ரத்தப்போக்கு|இரத்தப்போக்கு/i],
+  ["convulsions", /convuls|seizure|\bfits?\b|eclamp|झटके|आकडी|ಸೆಳೆತ|வலிப்பு/i],
+  ["unconsciousness", /unconscious|faint|passed out|बेहोश|बेशुद्ध|ಪ್ರಜ್ಞೆ|மயக்கம்/i],
+  ["severe_headache", /(severe|bad|intense|strong|terrible)\s+headache|headache.*(severe|bad)/i],
+  ["blurred_vision", /blur|vision|seeing|dim sight|धुंधला|अंधुक|ಮಸುಕ|மங்கல/i],
+  ["face_hands_swelling", /swell\w*\s+(of\s+)?(the\s+)?(face|hands?)|(face|hands?)\s+swell|puffy face/i],
+  ["feet_swelling", /swell\w*\s+(of\s+)?(the\s+)?(feet|foot|legs?|ankles?)|(feet|foot|legs?|ankles?)\s+swell/i],
+  ["reduced_fetal_movement", /(fetal|foetal|baby)\s+(movement|moving|kicks?)|not moving|moving less/i],
+];
+/** The danger sign a free-text complaint describes, if any. */
+export function dangerSignFor(text: string): Symptom | null {
+  for (const [sign, re] of DANGER_HINTS) if (re.test(text)) return sign;
+  return null;
+}
+
+/** Add complaints, skipping ones already recorded (same English label or same words). */
+export function addComplaints(
+  existing: Complaint[] | undefined,
+  added: Complaint[],
+): Complaint[] {
+  const out = [...(existing ?? [])];
+  const key = (s: string) => s.trim().toLowerCase();
+  for (const c of added) {
+    const said = c.said.trim().slice(0, 120);
+    const en = c.en.trim().slice(0, 80);
+    if (!said && !en) continue;
+    if (
+      out.some(
+        (o) => (en && key(o.en) === key(en)) || (said && key(o.said) === key(said)),
+      )
+    )
+      continue;
+    out.push({ said: said || en, en });
+  }
+  return out.slice(0, 8);
+}
+
 export function isNotMeasured(text: string) {
   return /^(?:not measured|not available|मोजलं नाही|मोजले नाही|नहीं मापा|मापा नहीं|ಅಳೆದಿಲ್ಲ|ಅಳತೆ ಮಾಡಿಲ್ಲ|அளவிடவில்லை)[.!?।]*$/i.test(
     text.trim(),
@@ -956,6 +995,7 @@ export interface ServerFields {
   hemoglobin?: number | null;
   symptoms?: string[];
   negative_symptoms?: string[];
+  complaints?: { en: string; said: string }[];
   fetal_movement?: "reduced" | "normal" | "absent" | null;
 }
 
@@ -1014,9 +1054,13 @@ export function reconcileServerFields(
 
   const utteranceSymptoms = extractReadings(text).patch.symptoms ?? {};
   const serverPresent = new Set<Symptom>();
+  // A "symptom" outside the danger-sign list (fever, vomiting) is kept as a complaint, not dropped.
+  const offList: Complaint[] = [];
   for (const raw of f.symptoms || []) {
     const mapped = SERVER_SYMPTOM_MAP[raw];
     if (mapped && SYMPTOMS.includes(mapped)) serverPresent.add(mapped);
+    else if (typeof raw === "string" && raw.trim())
+      offList.push({ en: raw.replace(/_/g, " ").trim(), said: "" });
   }
   if (f.fetal_movement === "reduced" || f.fetal_movement === "absent")
     serverPresent.add("reduced_fetal_movement");
@@ -1027,6 +1071,19 @@ export function reconcileServerFields(
       utteranceSymptoms[symptom] === "uncertain"
         ? "uncertain"
         : "present";
+  }
+  const complaints = [...(f.complaints ?? []), ...offList];
+  if (complaints.length) {
+    // Safety net: a "complaint" that reads like a danger sign is never filed away as a note.
+    // It becomes an uncertain danger sign, which the ASHA must answer yes/no before saving.
+    const plain: Complaint[] = [];
+    for (const c of complaints) {
+      const sign = dangerSignFor(`${c.en} ${c.said}`);
+      if (sign) {
+        if (next.symptoms[sign] !== "present") next.symptoms[sign] = "uncertain";
+      } else plain.push(c);
+    }
+    if (plain.length) next.complaints = addComplaints(next.complaints, plain);
   }
   // Denied by the server ("no bleeding"): recorded as absent only if nothing local disagrees.
   for (const raw of f.negative_symptoms || []) {

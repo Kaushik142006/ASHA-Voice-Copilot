@@ -33,8 +33,19 @@ export interface VisitInput {
   hb: number | null;
   sources: Record<Field, Source>;
   symptoms: Partial<Record<Symptom, Presence>>;
+  /**
+   * Problems she mentioned that are not on the danger-sign list ("पेट में हल्का दर्द").
+   * Kept for the ANM in her words plus an English label; never used by the risk rules.
+   */
+  complaints?: Complaint[];
   transcript: string;
   unclear: Field[];
+}
+export interface Complaint {
+  /** As she said it, in the visit language. */
+  said: string;
+  /** Short English label for the ANM; empty when no extractor was available. */
+  en: string;
 }
 export interface RiskResult {
   level: Level;

@@ -185,7 +185,8 @@ export function readbackSpeech(
   input: Pick<
     VisitInput,
     "gestation" | "systolic" | "diastolic" | "hb" | "symptoms"
-  >,
+  > &
+    Partial<Pick<VisitInput, "complaints">>,
   symptomLabel: (key: string) => string,
   withQuestion = true,
 ): string {
@@ -206,7 +207,11 @@ export function readbackSpeech(
       .map(([k]) =>
         locale === "en" ? symptomLabel(k).toLowerCase() : symptomLabel(k),
       );
-  const present = by("present");
+  // Other problems she described are read back in her own words.
+  const present = [
+    ...by("present"),
+    ...(input.complaints ?? []).map((c) => c.said),
+  ];
   const absent = by("absent");
   const unsure = by("uncertain");
   if (present.length) parts.push(t.has(joinList(present, locale)));

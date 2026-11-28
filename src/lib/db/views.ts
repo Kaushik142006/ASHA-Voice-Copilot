@@ -43,6 +43,7 @@ export function enrichAlerts(data: Snapshot): EnrichedAlert[] {
         language: visit?.language,
         confirmed_at: visit?.confirmed_at ?? undefined,
         negative_symptoms: visit?.structured.negative_symptoms ?? [],
+        other_complaints: visit?.structured.other_complaints ?? [],
         reading_sources: visit?.structured.reading_sources,
         assessment_incomplete: visit?.assessment_incomplete,
       };

@@ -34,7 +34,12 @@ RULES:
      "खून नहीं आया" / "khoon nahi aaya" / "bleeding nahi hai" / "रक्तस्राव नाही" / "ರಕ್ತಸ್ರಾವ ಇಲ್ಲ" / "ரத்தப்போக்கு இல்லை" / "no bleeding" -> negative_symptoms: ["bleeding"], NOT in symptoms.
      Example: "सिर में तेज दर्द है, खून नहीं आया" -> symptoms: ["severe_headache"], negative_symptoms: ["bleeding"].
    - A general "no problem" / "nothing" / "कोई तकलीफ़ नहीं" answer means both lists stay empty. Never invent a sign that was not mentioned.
-   - Other complaints that are not on the list (fever, vomiting, pain) go into "other_complaints" in the speaker's meaning, in English.
+   - ANY other problem she mentions that is not one of these keys (stomach pain, fever, vomiting, weakness, burning urine, cough...)
+     goes into "other_complaints" as {"en": short English label, "said": her own words for it, in her language and script}.
+     Example: "उनको हल्का सा पेट में दर्द है" -> other_complaints: [{"en": "mild abdominal pain", "said": "हल्का सा पेट में दर्द"}].
+     Never drop a complaint because it is not on the list, and never force it into a danger-sign key.
+   - Check the danger-sign keys FIRST. Severe/strong headache ("ತಲೆನೋವು ಜೋರಾಗಿದೆ", "सिर में तेज दर्द") is ALWAYS "severe_headache", never an other_complaint.
+   - Denials count in every language: "கால் வீக்கம் இல்லை" -> negative_symptoms: ["feet_swelling"]; "ರಕ್ತಸ್ರಾವ ಇಲ್ಲ" -> negative_symptoms: ["bleeding"].
 7. Context: if the QUESTION the ASHA was asked is given, read short answers against it
    ("120 80" after "tell BP" is BP 120/80; "no" after "any problem?" means no symptoms; "seven" after "month of pregnancy" is 7).
 

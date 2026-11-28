@@ -32,6 +32,8 @@ export const StructuredVisitSchema = z.object({
   symptoms: z.array(z.string()).default([]),
   negative_symptoms: z.array(z.string()).optional(),
   uncertain_symptoms: z.array(z.string()).optional(),
+  /** Problems outside the danger-sign list, as said (with an English label). Not used by the rules. */
+  other_complaints: z.array(z.string().max(200)).max(12).optional(),
   reading_sources: z
     .record(z.string(), z.enum(["today", "mcp_card"]))
     .optional(),

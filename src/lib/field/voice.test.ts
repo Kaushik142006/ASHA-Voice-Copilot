@@ -6,6 +6,8 @@ import {
   reconcileServerFields,
   answerForField,
   assignUnlabelled,
+  addComplaints,
+  dangerSignFor,
   isNoneReply,
   questionHint,
 } from "./voice";
@@ -358,4 +360,66 @@ describe("all-at-once voice answers", () => {
     expect(next.symptoms.bleeding).toBe("absent");
     expect(next.symptoms.severe_headache).toBe("present");
   });
+});
+
+describe("other complaints", () => {
+  it("adds the extractor's complaints once, in her words with an English label", () => {
+    const current = emptyInput("p1");
+    const text = "उनको हल्का सा पेट में दर्द है";
+    const local = mergeTranscript(current, text, "symptoms");
+    const complaint = { en: "mild abdominal pain", said: "हल्का सा पेट में दर्द" };
+    const next = reconcileServerFields(
+      current,
+      local,
+      text,
+      { complaints: [complaint] },
+      "symptoms",
+    );
+    expect(next.complaints).toEqual([complaint]);
+    expect(addComplaints(next.complaints, [complaint])).toHaveLength(1);
+    // Never a danger sign, never a risk change.
+    expect(Object.keys(next.symptoms)).toEqual([]);
+    expect(evaluateVisit(next).level).toBe(evaluateVisit(current).level);
+    expect(toStructured(next).other_complaints).toEqual([
+      "mild abdominal pain (हल्का सा पेट में दर्द)",
+    ]);
+  });
+});
+
+describe("danger-sign safety net for complaints", () => {
+  it("turns a danger-sounding complaint into an uncertain danger sign, not a note", () => {
+    const current = emptyInput("p1");
+    const text = "ತಲೆನೋವು ಜೋರಾಗಿದೆ, ಸ್ವಲ್ಪ ವಾಂತಿ";
+    const next = reconcileServerFields(
+      current,
+      mergeTranscript(current, text, "symptoms"),
+      text,
+      {
+        complaints: [
+          { en: "severe headache", said: "ತಲೆನೋವು ಜೋರಾಗಿದೆ" },
+          { en: "vomiting", said: "ಸ್ವಲ್ಪ ವಾಂತಿ" },
+        ],
+      },
+      "symptoms",
+    );
+    expect(next.symptoms.severe_headache).toBe("uncertain");
+    expect(next.complaints?.map((c) => c.en)).toEqual(["vomiting"]);
+  });
+  it("leaves ordinary complaints alone", () => {
+    for (const t of ["mild abdominal pain", "fever", "vomiting", "mild headache", "back pain"])
+      expect(dangerSignFor(t), t).toBeNull();
+  });
+});
+
+it("keeps an off-list 'symptom' from the server as a complaint", () => {
+  const current = emptyInput("p1");
+  const text = "காய்ச்சல் இருக்கு";
+  const next = reconcileServerFields(
+    current,
+    mergeTranscript(current, text, "symptoms"),
+    text,
+    { symptoms: ["fever"], complaints: [{ en: "fever", said: "காய்ச்சல் இருக்கு" }] },
+    "symptoms",
+  );
+  expect(next.complaints).toEqual([{ en: "fever", said: "காய்ச்சல் இருக்கு" }]);
 });

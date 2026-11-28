@@ -40,7 +40,7 @@ Risk levels **always** come from the rule engine in `src/lib/risk/`. AI services
 
 **ASHA (field) side, `/asha`**
 - Sees only her own women. Chooses the woman, checks her identity against household details, then speaks or types the visit.
-- Guided voice in the visit language: one question asks for all readings at once (month, BP, Hb). One follow-up asks only for what is still missing. Then one open question asks about danger signs ("any problem today, like bleeding, severe headache…? If nothing, say no"). The last thing the speech service heard is shown. An uncertain danger symptom has to be answered yes or no before saving.
+- Guided voice in the visit language: one question asks for all readings at once (month, BP, Hb). One follow-up asks only for what is still missing. Then one open question asks about danger signs ("any problem today, like bleeding, severe headache…? If nothing, say no"). Problems outside the danger-sign list (stomach pain, fever, burning urine) are kept as "other complaints" in her words plus an English label for the ANM; they never change the risk flag, and one that sounds like a danger sign is asked as yes/no. The last thing the speech service heard is shown. An uncertain danger symptom has to be answered yes or no before saving.
 - Read-back, targeted correction of one value, then explicit confirmation. Nothing is saved or sent until she confirms.
 - Kannada and Tamil number words from 1 to 199 are understood, along with native digits and negation ("no bleeding").
 - Offline: drafts and confirmed visits are stored in IndexedDB and uploaded later, and retries never create a duplicate. Speech itself needs the network.
