@@ -28,17 +28,19 @@ jobs:
           STT_PROVIDER: mock
           LLM_PROVIDER: mock
           TTS_PROVIDER: mock
-      - name: Check keyless main screen and demo server
+      - name: Check keyless server is up and sign-in is enforced
         run: |
           for attempt in $(seq 1 30); do
-            if curl --fail --silent http://localhost:3000/asha > /tmp/asha.html; then break; fi
+            if curl --fail --silent http://localhost:3000/login > /tmp/login.html; then break; fi
             sleep 2
           done
-          test -s /tmp/asha.html
-          curl --fail --silent http://localhost:3000/anm/dashboard > /dev/null
-          curl --fail --silent http://localhost:3000/anm/enquiry > /dev/null
-          curl --fail --silent http://localhost:3000/api/anm/data > /tmp/anm.json
-          node -e "const fs=require('fs');const d=JSON.parse(fs.readFileSync('/tmp/anm.json','utf8'));if(!Array.isArray(d.visits))process.exit(1)"
+          test -s /tmp/login.html
+          # Signed-out pages redirect to /login; signed-out APIs refuse (signed-in flow: smoke:core).
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/asha)" = 307
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/anm/dashboard)" = 307
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/api/anm/data)" = 401
+          curl --fail --silent http://localhost:3000/api/auth/profiles > /tmp/profiles.json
+          node -e "const d=JSON.parse(require('fs').readFileSync('/tmp/profiles.json','utf8'));if(!d.ashas?.length||!d.supervisors?.length)process.exit(1)"
       - run: pnpm smoke:core
       - if: always()
         run: docker compose logs --tail=40
