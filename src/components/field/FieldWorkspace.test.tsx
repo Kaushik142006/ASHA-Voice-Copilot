@@ -103,29 +103,43 @@ afterEach(async () => {
   host.remove();
   vi.unstubAllGlobals();
 });
-it("completes a guided voice visit, asks only missing Hb, then saves on explicit spoken confirmation", async () => {
+/** Let the last spoken question finish, then answer it. */
+async function answer(text: string) {
+  await act(async () =>
+    spoken.at(-1)?.onend?.(new Event("end") as SpeechSynthesisEvent),
+  );
+  await reply(text);
+}
+async function startVoiceVisit() {
   await act(async () => click(".field-demo-cases button")); // Marathi case, identity still needs explicit confirmation
   await act(async () =>
     click(".field-identity-list + .field-identity-confirm + button"),
   );
   await act(async () => click(".field-mic"));
   await act(async () => click("dialog .field-primary"));
-  await reply("सातवा महिना, BP 135 बाय 88");
-  expect(spoken.at(-1)?.text).toContain("हिमोग्लोबिन किती");
+}
+
+it("asks for all readings at once, then only what is missing, then symptoms, then saves on spoken confirmation", async () => {
+  await startVoiceVisit();
+  // One opening question names every reading.
+  expect(spoken.at(-1)?.text).toContain("एकत्र सांगा");
+  expect(spoken.at(-1)?.text).toContain("गर्भाचा महिना");
+  expect(spoken.at(-1)?.text).toContain("हिमोग्लोबिन");
+  await answer("सातवा महिना, BP 135 बाय 88");
+  // Follow-up asks only for the missing Hb.
+  expect(spoken.at(-1)?.text).toContain("हिमोग्लोबिन पण सांगा");
+  expect(spoken.at(-1)?.text).not.toContain("बीपी");
   expect((await readDatabase()).visits).toHaveLength(0);
-  await act(async () =>
-    spoken.at(-1)?.onend?.(new Event("end") as SpeechSynthesisEvent),
-  );
-  await reply("8.2");
+  await answer("8.2");
+  // Then one open question about danger signs.
+  expect(spoken.at(-1)?.text).toContain("काही त्रास आहे का");
+  await answer("नाही");
   expect(host.querySelector(".field-review-fields")?.textContent).toContain(
     "8.2",
   );
   expect(spoken.at(-1)?.text).toContain("बरोबर असेल तर हो म्हणा");
   expect(spoken.at(-1)?.text).toContain("बीपी 135 बाय 88");
-  await act(async () =>
-    spoken.at(-1)?.onend?.(new Event("end") as SpeechSynthesisEvent),
-  );
-  await reply("हो");
+  await answer("हो");
   await vi.waitFor(async () => {
     await flush();
     expect((await readDatabase()).visits).toHaveLength(1);
@@ -139,81 +153,60 @@ it("completes a guided voice visit, asks only missing Hb, then saves on explicit
   const data = await readDatabase();
   expect(data.draft).toBeNull();
   expect(data.visits[0].input).toMatchObject({
+    gestation: 7,
     systolic: 135,
     diastolic: 88,
     hb: 8.2,
   });
+  expect(data.visits[0].input.transcript).toContain("नाही");
   expect(data.visits[0].share).toBe("queued");
 });
 
-it("accepts spoken-word answers, asks only what is missing, and re-asks a misheard number once", async () => {
-  await act(async () => click(".field-demo-cases button"));
-  await act(async () =>
-    click(".field-identity-list + .field-identity-confirm + button"),
-  );
-  await act(async () => click(".field-mic"));
-  await act(async () => click("dialog .field-primary"));
-  const next = async (text: string) => {
-    await act(async () =>
-      spoken.at(-1)?.onend?.(new Event("end") as SpeechSynthesisEvent),
-    );
-    await reply(text);
-  };
-  // Only the upper BP number is said first: the next question must be the LOWER number.
-  await reply("सातवा महिना, BP एकशे पस्तीस");
-  expect(spoken.at(-1)?.text).not.toContain("वरचा");
-  const lowerQuestion = spoken.at(-1)?.text;
-  await next("अठ्ठ्याऐंशी आहे");
-  expect(spoken.at(-1)?.text).not.toBe(lowerQuestion);
-  expect(spoken.at(-1)?.text).toContain("हिमोग्लोबिन किती");
-  // A misheard answer gets one retry with a hint, not an endless loop.
-  await next("काय?");
-  expect(spoken.at(-1)?.text).toContain("फक्त आकडा");
-  await next("आठ पॉइंट दोन");
-  expect(host.querySelector(".field-review-fields")?.textContent).toContain(
-    "8.2",
-  );
-  expect(host.querySelector(".field-review-fields")?.textContent).toContain(
-    "135",
-  );
-  expect(host.querySelector(".field-review-fields")?.textContent).toContain(
-    "88",
-  );
+it("fills a lone lower BP number, re-asks once when nothing is understood, and takes symptoms from free speech", async () => {
+  await startVoiceVisit();
+  // Only the upper BP number is said first.
+  await answer("सातवा महिना, BP एकशे पस्तीस");
+  expect(spoken.at(-1)?.text).toContain("पण सांगा");
+  await answer("अठ्ठ्याऐंशी आहे");
+  expect(spoken.at(-1)?.text).toContain("हिमोग्लोबिन पण सांगा");
+  expect(spoken.at(-1)?.text).not.toContain("बीपी");
+  // Nothing understood: say so and repeat the question.
+  await answer("काय?");
+  expect(spoken.at(-1)?.text).toContain("समजले नाही");
+  await answer("आठ पॉइंट दोन");
+  expect(spoken.at(-1)?.text).toContain("काही त्रास आहे का");
+  await answer("तीव्र डोकेदुखी आहे, रक्तस्राव नाही");
+  const review = host.querySelector(".field-review-fields")?.textContent;
+  expect(review).toContain("8.2");
+  expect(review).toContain("135");
+  expect(review).toContain("88");
+  // The read-back names the headache as present and bleeding as absent.
+  const readback = spoken.at(-1)?.text ?? "";
+  expect(readback).toMatch(/डोकेदुखी[^.]*आहे/);
+  expect(readback).toMatch(/रक्तस्राव[^.]*नाही/);
 });
 
-it("says back an impossible BP instead of silently re-asking", async () => {
-  await act(async () => click(".field-demo-cases button"));
-  await act(async () =>
-    click(".field-identity-list + .field-identity-confirm + button"),
-  );
-  await act(async () => click(".field-mic"));
-  await act(async () => click("dialog .field-primary"));
-  await reply("सातवा महिना");
-  await act(async () =>
-    spoken.at(-1)?.onend?.(new Event("end") as SpeechSynthesisEvent),
-  );
-  await reply("279");
+it("says back an impossible BP and repeats the question", async () => {
+  await startVoiceVisit();
+  await answer("सातवा महिना");
+  expect(spoken.at(-1)?.text).toContain("बीपी आणि हिमोग्लोबिन पण सांगा");
+  await answer("279");
   expect(spoken.at(-1)?.text).toContain("279");
-  expect(spoken.at(-1)?.text).toContain("वरचा");
+  expect(spoken.at(-1)?.text).toContain("बीपी");
 });
 
 it("asks yes/no for an uncertain danger sign and blocks confirmation until answered (B23)", async () => {
-  await act(async () => click(".field-demo-cases button"));
-  await act(async () =>
-    click(".field-identity-list + .field-identity-confirm + button"),
-  );
-  await act(async () => click(".field-mic"));
-  await act(async () => click("dialog .field-primary"));
-  await reply(
+  await startVoiceVisit();
+  await answer(
     "सातवा महिना, BP 118 बाय 76, हिमोग्लोबिन 11.5, रक्तस्राव नहीं रुक रहा",
   );
   expect(host.querySelector(".field-heard")?.textContent).toContain("रक्तस्राव");
-  expect(spoken.at(-1)?.text).toMatch(/आहे का/);
+  // All readings given: straight to the open symptom question, then the yes/no check.
+  expect(spoken.at(-1)?.text).toContain("काही त्रास आहे का");
+  await answer("नाही");
+  expect(spoken.at(-1)?.text).toContain("हो किंवा नाही");
   // No clear answer: the visit goes to review, where saving stays blocked.
-  await act(async () =>
-    spoken.at(-1)?.onend?.(new Event("end") as SpeechSynthesisEvent),
-  );
-  await reply("माहीत नाही बघते");
+  await answer("माहीत नाही बघते");
   await flush();
   expect(host.querySelector(".field-danger-check")).not.toBeNull();
   const confirm = host.querySelector<HTMLInputElement>(

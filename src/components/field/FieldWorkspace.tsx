@@ -36,12 +36,13 @@ import {
   X,
 } from "lucide-react";
 import { languages, translate, type MessageKey } from "@/lib/field/i18n";
-import { readbackSpeech } from "@/lib/field/speech";
+import { joinList, readbackSpeech } from "@/lib/field/speech";
 import {
   SYMPTOMS,
   type Database,
   type Draft,
   type Field,
+  type Symptom,
   type Locale,
   type Patient,
   type Visit,
@@ -65,6 +66,7 @@ import {
   extractWithServer,
   outOfRangeNumber,
   isNotMeasured,
+  isNoneReply,
   confirmationReply,
   listen,
   speak,
@@ -506,8 +508,8 @@ export default function FieldWorkspace() {
     if (!draft) return;
     let working = draft.input;
     const skipped = new Set<Field>();
-    // Misheard answers per question: re-ask once with a hint, then leave that field for typing.
-    // Keep miss counts for this visit across mic taps, so a re-tap never restarts the loop.
+    // Misses per reading for this visit: asked twice and still not heard -> left for typing.
+    // Kept across mic taps, so a re-tap never restarts the loop.
     if (voiceMisses.current.draftId !== draft.id)
       voiceMisses.current = {
         draftId: draft.id,
@@ -516,145 +518,200 @@ export default function FieldWorkspace() {
       };
     const failures = voiceMisses.current.failures;
     voiceMisses.current.skipped.forEach((f) => skipped.add(f));
-    let retryHint = "";
-    const listenFor = (context?: Field) => {
-      if (epoch !== voiceEpoch.current) return;
-      setListening(true);
-      stopMic.current = listen(
-        locale,
-        async (text) => {
-          if (epoch !== voiceEpoch.current) return;
-          stopMic.current = null;
-          setListening(false);
-          setLastHeard(text);
-          if (context && isNotMeasured(text)) {
-            working = {
-              ...working,
-              [context]: null,
-              unclear: working.unclear.filter((f) => f !== context),
-            };
-            skipped.add(context);
-            setTranscribing(false);
-          } else {
-            const next = await extractWithServer(
-              working,
-              text,
-              locale,
-              context,
-            );
-            setTranscribing(false);
-            if (epoch !== voiceEpoch.current) return;
-            working = next;
-            setDraft((prev) => (prev ? { ...prev, input: working } : prev));
-            const answered =
-              !!context &&
-              next[context] !== null &&
-              !next.unclear.includes(context);
-            if (context && !answered) {
-              failures[context] = (failures[context] ?? 0) + 1;
-              const heard = outOfRangeNumber(text, context);
-              if (failures[context]! >= 2) {
-                skipped.add(context);
-                voiceMisses.current.skipped.add(context);
-                setError("unclearAudio");
-              } else
-                retryHint =
-                  heard !== null
-                    ? t("ask_outOfRange").replace("{value}", String(heard))
-                    : t("ask_retry");
-            }
-          }
-          setDraft((prev) => (prev ? { ...prev, input: working } : prev));
-          setChecked(false);
-          const assessment = evaluateVisit(working);
-          const nextField = fields.find(
-            (f) =>
-              !skipped.has(f) &&
-              (working[f] === null ||
-                working.unclear.includes(f) ||
-                assessment.invalid.includes(f)),
-          );
-          if (nextField) {
-            const question = retryHint
-              ? `${retryHint} ${t(`ask_${nextField}` as MessageKey)}`
-              : t(`ask_${nextField}` as MessageKey);
-            retryHint = "";
-            setVoicePrompt(question);
-            const started = speak(question, locale, (played) => {
-              setAudio(false);
-              if (played === false) {
-                setAudioNotice("noVoice");
-                return;
-              }
-              listenFor(nextField);
-            });
-            setAudio(started);
-            if (!started) {
-              setAudioNotice("noVoice");
-            }
-          } else {
-            const toReview = () => {
-              autoReview.current = true;
-              setVoicePrompt("");
-              setDraft((prev) =>
-                prev ? { ...prev, input: working, stage: "review" } : prev,
-              );
-            };
-            // B23: an uncertain danger sign gets one explicit yes/no question each.
-            const askDanger = (pending: string[]) => {
-              const [symptom, ...rest] = pending;
-              if (!symptom || epoch !== voiceEpoch.current) return toReview();
-              const question = t("ask_symptom").replace(
-                "{symptom}",
-                t(symptom as MessageKey),
-              );
-              setVoicePrompt(question);
-              const started = speak(question, locale, (played) => {
-                setAudio(false);
-                if (played === false || epoch !== voiceEpoch.current)
-                  return toReview();
-                setListening(true);
-                stopMic.current = listen(
-                  locale,
-                  (reply) => {
-                    setTranscribing(false);
-                    setListening(false);
-                    stopMic.current = null;
-                    if (epoch !== voiceEpoch.current) return;
-                    setLastHeard(reply);
-                    const answer = confirmationReply(reply);
-                    if (answer !== "unclear") {
-                      working = {
-                        ...working,
-                        symptoms: {
-                          ...working.symptoms,
-                          [symptom]: answer === "yes" ? "present" : "absent",
-                        },
-                      };
-                      setDraft((prev) =>
-                        prev ? { ...prev, input: working } : prev,
-                      );
-                    }
-                    askDanger(rest);
-                  },
-                  () => setListening(false),
-                  () => toReview(),
-                  () => setTranscribing(true),
-                );
-              });
-              setAudio(started);
-              if (!started) toReview();
-            };
-            askDanger(uncertainDangerSymptoms(working));
-          }
-        },
-        () => setListening(false),
-        handleListenError,
-        () => setTranscribing(true),
+    const name = patient ? patientNameForSpeech(patient) : "";
+    const commit = () =>
+      setDraft((prev) => (prev ? { ...prev, input: working } : prev));
+    /** Readings still needed: missing, unclear or impossible, and not given up on. */
+    const stillNeeded = () => {
+      const assessment = evaluateVisit(working);
+      return fields.filter(
+        (f) =>
+          !skipped.has(f) &&
+          (working[f] === null ||
+            working.unclear.includes(f) ||
+            assessment.invalid.includes(f)),
       );
     };
-    setVoicePrompt(t("speakNaturally"));
-    listenFor();
+    /** "the month of pregnancy, BP and haemoglobin", in the visit language. */
+    const spokenFields = (list: Field[]) =>
+      joinList(
+        [
+          ...new Set(
+            list.map((f) =>
+              t(
+                (f === "systolic" || f === "diastolic"
+                  ? "voice_f_bp"
+                  : `voice_f_${f}`) as MessageKey,
+              ),
+            ),
+          ),
+        ],
+        locale,
+      );
+    const appendTranscript = (text: string) => {
+      working = {
+        ...working,
+        transcript: working.transcript
+          ? `${working.transcript}\n${text}`
+          : text,
+      };
+    };
+    /** Speak one question, then listen for one answer. The question also stays on screen. */
+    const ask = (question: string, onAnswer: (text: string) => void) => {
+      if (epoch !== voiceEpoch.current) return;
+      setVoicePrompt(question);
+      const listenNow = () => {
+        if (epoch !== voiceEpoch.current) return;
+        setListening(true);
+        stopMic.current = listen(
+          locale,
+          (text) => {
+            if (epoch !== voiceEpoch.current) return;
+            stopMic.current = null;
+            setListening(false);
+            setLastHeard(text);
+            onAnswer(text);
+          },
+          () => setListening(false),
+          handleListenError,
+          () => setTranscribing(true),
+        );
+      };
+      const started = speak(question, locale, (played) => {
+        setAudio(false);
+        // No voice for this language: the question is on screen, so still listen.
+        if (played === false) setAudioNotice("noVoice");
+        listenNow();
+      });
+      setAudio(started);
+      if (!started) {
+        setAudioNotice("noVoice");
+        listenNow();
+      }
+    };
+    const toReview = () => {
+      autoReview.current = true;
+      setVoicePrompt("");
+      setDraft((prev) =>
+        prev ? { ...prev, input: working, stage: "review" } : prev,
+      );
+    };
+    // Last step: an uncertain danger sign gets one explicit yes/no question each (B23).
+    const askDanger = (pending: string[]) => {
+      const [symptom, ...rest] = pending;
+      if (!symptom || epoch !== voiceEpoch.current) return toReview();
+      ask(
+        t("ask_symptom").replace("{symptom}", t(symptom as MessageKey)),
+        (reply) => {
+          setTranscribing(false);
+          const answer = confirmationReply(reply);
+          if (answer !== "unclear") {
+            working = {
+              ...working,
+              symptoms: {
+                ...working.symptoms,
+                [symptom]: answer === "yes" ? "present" : "absent",
+              },
+            };
+            commit();
+          }
+          askDanger(rest);
+        },
+      );
+    };
+    // Step 3: one open question about danger signs ("Any problem today, like …? If nothing, say no.").
+    let symptomTries = 0;
+    const askSymptoms = (retry = false) => {
+      ask(
+        retry ? `${t("voice_retry")} ${t("voice_symptoms")}` : t("voice_symptoms"),
+        async (text) => {
+          if (isNoneReply(text)) {
+            setTranscribing(false);
+            appendTranscript(text);
+            commit();
+            return askDanger(uncertainDangerSymptoms(working));
+          }
+          const before = working;
+          const next = await extractWithServer(
+            working,
+            text,
+            locale,
+            "symptoms",
+          );
+          setTranscribing(false);
+          if (epoch !== voiceEpoch.current) return;
+          working = next;
+          commit();
+          setChecked(false);
+          const understood =
+            fields.some((f) => next[f] !== before[f]) ||
+            Object.keys(next.symptoms).some(
+              (k) =>
+                next.symptoms[k as Symptom] !== before.symptoms[k as Symptom],
+            );
+          if (!understood && symptomTries++ < 1) return askSymptoms(true);
+          askDanger(uncertainDangerSymptoms(working));
+        },
+      );
+    };
+    // Steps 1–2: ask for every missing reading at once; then one follow-up for what is still missing.
+    // "open" asks the whole question (first time, or nothing was understood);
+    // "missing" thanks her and asks only for what is still missing.
+    const askReadings = (mode: "open" | "missing", hint = "") => {
+      const needed = stillNeeded();
+      if (!needed.length) return askSymptoms();
+      const body = (mode === "open" ? t("voice_open") : t("voice_missing"))
+        .replace("{name}", name)
+        .replace("{fields}", spokenFields(needed));
+      const question = hint ? `${hint} ${body}` : body;
+      ask(question, async (text) => {
+        if (isNotMeasured(text)) {
+          // "Not measured": leave these readings for later, move on.
+          setTranscribing(false);
+          needed.forEach((f) => {
+            skipped.add(f);
+            voiceMisses.current.skipped.add(f);
+          });
+          working = {
+            ...working,
+            unclear: working.unclear.filter((f) => !needed.includes(f)),
+          };
+          appendTranscript(text);
+          commit();
+          return askSymptoms();
+        }
+        const before = working;
+        const next = await extractWithServer(working, text, locale, needed);
+        setTranscribing(false);
+        if (epoch !== voiceEpoch.current) return;
+        working = next;
+        commit();
+        setChecked(false);
+        const remaining = stillNeeded();
+        const heardSomething =
+          fields.some((f) => next[f] !== before[f]) ||
+          Object.keys(next.symptoms).length >
+            Object.keys(before.symptoms).length;
+        let nextHint = "";
+        // Any progress is not a miss: she may give readings a few at a time.
+        // An answer with nothing understood is a miss; two misses leave the rest for typing.
+        const countMisses = !heardSomething;
+        for (const f of needed.filter((f) => remaining.includes(f))) {
+          if (countMisses) failures[f] = (failures[f] ?? 0) + 1;
+          const heard = outOfRangeNumber(text, f);
+          if (heard !== null && !nextHint.includes(String(heard)))
+            nextHint = t("ask_outOfRange").replace("{value}", String(heard));
+          if ((failures[f] ?? 0) >= 2) {
+            skipped.add(f);
+            voiceMisses.current.skipped.add(f);
+            setError("unclearAudio");
+          }
+        }
+        if (heardSomething) askReadings("missing", nextHint);
+        else askReadings("open", nextHint || t("voice_retry"));
+      });
+    };
+    askReadings("open");
   };
   const mic = (forCorrection = false) => {
     if (listening) {

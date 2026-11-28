@@ -39,7 +39,12 @@ export interface ExtractResult {
 
 export interface ExtractAdapter {
   /** Extract structured health fields from a transcript */
-  extract(transcript: string, language: string): Promise<ExtractResult>;
+  /** `question` is what the ASHA was just asked (English), so short answers like "no" or "120 80" make sense. */
+  extract(
+    transcript: string,
+    language: string,
+    question?: string,
+  ): Promise<ExtractResult>;
 }
 
 // ——— TTS Adapter ————————————————————————————————————————————

@@ -296,6 +296,13 @@ function buildExtractionResponse(
       hemoglobin,
       weight: parsed.weight ?? null,
       symptoms: Array.isArray(parsed.symptoms) ? parsed.symptoms : [],
+      negative_symptoms: Array.isArray(parsed.negative_symptoms)
+        ? parsed.negative_symptoms.filter((x) => typeof x === "string")
+        : [],
+      notes:
+        Array.isArray(parsed.other_complaints) && parsed.other_complaints.length
+          ? `Other complaints: ${parsed.other_complaints.join(", ")}`
+          : null,
       fetal_movement: parsed.fetal_movement ?? null,
       out_of_range_flags: Array.isArray(parsed.out_of_range_flags)
         ? parsed.out_of_range_flags
@@ -341,6 +348,7 @@ export class SarvamExtractAdapter implements ExtractAdapter {
   async extract(
     transcript: string,
     language: string,
+    question?: string,
   ): Promise<ExtractionResponse> {
     if (!this.apiKey) {
       throw new Error("SarvamExtractAdapter: SARVAM_API_KEY is not set.");
@@ -358,6 +366,8 @@ Instead of calling a tool, respond ONLY with a single valid JSON object (no mark
   "hemoglobin": number | null,
   "weight": number | null,
   "symptoms": string[],
+  "negative_symptoms": string[],
+  "other_complaints": string[],
   "fetal_movement": "reduced" | "normal" | "absent" | null,
   "confidence": Record<string, number>,
   "out_of_range_flags": string[]
@@ -377,7 +387,7 @@ Instead of calling a tool, respond ONLY with a single valid JSON object (no mark
           { role: "system", content: systemPrompt },
           {
             role: "user",
-            content: `Transcript (${language}):\n"${transcript}"\n\nExtract the structured maternal health fields as JSON.`,
+            content: `${question ? `QUESTION the ASHA was asked: ${question}\n` : ""}Transcript (${language}):\n"${transcript}"\n\nExtract the structured maternal health fields as JSON.`,
           },
         ],
       }),

@@ -22,7 +22,20 @@ RULES:
    - 0.95+ for unambiguous numbers.
    - 0.50 - 0.70 for ambiguous, noisy, or self-corrected words.
    - Fields that are absent receive 0.0 confidence.
-6. Symptoms:
-   - Normalize known danger symptoms into standard keys: "severe_headache", "blurred_vision", "bleeding", "reduced_fetal_movement", "absent_fetal_movement", "fits", "severe_vomiting", "high_fever", "fatigue", "swelling_feet_face".
+6. Symptoms (danger signs). Use ONLY these keys:
+   "bleeding", "convulsions", "unconsciousness", "severe_headache", "blurred_vision",
+   "face_hands_swelling", "feet_swelling", "reduced_fetal_movement".
+   - Map any phrasing or language to the key: "khoon aa raha" / "रक्तस्राव" / "ರಕ್ತ ಹೋಗುತ್ತಿದೆ" -> bleeding; "jhatke" / "आकडी" / "ಸೆಳೆತ" / "வலிப்பு" -> convulsions;
+     "behosh" -> unconsciousness; "sir mein tez dard" -> severe_headache; "dhundhla dikhna" -> blurred_vision;
+     swelling of face or hands -> face_hands_swelling; swelling of feet/legs only -> feet_swelling
+     ("ಕಾಲು ಊದಿಕೊಂಡಿದೆ", "पैरों में सूजन", "पाय सुजलेत" -> feet_swelling ONLY; add face_hands_swelling only if the face or hands are named); baby moving less or not at all -> reduced_fetal_movement.
+   - "symptoms": signs the speaker says ARE present. "negative_symptoms": signs she explicitly says are NOT present.
+   - NEGATION IS CRITICAL. A sign followed or preceded by a negative word is NOT present and goes ONLY in "negative_symptoms":
+     "खून नहीं आया" / "khoon nahi aaya" / "bleeding nahi hai" / "रक्तस्राव नाही" / "ರಕ್ತಸ್ರಾವ ಇಲ್ಲ" / "ரத்தப்போக்கு இல்லை" / "no bleeding" -> negative_symptoms: ["bleeding"], NOT in symptoms.
+     Example: "सिर में तेज दर्द है, खून नहीं आया" -> symptoms: ["severe_headache"], negative_symptoms: ["bleeding"].
+   - A general "no problem" / "nothing" / "कोई तकलीफ़ नहीं" answer means both lists stay empty. Never invent a sign that was not mentioned.
+   - Other complaints that are not on the list (fever, vomiting, pain) go into "other_complaints" in the speaker's meaning, in English.
+7. Context: if the QUESTION the ASHA was asked is given, read short answers against it
+   ("120 80" after "tell BP" is BP 120/80; "no" after "any problem?" means no symptoms; "seven" after "month of pregnancy" is 7).
 
 You MUST invoke the extract_health_record tool with the exact structured schema.`;

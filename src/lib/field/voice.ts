@@ -157,45 +157,101 @@ export function extractReadings(text: string): {
       ),
     ].map((m) => Number(m[1])),
   );
+  // Fallback word lists (the server extractor handles free phrasing). Keep each language's
+  // wording in step with the spoken symptom question (voice_symptoms in src/messages/*.json).
   const terms: Record<Symptom, string[]> = {
-    bleeding: ["bleeding", "रक्तस्राव", "रத்தப்போக்கு", "ரத்தப்போக்கு", "ರಕ್ತಸ್ರಾವ"],
+    bleeding: [
+      "bleeding",
+      "रक्तस्राव",
+      "खून आ",
+      "खून जा",
+      "अंगावरून जाणे",
+      "ರಕ್ತಸ್ರಾವ",
+      "ರಕ್ತ ಹೋಗ",
+      "ரத்தப்போக்கு",
+      "இரத்தப்போக்கு",
+    ],
     convulsions: [
-      "convulsions",
+      "convulsion",
+      "fits",
+      "seizure",
       "आकडी",
+      "झटके",
       "दौरे",
-      "ವಲிப்பு",
-      "ವಲಿಪು",
       "ಸೆಳೆತ",
+      "ಫಿಟ್ಸ್",
       "வலிப்பு",
     ],
-    unconsciousness: ["unconscious", "बेशुद्ध", "बेहोश", "ಪ್ರಜ್ಞೆ", "மயக்கம்"],
+    unconsciousness: [
+      "unconscious",
+      "fainted",
+      "बेशुद्ध",
+      "बेहोश",
+      "ಪ್ರಜ್ಞೆ",
+      "மயக்கம்",
+      "நினைவிழந்",
+    ],
     severe_headache: [
       "severe headache",
+      "bad headache",
       "तीव्र डोकेदुखी",
+      "खूप डोके दुख",
       "तेज सिरदर्द",
+      "तेज़ सिरदर्द",
+      "सिर में तेज",
       "ತೀವ್ರ ತಲೆನೋವು",
+      "ಜೋರಾಗಿ ತಲೆನೋವು",
       "கடும் தலைவலி",
+      "கடுமையான தலைவலி",
     ],
-    blurred_vision: ["blurred vision", "धूसर", "धुँधला", "ಮಸುಕು", "மங்கலான"],
+    blurred_vision: [
+      "blurred vision",
+      "blurry",
+      "धूसर",
+      "अंधुक",
+      "धुँधला",
+      "धुंधला",
+      "ಮಸುಕು",
+      "ಮಸುಕಾದ",
+      "மங்கலான",
+      "மங்கலாக",
+    ],
     face_hands_swelling: [
       "face swelling",
+      "swelling of face",
+      "swollen face",
       "swollen hands",
       "चेहरा सुज",
+      "चेहरा किंवा हात सुज",
+      "हात सुज",
       "चेहरे में सूजन",
+      "चेहरे पर सूजन",
+      "हाथों में सूजन",
       "ಮುಖ ಊತ",
+      "ಮುಖ ಅಥವಾ ಕೈ ಊತ",
+      "ಕೈ ಊತ",
       "முக வீக்கம்",
+      "முகம் வீக்கம்",
+      "கை வீக்கம்",
     ],
     reduced_fetal_movement: [
       "reduced fetal movement",
+      "less baby movement",
+      "baby moving less",
       "बाळाची हालचाल कमी",
       "बच्चे की हलचल कम",
+      "बच्चे का कम हिलना",
+      "बच्चा कम हिल",
       "ಮಗುವಿನ ಚಲನೆ ಕಡಿಮೆ",
       "குழந்தை அசைவு குறைவு",
+      "குழந்தை அசைவு குறைந்",
     ],
     feet_swelling: [
       "swollen feet",
+      "feet swelling",
       "पाय सुज",
       "पैरों में सूजन",
+      "पैर में सूजन",
       "ಕಾಲು ಊತ",
       "கால் வீக்கம்",
     ],
@@ -680,19 +736,93 @@ export function confirmationReply(text: string): "yes" | "no" | "unclear" {
   return "unclear";
 }
 
+/**
+ * What the ASHA was asked before this utterance:
+ * one field, several readings at once, or the open "any problem today?" question.
+ */
+export type VoiceContext = Field | Field[] | "symptoms";
+
+/** Readings the question asked for (a BP question covers both numbers); null = any. */
+export function askedFields(context?: VoiceContext): Field[] | null {
+  if (!context || context === "symptoms") return null;
+  const list = Array.isArray(context) ? context : [context];
+  const out = new Set<Field>(list);
+  if (out.has("systolic") || out.has("diastolic")) {
+    out.add("systolic");
+    out.add("diastolic");
+  }
+  return [...out];
+}
+
+/**
+ * Unlabelled numbers in an answer to "tell me month, BP and Hb":
+ * each still-missing asked field takes a leftover number only when exactly one fits it
+ * and that number fits no other still-missing field. Anything ambiguous is left for re-asking.
+ */
+export function assignUnlabelled(
+  text: string,
+  asked: Field[],
+  patch: Partial<VisitInput>,
+  current?: Partial<VisitInput>,
+): Partial<VisitInput> {
+  const used = new Set(
+    (["gestation", "systolic", "diastolic", "hb"] as Field[])
+      .map((f) => patch[f])
+      .filter((v): v is number => typeof v === "number"),
+  );
+  const leftover = [
+    ...new Set(
+      [...normalizeNumbers(text).matchAll(/\d+(?:\.\d+)?/g)]
+        .map((m) => Number(m[0]))
+        .filter((v) => !used.has(v)),
+    ),
+  ];
+  const fits = (field: Field, v: number) =>
+    inRange(field, v) && (field === "hb" || Number.isInteger(v));
+  // A lone BP number is taken only when the other BP number is already known
+  // ("88" after the upper 135 was heard); two bare numbers are left to the server or a re-ask.
+  const known = (f: Field) => (patch[f] ?? current?.[f]) != null;
+  const open = asked.filter(
+    (f) =>
+      patch[f] == null &&
+      (f === "systolic"
+        ? known("diastolic")
+        : f === "diastolic"
+          ? known("systolic")
+          : true),
+  );
+  const out: Partial<VisitInput> = {};
+  for (const field of open) {
+    const candidates = leftover.filter((v) => fits(field, v));
+    if (
+      candidates.length === 1 &&
+      !open.some((other) => other !== field && fits(other, candidates[0]))
+    )
+      out[field] = candidates[0];
+  }
+  return out;
+}
+
 export function mergeTranscript(
   current: VisitInput,
   text: string,
-  context?: Field,
+  context?: VoiceContext,
 ): VisitInput {
   let parsed = extractReadings(text);
-  if (context) {
+  const asked = askedFields(context);
+  if (typeof context === "string" && context !== "symptoms") {
     const answer = answerForField(text, context);
     if (answer)
       parsed = {
         patch: { ...parsed.patch, ...answer },
         unclear: parsed.unclear.filter((f) => !(f in answer)),
       };
+  } else if (asked) {
+    const extra = assignUnlabelled(text, asked, parsed.patch, current);
+    parsed = {
+      patch: { ...parsed.patch, ...extra },
+      unclear: parsed.unclear.filter((f) => !(f in extra)),
+    };
   }
   const resolved = Object.keys(parsed.patch) as Field[];
   return {
@@ -708,6 +838,30 @@ export function mergeTranscript(
     ],
   };
 }
+const NONE_WORDS = new Set([
+  "no", "none", "nothing", "nope", "problem", "problems", "any", "nahi", "nahin",
+  "kuch", "koi", "fine", "ok", "okay", "all", "is", "there", "she", "has",
+  "नहीं", "नही", "कुछ", "कोई", "तकलीफ़", "तकलीफ", "परेशानी", "समस्या", "है", "सब", "ठीक",
+  "नाही", "काही", "कुठलाही", "त्रास", "आहे", "बरी", "बरं",
+  "ಇಲ್ಲ", "ಏನೂ", "ಯಾವುದೇ", "ಯಾವುದೂ", "ತೊಂದರೆ", "ಸಮಸ್ಯೆ", "ಚೆನ್ನಾಗಿದ್ದಾರೆ",
+  "இல்லை", "எதுவும்", "ஒன்றும்", "தொந்தரவு", "பிரச்சனை", "நன்றாக", "இருக்கிறார்",
+]);
+/** "No", "nothing", "कोई तकलीफ़ नहीं", "ಏನೂ ಇಲ್ಲ": a plain answer that there is no problem today. */
+export function isNoneReply(text: string) {
+  const words = text
+    .toLowerCase()
+    .replace(/[.,!?।؟'"’]+/g, " ")
+    .split(/\s+/)
+    .filter(Boolean);
+  const negations = ["no", "none", "nothing", "nope", "nahi", "nahin", "नहीं", "नही", "नाही", "ಇಲ್ಲ", "இல்லை"];
+  return (
+    words.length > 0 &&
+    words.length <= 8 &&
+    words.every((w) => NONE_WORDS.has(w)) &&
+    words.some((w) => negations.includes(w) || w === "ಏನೂ" || w === "எதுவும்")
+  );
+}
+
 export function isNotMeasured(text: string) {
   return /^(?:not measured|not available|मोजलं नाही|मोजले नाही|नहीं मापा|मापा नहीं|ಅಳೆದಿಲ್ಲ|ಅಳತೆ ಮಾಡಿಲ್ಲ|அளவிடவில்லை)[.!?।]*$/i.test(
     text.trim(),
@@ -722,6 +876,7 @@ const SERVER_SYMPTOM_MAP: Record<string, Symptom> = {
   seizure: "convulsions",
   eclampsia: "convulsions",
   unconsciousness: "unconsciousness",
+  unconscious: "unconsciousness",
   severe_headache: "severe_headache",
   blurred_vision: "blurred_vision",
   face_hands_swelling: "face_hands_swelling",
@@ -729,18 +884,22 @@ const SERVER_SYMPTOM_MAP: Record<string, Symptom> = {
   reduced_fetal_movement: "reduced_fetal_movement",
   absent_fetal_movement: "reduced_fetal_movement",
   feet_swelling: "feet_swelling",
+  swelling_feet: "feet_swelling",
 };
 
 export async function extractWithServer(
   current: VisitInput,
   text: string,
   locale: Locale,
-  context?: Field,
+  context?: VoiceContext,
 ): Promise<VisitInput> {
   const local = mergeTranscript(current, text, context);
-  // Answer to a guided question already understood locally: no network round trip.
+  // A one-field answer already understood locally: no network round trip.
   const answeredLocally =
-    !!context && local[context] !== null && !local.unclear.includes(context);
+    typeof context === "string" &&
+    context !== "symptoms" &&
+    local[context] !== null &&
+    !local.unclear.includes(context);
 
   if (
     !mediaRecorderSupported() ||
@@ -758,7 +917,8 @@ export async function extractWithServer(
       headers: { "Content-Type": "application/json" },
       signal: AbortSignal.timeout(8000),
       body: JSON.stringify({
-        transcript: context ? `${CONTEXT_HINT[context]}: ${text}` : text,
+        transcript: text,
+        question: questionHint(context),
         language: locale,
       }),
     });
@@ -774,13 +934,20 @@ export async function extractWithServer(
   }
 }
 
-/** Tells the extractor which question the worker was answering. */
-const CONTEXT_HINT: Record<Field, string> = {
+/** Tells the extractor, in English, which question the ASHA was answering. */
+const FIELD_HINT: Record<Field, string> = {
   systolic: "BP upper (systolic) number",
   diastolic: "BP lower (diastolic) number",
-  hb: "Haemoglobin (Hb) g/dL",
-  gestation: "Month of pregnancy",
+  hb: "haemoglobin (Hb, g/dL)",
+  gestation: "month of pregnancy",
 };
+export function questionHint(context?: VoiceContext): string | undefined {
+  if (!context) return undefined;
+  if (context === "symptoms")
+    return "Does the woman have any problem or danger sign today? A plain 'no' / 'nothing' means no symptoms.";
+  const list = Array.isArray(context) ? context : [context];
+  return `Please tell: ${list.map((f) => FIELD_HINT[f]).join(", ")}`;
+}
 
 export interface ServerFields {
   gestation_months?: number | null;
@@ -788,6 +955,7 @@ export interface ServerFields {
   bp_diastolic?: number | null;
   hemoglobin?: number | null;
   symptoms?: string[];
+  negative_symptoms?: string[];
   fetal_movement?: "reduced" | "normal" | "absent" | null;
 }
 
@@ -804,9 +972,10 @@ export function reconcileServerFields(
   local: VisitInput,
   text: string,
   f: ServerFields,
-  context?: Field,
+  context?: VoiceContext,
 ): VisitInput {
   const next: VisitInput = { ...local, symptoms: { ...local.symptoms } };
+  const asked = askedFields(context);
   const unclear = new Set(local.unclear);
   const serverValues: Partial<Record<Field, number>> = {};
   if (typeof f.gestation_months === "number")
@@ -815,12 +984,13 @@ export function reconcileServerFields(
   if (typeof f.bp_diastolic === "number")
     serverValues.diastolic = f.bp_diastolic;
   if (typeof f.hemoglobin === "number") serverValues.hb = f.hemoglobin;
-  // Answering one question: accept only that field (and the lower BP if both BP numbers were said).
-  if (context)
+  // Answering a readings question: accept only the fields it asked for.
+  // (A one-field "upper BP" question also accepts the lower number when both were said.)
+  if (asked)
     for (const field of Object.keys(serverValues) as Field[])
       if (
-        field !== context &&
-        !(context === "systolic" && field === "diastolic")
+        !asked.includes(field) ||
+        (context === "diastolic" && field === "systolic")
       )
         delete serverValues[field];
   for (const field of Object.keys(serverValues) as Field[])
@@ -857,6 +1027,12 @@ export function reconcileServerFields(
       utteranceSymptoms[symptom] === "uncertain"
         ? "uncertain"
         : "present";
+  }
+  // Denied by the server ("no bleeding"): recorded as absent only if nothing local disagrees.
+  for (const raw of f.negative_symptoms || []) {
+    const mapped = SERVER_SYMPTOM_MAP[raw];
+    if (!mapped || serverPresent.has(mapped) || next.symptoms[mapped]) continue;
+    next.symptoms[mapped] = "absent";
   }
   next.unclear = [...unclear];
   return next;

@@ -5,6 +5,9 @@ import {
   mergeTranscript,
   reconcileServerFields,
   answerForField,
+  assignUnlabelled,
+  isNoneReply,
+  questionHint,
 } from "./voice";
 import { wordsToDigits } from "./numbers";
 import { scenarios } from "./demo";
@@ -296,5 +299,63 @@ describe("Kannada and Tamil numbers 1–199 (3.5)", () => {
     expect(extractReadings("பிபி நூற்று நாற்பது பை தொண்ணூறு").patch).toMatchObject(
       { systolic: 140, diastolic: 90 },
     );
+  });
+});
+
+describe("all-at-once voice answers", () => {
+  it("reads a combined answer with an unlabelled Hb", () => {
+    const next = mergeTranscript(
+      emptyInput("p1"),
+      "सातवा महिना, BP 120 बाय 80, 10.5",
+      ["gestation", "systolic", "diastolic", "hb"],
+    );
+    expect(next).toMatchObject({
+      gestation: 7,
+      systolic: 120,
+      diastolic: 80,
+      hb: 10.5,
+    });
+  });
+  it("leaves an ambiguous bare number unassigned", () => {
+    // 7 fits both month and Hb: never guessed.
+    const patch = assignUnlabelled("7", ["gestation", "hb"], {});
+    expect(patch).toEqual({});
+  });
+  it("takes a lone lower BP number only when the upper one is known", () => {
+    expect(
+      assignUnlabelled("88", ["diastolic", "hb"], {}, { systolic: 135 }),
+    ).toEqual({ diastolic: 88 });
+    expect(assignUnlabelled("88", ["systolic", "diastolic"], {})).toEqual({});
+  });
+  it("recognises a plain 'no problem' answer in every language", () => {
+    for (const text of [
+      "No",
+      "nothing",
+      "कोई तकलीफ़ नहीं है",
+      "काही त्रास नाही",
+      "ಏನೂ ತೊಂದರೆ ಇಲ್ಲ",
+      "எதுவும் இல்லை",
+    ])
+      expect(isNoneReply(text), text).toBe(true);
+    for (const text of ["bleeding hai", "सिरदर्द है", "ರಕ್ತಸ್ರಾವ ಇಲ್ಲ", "yes"])
+      expect(isNoneReply(text), text).toBe(false);
+  });
+  it("tells the server which question was asked", () => {
+    expect(questionHint(["gestation", "hb"])).toContain("month of pregnancy");
+    expect(questionHint("symptoms")).toContain("danger sign");
+    expect(questionHint()).toBeUndefined();
+  });
+  it("records a sign the server heard denied as absent, but never overrides a local 'present'", () => {
+    const current = emptyInput("p1");
+    const local = mergeTranscript(current, "सिरदर्द तेज सिरदर्द है", "symptoms");
+    const next = reconcileServerFields(
+      current,
+      local,
+      "सिरदर्द तेज सिरदर्द है",
+      { negative_symptoms: ["bleeding", "severe_headache"] },
+      "symptoms",
+    );
+    expect(next.symptoms.bleeding).toBe("absent");
+    expect(next.symptoms.severe_headache).toBe("present");
   });
 });

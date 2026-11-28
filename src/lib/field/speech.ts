@@ -169,7 +169,7 @@ const T: Record<
   },
 };
 
-const joinList = (items: string[], locale: Locale) =>
+export const joinList = (items: string[], locale: Locale) =>
   items.length < 2
     ? items.join("")
     : `${items.slice(0, -1).join(", ")} ${AND[locale]} ${items.at(-1)}`;

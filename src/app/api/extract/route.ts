@@ -13,6 +13,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const {
       transcript,
+      question,
       language = "mr",
       provider = process.env.LLM_PROVIDER ||
         (process.env.SARVAM_API_KEY ? "sarvam" : "mock"),
@@ -33,7 +34,11 @@ export async function POST(req: NextRequest) {
           ? new ClaudeExtractAdapter()
           : new LocalExtractAdapter();
 
-    const result = await adapter.extract(transcript, language);
+    const result = await adapter.extract(
+      transcript,
+      language,
+      typeof question === "string" ? question.slice(0, 300) : undefined,
+    );
     const usedProvider =
       adapter instanceof SarvamExtractAdapter
         ? "sarvam"
