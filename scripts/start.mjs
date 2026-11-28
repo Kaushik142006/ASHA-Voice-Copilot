@@ -2,6 +2,9 @@ import { cpSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
+// Read local environment files at runtime; never include them in the build image.
+if (existsSync(".env.local")) process.loadEnvFile(".env.local");
+if (existsSync(".env")) process.loadEnvFile(".env");
 const server = resolve(".next/standalone/server.js");
 if (!existsSync(server))
   throw new Error(

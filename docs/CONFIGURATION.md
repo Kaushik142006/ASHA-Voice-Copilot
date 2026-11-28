@@ -23,6 +23,8 @@ TTS_PROVIDER=sarvam
 LLM_PROVIDER=sarvam
 ```
 
+`.env` and `.env.local` are in `.gitignore`. Next.js development and the production startup script read them; `.env.local` takes priority. A key alone enables Sarvam unless a provider is explicitly set to `mock` or `browser`.
+
 `.env` is in `.gitignore`. Restart the server after any change (`Ctrl+C`, then `pnpm dev`) — Next.js reads `.env` only at start.
 
 | Variable | Used by | Without it |
@@ -69,14 +71,12 @@ Optional Python check (needs `pip install sarvamai`): `python3 scripts/sarvam_ch
 ## 4. Test voice in the browser
 
 - Use **Chrome** (desktop or Android). The microphone only works on `http://localhost` or **HTTPS**.
-- On a phone, `http://192.168.x.x:3000` silently blocks the microphone. Use one of:
-  - `pnpm dev --experimental-https` and open `https://<laptop-ip>:3000` (accept the certificate warning), or
-  - a tunnel such as `ngrok http 3000`.
+- On a phone, an ordinary HTTP LAN address does not provide a secure microphone context. Use the HTTPS deployment URL or an HTTPS tunnel you configure. Do not bypass certificate warnings.
 - `public/demo-audio/*.wav` contain test tones, not speech; Sarvam correctly returns an empty transcript for them. Record real clips to test.
 
 ## 5. Docker
 
-`docker compose up --build` reads the same `.env` from the project folder. With no `.env`, every provider defaults to `mock`.
+`docker compose up --build` reads `.env` when present. With no `.env` or keys, the full local/browser core flow works. If your key is in `.env.local`, use `docker compose --env-file .env.local up --build`; environment files are not copied into the image.
 
 ## Troubleshooting
 

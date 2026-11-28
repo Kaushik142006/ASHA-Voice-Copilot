@@ -289,6 +289,9 @@
     "nav_home": "முகப்பு",
     "nav_patients": "பெண்கள்",
     "nav_visits": "வருகைகள்",
-    "nav_settings": "அமைப்பு"
+    "nav_settings": "அமைப்பு",
+    "via_sarvam": "Sarvam குரல்",
+    "via_browser": "உலாவி குரல் · சேவை மாறினால் மீண்டும் சொல்லவும்",
+    "via_manual": "கைமுறை உள்ளீடு · குரல் கிடைக்கவில்லை"
   }
 }

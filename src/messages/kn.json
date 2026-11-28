@@ -289,6 +289,9 @@
     "nav_home": "ಮುಖಪುಟ",
     "nav_patients": "ಮಹಿಳೆಯರು",
     "nav_visits": "ಭೇಟಿಗಳು",
-    "nav_settings": "ಸೆಟ್ಟಿಂಗ್"
+    "nav_settings": "ಸೆಟ್ಟಿಂಗ್",
+    "via_sarvam": "Sarvam ಧ್ವನಿ",
+    "via_browser": "ಬ್ರೌಸರ್ ಧ್ವನಿ · ಸೇವೆ ಬದಲಾದರೆ ಮತ್ತೆ ಹೇಳಿ",
+    "via_manual": "ಕೈಯಿಂದ ನಮೂದಿಸಿ · ಧ್ವನಿ ಲಭ್ಯವಿಲ್ಲ"
   }
 }

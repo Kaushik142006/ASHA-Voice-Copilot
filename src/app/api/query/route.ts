@@ -23,7 +23,10 @@ const Body = z.object({
 export async function POST(req: NextRequest) {
   const parsed = Body.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success)
-    return NextResponse.json({ error: "question is required" }, { status: 400 });
+    return NextResponse.json(
+      { error: "question is required" },
+      { status: 400 },
+    );
   const { question } = parsed.data;
 
   const ctx = {
@@ -35,7 +38,12 @@ export async function POST(req: NextRequest) {
   let parser: "sarvam" | "rules" = "rules";
   let parserError: string | undefined;
   const key = process.env.SARVAM_API_KEY;
-  if ((process.env.LLM_PROVIDER || "").toLowerCase() === "sarvam" && key) {
+  if (
+    (
+      process.env.LLM_PROVIDER || (process.env.SARVAM_API_KEY ? "sarvam" : "")
+    ).toLowerCase() === "sarvam" &&
+    key
+  ) {
     try {
       filter = await parseQuerySarvam(question, ctx, key);
       parser = "sarvam";
@@ -48,8 +56,16 @@ export async function POST(req: NextRequest) {
     filter = parseQueryRules(question, ctx);
   }
 
-  const rows = runQuery(filter, mockStore.getEnrichedVisits(), mockStore.alerts);
-  console.info("[/api/query]", { parser, filter: describeFilter(filter), rows: rows.length });
+  const rows = runQuery(
+    filter,
+    mockStore.getEnrichedVisits(),
+    mockStore.alerts,
+  );
+  console.info("[/api/query]", {
+    parser,
+    filter: describeFilter(filter),
+    rows: rows.length,
+  });
 
   return NextResponse.json({
     question,

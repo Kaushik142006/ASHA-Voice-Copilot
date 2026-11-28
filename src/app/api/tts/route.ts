@@ -10,7 +10,10 @@ const LANG_CODE_MAP: Record<string, string> = {
 
 export async function POST(req: NextRequest) {
   try {
-    const provider = (process.env.TTS_PROVIDER || "browser").toLowerCase();
+    const provider = (
+      process.env.TTS_PROVIDER ||
+      (process.env.SARVAM_API_KEY ? "sarvam" : "browser")
+    ).toLowerCase();
     const apiKey = process.env.SARVAM_API_KEY || "";
 
     if (provider !== "sarvam" || !apiKey) {
@@ -34,11 +37,12 @@ export async function POST(req: NextRequest) {
         "api-subscription-key": apiKey,
         "Content-Type": "application/json",
       },
+      signal: AbortSignal.timeout(8000),
       body: JSON.stringify({
-        inputs: [text],
-        target_language_code: LANG_CODE_MAP[language] || "mr-IN",
+        text,
+        language_code: LANG_CODE_MAP[language] || "mr-IN",
         model: "bulbul:v3",
-        speaker: "kavya",
+        speaker: "shubh",
         pace: 0.95,
       }),
     });

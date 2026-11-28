@@ -211,6 +211,9 @@ export default function FieldWorkspace() {
   const [correction, setCorrection] = useState<Field | null>(null);
   const [correctValue, setCorrectValue] = useState("");
   const [correctionText, setCorrectionText] = useState("");
+  const [voiceProvider, setVoiceProvider] = useState<
+    "sarvam" | "browser" | "manual"
+  >("manual");
   const [listening, setListening] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
   const [speechConsent, setSpeechConsent] = useState(false);
@@ -269,6 +272,15 @@ export default function FieldWorkspace() {
           .then(() => pullDeliveryStatuses())
           .catch(() => {});
     };
+    const providerChanged = (event: Event) => {
+      const value = (event as CustomEvent).detail;
+      if (["sarvam", "browser", "manual"].includes(value)) {
+        setVoiceProvider(value);
+        setTranscribing(false);
+        setListening(value !== "manual");
+      }
+    };
+    window.addEventListener("asha-voice-provider", providerChanged);
     connection();
     const deliveryPoll = setInterval(() => {
       if (navigator.onLine)
@@ -293,6 +305,7 @@ export default function FieldWorkspace() {
     return () => {
       active = false;
       clearInterval(deliveryPoll);
+      window.removeEventListener("asha-voice-provider", providerChanged);
       unsub();
       window.removeEventListener("online", connection);
       window.removeEventListener("offline", connection);
@@ -481,7 +494,11 @@ export default function FieldWorkspace() {
     // Misheard answers per question: re-ask once with a hint, then leave that field for typing.
     // Keep miss counts for this visit across mic taps, so a re-tap never restarts the loop.
     if (voiceMisses.current.draftId !== draft.id)
-      voiceMisses.current = { draftId: draft.id, failures: {}, skipped: new Set() };
+      voiceMisses.current = {
+        draftId: draft.id,
+        failures: {},
+        skipped: new Set(),
+      };
     const failures = voiceMisses.current.failures;
     voiceMisses.current.skipped.forEach((f) => skipped.add(f));
     let retryHint = "";
@@ -514,7 +531,9 @@ export default function FieldWorkspace() {
             working = next;
             setDraft((prev) => (prev ? { ...prev, input: working } : prev));
             const answered =
-              !!context && next[context] !== null && !next.unclear.includes(context);
+              !!context &&
+              next[context] !== null &&
+              !next.unclear.includes(context);
             if (context && !answered) {
               failures[context] = (failures[context] ?? 0) + 1;
               const heard = outOfRangeNumber(text, context);
@@ -1204,6 +1223,9 @@ export default function FieldWorkspace() {
                             : t(listening ? "listening" : "startMic")}
                         </h2>
                         <p>{t("speakNaturally")}</p>
+                        <p className="field-provider-note" role="status">
+                          {t(`via_${voiceProvider}` as MessageKey)}
+                        </p>
                         {voicePrompt && (
                           <p className="field-info" role="status">
                             {voicePrompt}

@@ -289,6 +289,9 @@
     "nav_home": "मुख्यपृष्ठ",
     "nav_patients": "महिला",
     "nav_visits": "भेटी",
-    "nav_settings": "सेटिंग"
+    "nav_settings": "सेटिंग",
+    "via_sarvam": "Sarvam आवाज सेवा",
+    "via_browser": "ब्राउझर आवाज · सेवा बदलल्यास पुन्हा बोला",
+    "via_manual": "स्वतः भरा · आवाज उपलब्ध नाही"
   }
 }

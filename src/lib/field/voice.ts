@@ -1,4 +1,11 @@
-import { SYMPTOMS, type Field, type Locale, type Presence, type Symptom, type VisitInput } from "./types";
+import {
+  SYMPTOMS,
+  type Field,
+  type Locale,
+  type Presence,
+  type Symptom,
+  type VisitInput,
+} from "./types";
 import { languages } from "./i18n";
 import { wordsToDigits } from "./numbers";
 // Deliberately bounded local extractor, not a claim of general multilingual STT.
@@ -15,14 +22,18 @@ const COPULA = "(?:\\s+(?:है|हैं|hai|hain|आहे|ahe|aahe))?";
 const CLAUSE_END =
   "(?=\\s*(?:$|[,.;!?।]|(?:and|aur|और|आणि|ani|but|par|पर|लेकिन|lekin)(?![\\p{L}\\p{M}])))";
 /** Negator that closes the clause: "bleeding nahi hai", "रक्तस्राव नाही." */
-const NEGATED_SYMPTOM = new RegExp(`^\\s*${NEGATOR}${COPULA}${CLAUSE_END}`, "u");
+const NEGATED_SYMPTOM = new RegExp(
+  `^\\s*${NEGATOR}${COPULA}${CLAUSE_END}`,
+  "u",
+);
 /** Negator followed by more words: "रक्तस्राव नहीं रुक रहा" negates a verb, not the symptom. */
 const NEGATED_VERB = new RegExp(`^\\s*${NEGATOR}(?![\\p{L}\\p{M}])`, "u");
 const NEGATED_BEFORE = /(?:^|[\s,.;])(?:no|not|without|bina|बिना)\s*$/u;
 
 /** Classify one symptom mention. Ambiguous negation is "uncertain", never "absent". */
 export function classifyMention(before: string, after: string): Presence {
-  if (NEGATED_BEFORE.test(before) || NEGATED_SYMPTOM.test(after)) return "absent";
+  if (NEGATED_BEFORE.test(before) || NEGATED_SYMPTOM.test(after))
+    return "absent";
   if (NEGATED_VERB.test(after)) return "uncertain";
   return "present";
 }
@@ -35,7 +46,8 @@ export const PLAUSIBLE: Record<Field, [number, number]> = {
   hb: [3, 20],
   gestation: [1, 10],
 };
-const inRange = (field: Field, v: number) => v >= PLAUSIBLE[field][0] && v <= PLAUSIBLE[field][1];
+const inRange = (field: Field, v: number) =>
+  v >= PLAUSIBLE[field][0] && v <= PLAUSIBLE[field][1];
 function plausibleBp(sys: number, dia: number) {
   return inRange("systolic", sys) && inRange("diastolic", dia) && sys > dia;
 }
@@ -45,7 +57,10 @@ function plausibleBp(sys: number, dia: number) {
  * Accepts "140", "140 है", "ऊपर वाला एक सौ चालीस", "one forty", "BP 140 by 90" (fills both).
  * Returns null when the answer holds no single believable value.
  */
-export function answerForField(text: string, context: Field): Partial<VisitInput> | null {
+export function answerForField(
+  text: string,
+  context: Field,
+): Partial<VisitInput> | null {
   const labelled = extractReadings(text).patch;
   if (labelled[context] != null) return labelled;
   if (context === "systolic" || context === "diastolic") {
@@ -60,14 +75,20 @@ export function answerForField(text: string, context: Field): Partial<VisitInput
     ),
   ];
   if (numbers.length === 1) return { [context]: numbers[0] };
-  if (context === "systolic" && numbers.length === 2 && plausibleBp(numbers[0], numbers[1]))
+  if (
+    context === "systolic" &&
+    numbers.length === 2 &&
+    plausibleBp(numbers[0], numbers[1])
+  )
     return { systolic: numbers[0], diastolic: numbers[1] };
   return null;
 }
 
 /** A number that was clearly said for this field but is outside the believable range (e.g. BP 279). */
 export function outOfRangeNumber(text: string, context: Field): number | null {
-  const numbers = [...normalizeNumbers(text).matchAll(/\d+(?:\.\d+)?/g)].map((m) => Number(m[0]));
+  const numbers = [...normalizeNumbers(text).matchAll(/\d+(?:\.\d+)?/g)].map(
+    (m) => Number(m[0]),
+  );
   if (!numbers.length || numbers.some((v) => inRange(context, v))) return null;
   return numbers[0];
 }
@@ -85,13 +106,19 @@ export function extractReadings(text: string): {
     else if (unique.length > 1) unclear.push(field);
   };
   // Labelled BP: "BP 140 by 90", "BP 140/90", "BP 140 90", "BP hai 140 aur 90", or just "BP 140".
-  const BP_LABEL = "(?:\\bbp\\b|b\\.p\\.?|blood pressure|बीपी|बी\\.पी\\.?|रक्तदाब|रक्तचाप|ಬಿಪಿ|இரத்த அழுத்தம்|பிபி)";
-  const BP_SEP = "(?:by|upon|over|on|बाय|ಬೈ|பை|\\/|पर|aur|और|आणि|ani|and|to|-|,)";
-  const FILLER = "(?:\\s*(?:is|was|hai|है|था|थी|होता|आहे|ahe|aahe|कितना|reading))*";
+  const BP_LABEL =
+    "(?:\\bbp\\b|b\\.p\\.?|blood pressure|बीपी|बी\\.पी\\.?|रक्तदाब|रक्तचाप|ಬಿಪಿ|இரத்த அழுத்தம்|பிபி)";
+  const BP_SEP =
+    "(?:by|upon|over|on|बाय|ಬೈ|பை|\\/|पर|aur|और|आणि|ani|and|to|-|,)";
+  const FILLER =
+    "(?:\\s*(?:is|was|hai|है|था|थी|होता|आहे|ahe|aahe|कितना|reading))*";
   const pairs: [number, number][] = [];
   const singles: number[] = [];
   for (const m of input.matchAll(
-    new RegExp(`${BP_LABEL}${FILLER}\\s*[:=]?\\s*(\\d{2,3})(?:\\s*${BP_SEP}?\\s*(\\d{2,3}))?`, "gu"),
+    new RegExp(
+      `${BP_LABEL}${FILLER}\\s*[:=]?\\s*(\\d{2,3})(?:\\s*${BP_SEP}?\\s*(\\d{2,3}))?`,
+      "gu",
+    ),
   )) {
     const sys = Number(m[1]);
     const dia = m[2] ? Number(m[2]) : null;
@@ -100,13 +127,18 @@ export function extractReadings(text: string): {
   }
   // Unlabelled pair, only when clearly a BP: "130 by 85", "130/85".
   if (!pairs.length && !singles.length)
-    for (const m of input.matchAll(/(?<![\d.])(\d{2,3})\s*(?:by|over|upon|बाय|ಬೈ|பை|\/)\s*(\d{2,3})(?![\d.])/gu)) {
+    for (const m of input.matchAll(
+      /(?<![\d.])(\d{2,3})\s*(?:by|over|upon|बाय|ಬೈ|பை|\/)\s*(\d{2,3})(?![\d.])/gu,
+    )) {
       const sys = Number(m[1]);
       const dia = Number(m[2]);
       if (plausibleBp(sys, dia)) pairs.push([sys, dia]);
     }
   assign("systolic", [...pairs.map((p) => p[0]), ...singles]);
-  assign("diastolic", pairs.map((p) => p[1]));
+  assign(
+    "diastolic",
+    pairs.map((p) => p[1]),
+  );
   assign(
     "hb",
     [
@@ -173,7 +205,10 @@ export function extractReadings(text: string): {
       let index = input.indexOf(term);
       while (index >= 0) {
         const before = input.slice(Math.max(0, index - 16), index);
-        const after = input.slice(index + term.length, index + term.length + 30);
+        const after = input.slice(
+          index + term.length,
+          index + term.length + 30,
+        );
         results.push(classifyMention(before, after));
         index = input.indexOf(term, index + term.length);
       }
@@ -246,12 +281,9 @@ export function stopPlayback() {
 }
 
 export type ListenErrorReason =
-  | "permission"
-  | "empty"
-  | "network"
-  | "unsupported";
+  "permission" | "empty" | "network" | "unsupported";
 
-export function listen(
+function listenSarvam(
   locale: Locale,
   onText: (text: string) => void,
   onEnd: () => void,
@@ -264,8 +296,11 @@ export function listen(
     let recorder: MediaRecorder | null = null;
     let stream: MediaStream | null = null;
     const chunks: Blob[] = [];
+    const controller = new AbortController();
+    let recordingTimer: ReturnType<typeof setTimeout> | undefined;
 
     const releaseStream = () => {
+      clearTimeout(recordingTimer);
       if (stream) {
         stream.getTracks().forEach((track) => track.stop());
         stream = null;
@@ -280,7 +315,7 @@ export function listen(
             noiseSuppression: true,
           },
         });
-        if (aborted) {
+        if (aborted || finished) {
           releaseStream();
           return;
         }
@@ -320,6 +355,10 @@ export function listen(
             const res = await fetch("/api/stt", {
               method: "POST",
               body: formData,
+              signal: AbortSignal.any([
+                controller.signal,
+                AbortSignal.timeout(8000),
+              ]),
             });
             if (aborted) return;
             if (!res.ok) {
@@ -340,6 +379,9 @@ export function listen(
         };
 
         recorder.start(250);
+        recordingTimer = setTimeout(() => {
+          if (recorder?.state === "recording") recorder.stop();
+        }, 25000);
       } catch (err: unknown) {
         releaseStream();
         if (!aborted) {
@@ -375,6 +417,7 @@ export function listen(
     };
     finish.abort = () => {
       aborted = true;
+      controller.abort();
       if (recorder && recorder.state !== "inactive") {
         recorder.stop();
       } else {
@@ -384,6 +427,14 @@ export function listen(
     return finish;
   }
 
+  return listenBrowser(locale, onText, onEnd, onError);
+}
+function listenBrowser(
+  locale: Locale,
+  onText: (text: string) => void,
+  onEnd: () => void,
+  onError: (reason?: ListenErrorReason) => void,
+): ListenHandle {
   const Constructor =
     window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!Constructor) {
@@ -412,6 +463,68 @@ export function listen(
   const stop: ListenHandle = () => recognition.stop();
   stop.abort = () => recognition.abort();
   return stop;
+}
+
+function announceVoiceProvider(provider: "sarvam" | "browser" | "manual") {
+  window.dispatchEvent(
+    new CustomEvent("asha-voice-provider", { detail: provider }),
+  );
+}
+export function listen(...args: Parameters<typeof listenSarvam>): ListenHandle {
+  const [locale, onText, onEnd, onError, onProcessing] = args;
+  const browser = () => {
+    const available = !!(
+      window.SpeechRecognition || window.webkitSpeechRecognition
+    );
+    announceVoiceProvider(available ? "browser" : "manual");
+    return listenBrowser(locale, onText, onEnd, onError);
+  };
+  if (!mediaRecorderSupported()) return browser();
+  let canceled = false;
+  let active: ListenHandle | undefined;
+  const controller = new AbortController();
+  const fallback = () => {
+    if (!canceled) active = browser();
+  };
+  void fetch("/api/stt", {
+    cache: "no-store",
+    signal: AbortSignal.any([controller.signal, AbortSignal.timeout(2000)]),
+  })
+    .then((response) => (response.ok ? response.json() : { configured: false }))
+    .then((config) => {
+      if (canceled) return;
+      if (!config.configured) {
+        fallback();
+        return;
+      }
+      announceVoiceProvider("sarvam");
+      active = listenSarvam(
+        locale,
+        onText,
+        onEnd,
+        (reason) => {
+          if (canceled) return;
+          if (reason === "network" || reason === "unsupported") fallback();
+          else onError(reason);
+        },
+        onProcessing,
+      );
+    })
+    .catch(() => fallback());
+  const finish: ListenHandle = () => {
+    if (active) active();
+    else {
+      canceled = true;
+      controller.abort();
+      onEnd();
+    }
+  };
+  finish.abort = () => {
+    canceled = true;
+    controller.abort();
+    active?.abort?.();
+  };
+  return finish;
 }
 
 function browserSpeak(
@@ -460,6 +573,7 @@ export function speak(
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ text, language: locale }),
+          signal: AbortSignal.timeout(8000),
         });
         if (gen !== ttsGeneration) return;
         if (!res.ok) throw new Error(`TTS failed (${res.status})`);
@@ -533,7 +647,11 @@ export function mergeTranscript(
   let parsed = extractReadings(text);
   if (context) {
     const answer = answerForField(text, context);
-    if (answer) parsed = { patch: { ...parsed.patch, ...answer }, unclear: parsed.unclear.filter((f) => !(f in answer)) };
+    if (answer)
+      parsed = {
+        patch: { ...parsed.patch, ...answer },
+        unclear: parsed.unclear.filter((f) => !(f in answer)),
+      };
   }
   const resolved = Object.keys(parsed.patch) as Field[];
   return {
@@ -597,6 +715,7 @@ export async function extractWithServer(
     const res = await fetch("/api/extract", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(8000),
       body: JSON.stringify({
         transcript: context ? `${CONTEXT_HINT[context]}: ${text}` : text,
         language: locale,
@@ -649,19 +768,27 @@ export function reconcileServerFields(
   const next: VisitInput = { ...local, symptoms: { ...local.symptoms } };
   const unclear = new Set(local.unclear);
   const serverValues: Partial<Record<Field, number>> = {};
-  if (typeof f.gestation_months === "number") serverValues.gestation = f.gestation_months;
+  if (typeof f.gestation_months === "number")
+    serverValues.gestation = f.gestation_months;
   if (typeof f.bp_systolic === "number") serverValues.systolic = f.bp_systolic;
-  if (typeof f.bp_diastolic === "number") serverValues.diastolic = f.bp_diastolic;
+  if (typeof f.bp_diastolic === "number")
+    serverValues.diastolic = f.bp_diastolic;
   if (typeof f.hemoglobin === "number") serverValues.hb = f.hemoglobin;
   // Answering one question: accept only that field (and the lower BP if both BP numbers were said).
   if (context)
     for (const field of Object.keys(serverValues) as Field[])
-      if (field !== context && !(context === "systolic" && field === "diastolic"))
+      if (
+        field !== context &&
+        !(context === "systolic" && field === "diastolic")
+      )
         delete serverValues[field];
   for (const field of Object.keys(serverValues) as Field[])
     if (!inRange(field, serverValues[field]!)) delete serverValues[field];
 
-  for (const [field, value] of Object.entries(serverValues) as [Field, number][]) {
+  for (const [field, value] of Object.entries(serverValues) as [
+    Field,
+    number,
+  ][]) {
     const localRead = local[field] !== current[field] && local[field] !== null;
     if (localRead && local[field] !== value) {
       next[field] = null;
@@ -685,7 +812,8 @@ export function reconcileServerFields(
 
   for (const symptom of serverPresent) {
     next.symptoms[symptom] =
-      utteranceSymptoms[symptom] === "absent" || utteranceSymptoms[symptom] === "uncertain"
+      utteranceSymptoms[symptom] === "absent" ||
+      utteranceSymptoms[symptom] === "uncertain"
         ? "uncertain"
         : "present";
   }
