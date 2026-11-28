@@ -10,7 +10,7 @@
 - The built-in extractor is deliberately narrow (labelled readings, native digits, number words, negation). Kannada and Tamil number words and the interface translations still need **native-speaker review** (`docs/NUMBER_WORDS_REVIEW.md`).
 - The browser speech fallback depends on the browser, OS and installed voices. An Indic text is never read in an English voice; the transcript and buttons are shown instead.
 - Speech needs the network. Offline, the ASHA types the readings; local warnings still work.
-- The visit map background is OpenStreetMap tiles and needs the network; village pins still show without it. Village locations are fictional.
+- The visit map background is OpenStreetMap tiles and needs the network; village pins still show without it. Village locations are fictional. The PHC/CHC/hospital network on the map is fictional reference data, and distances are straight-line, not road distance.
 - The ANM side's interface is in English (answers to enquiries come in the question's language).
 - Bhashini ASR is implemented as an optional provider (3.8), but has not been tested against a live account. See server configuration instructions.
 

@@ -97,7 +97,7 @@ export default function VisitMapPage() {
               />
               {stale ? "Reconnecting" : "Live"}
             </span>
-            <div className="absolute bottom-4 left-4 z-[500] flex items-center gap-4 bg-white/90 px-4 py-2 rounded-2xl border border-gray-100 text-xs font-semibold text-gray-700">
+            <div className="absolute bottom-4 left-4 right-4 z-[500] flex flex-wrap items-center gap-x-4 gap-y-1 bg-white/90 px-4 py-2 rounded-2xl border border-gray-100 text-xs font-semibold text-gray-700">
               {(["Normal", "Refer", "Urgent"] as const).map((l) => (
                 <span key={l} className="flex items-center gap-1.5">
                   <span
@@ -106,6 +106,22 @@ export default function VisitMapPage() {
                   {l === "Normal" ? "No open alerts" : l}
                 </span>
               ))}
+              <span className="w-px h-4 bg-gray-200" />
+              {(
+                [
+                  ["PHC", "bg-teal-700"],
+                  ["CHC", "bg-blue-600"],
+                  ["Hospital", "bg-violet-600"],
+                ] as const
+              ).map(([label, bg]) => (
+                <span key={label} className="flex items-center gap-1.5">
+                  <span className={`w-2.5 h-2.5 rounded-[3px] ${bg}`} />
+                  {label}
+                </span>
+              ))}
+              <span className="text-[10px] font-medium text-gray-400">
+                straight-line distance · fictional facilities
+              </span>
             </div>
             {unplaced.length > 0 && (
               <p className="absolute top-4 left-4 z-[500] text-[11px] text-gray-500 bg-white/90 rounded-xl px-3 py-1">
@@ -134,7 +150,11 @@ export default function VisitMapPage() {
                     <span className="font-extrabold text-sm text-gray-900">
                       {a.patient_name}
                     </span>
-                    <RiskBadge level={a.level} ruleVersion={a.rule_version} size="sm" />
+                    <RiskBadge
+                      level={a.level}
+                      ruleVersion={a.rule_version}
+                      size="sm"
+                    />
                   </div>
                   <div className="text-xs text-gray-600">
                     {a.bp_systolic != null
