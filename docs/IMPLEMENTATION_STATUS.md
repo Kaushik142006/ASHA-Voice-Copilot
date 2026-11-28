@@ -52,3 +52,15 @@ Hard acceptance: a public fresh checkout must run with `docker compose up --buil
 - [x] 2.5 Architecture page lists every integration as Live, Demo or Planned; no Wispr, WhatsApp or SMS claims. `/dev/lab` and `/dev/design-system` return 404 in production unless `ENABLE_DEV_PAGES=true`; `/dev/demo` stays.
 - [x] 2.6 Sweep: ANM name, facility, alert badge, field ASHA identity, enquiry examples and rule thresholds come from records or the risk engine.
 - Checks: tsc OK, 134 tests, production build OK, keyless smoke PASS, screens checked in the browser.
+
+## Phase 3 — voice reliability
+
+- [x] 3.1 Already in place from Phase 0: Sarvam (8 s timeout) → browser speech → typing, with a "via" chip. Kept as is.
+- [x] 3.2 The last transcript the speech service returned is shown under the current question ("Heard: …").
+- [x] 3.3 An uncertain symptom that would raise the rule-engine level if present must be answered yes/no. Guided voice asks it once; the review screen blocks saving (button and voice confirm) until answered. Tested in jsdom.
+- [x] 3.4 Speech confidence is only stored when the provider returns one; no invented 0.93/0.88/0.95.
+- [x] 3.5 Kannada and Tamil numbers 1–199, including joined forms and "nooru"; Kannada/Tamil "and" accepted between BP numbers. Native review: **pending**, tracked in `docs/NUMBER_WORDS_REVIEW.md`.
+- [ ] 3.6 Real demo recordings: needs 4 consented fictional recordings from the team.
+- [x] 3.7 Enquiry answers translated with Sarvam (mayura:v1) into the question's language and read aloud in it. If a number changes or the service fails, English is shown with a note. Verified live in Hindi and Marathi.
+- [ ] 3.8 Bhashini: not started. Needs ULCA credentials, and the browser's WebM audio converted to WAV on the server.
+- Checks: tsc OK, 156 tests, production build OK, keyless smoke PASS.
