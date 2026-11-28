@@ -1,4 +1,4 @@
-import { SYMPTOMS, type Field, type Locale, type Symptom, type VisitInput } from "./types";
+import { SYMPTOMS, type Field, type Locale, type Presence, type Symptom, type VisitInput } from "./types";
 import { languages } from "./i18n";
 // Deliberately bounded local extractor, not a claim of general multilingual STT.
 const words: Record<string, string> = {
@@ -38,6 +38,23 @@ export function normalizeNumbers(text: string): string {
     /(\d+)\s*(?:पॉइंट|पॉईंट|दशमलव|दशांश|point|decimal|ಪಾಯಿಂಟ್|புள்ளி)\s*(\d+)/g,
     "$1.$2",
   );
+}
+const NEGATOR =
+  "(?:नहीं|नही|नाही|nahi|nahin|nahee|nai|ಇಲ್ಲ|illa|இல்லை|illai|absent|is absent|नसणे)";
+const COPULA = "(?:\\s+(?:है|हैं|hai|hain|आहे|ahe|aahe))?";
+const CLAUSE_END =
+  "(?=\\s*(?:$|[,.;!?।]|(?:and|aur|और|आणि|ani|but|par|पर|लेकिन|lekin)(?![\\p{L}\\p{M}])))";
+/** Negator that closes the clause: "bleeding nahi hai", "रक्तस्राव नाही." */
+const NEGATED_SYMPTOM = new RegExp(`^\\s*${NEGATOR}${COPULA}${CLAUSE_END}`, "u");
+/** Negator followed by more words: "रक्तस्राव नहीं रुक रहा" negates a verb, not the symptom. */
+const NEGATED_VERB = new RegExp(`^\\s*${NEGATOR}(?![\\p{L}\\p{M}])`, "u");
+const NEGATED_BEFORE = /(?:^|[\s,.;])(?:no|not|without|bina|बिना)\s*$/u;
+
+/** Classify one symptom mention. Ambiguous negation is "uncertain", never "absent". */
+export function classifyMention(before: string, after: string): Presence {
+  if (NEGATED_BEFORE.test(before) || NEGATED_SYMPTOM.test(after)) return "absent";
+  if (NEGATED_VERB.test(after)) return "uncertain";
+  return "present";
 }
 export function extractReadings(text: string): {
   patch: Partial<VisitInput>;
@@ -125,28 +142,20 @@ export function extractReadings(text: string): {
   };
   const symptoms: VisitInput["symptoms"] = {};
   for (const [key, aliases] of Object.entries(terms)) {
-    const results: boolean[] = [];
+    const results: Presence[] = [];
     for (const term of aliases) {
-      let start = 0;
-      let index = input.indexOf(term, start);
+      let index = input.indexOf(term);
       while (index >= 0) {
         const before = input.slice(Math.max(0, index - 16), index);
-        const after = input.slice(
-          index + term.length,
-          index + term.length + 22,
-        );
-        results.push(
-          /\b(?:no|not|without)\s*$/.test(before) ||
-            /^\s*(?:नाही|नहीं|ಇಲ್ಲ|இல்லை|absent|is absent|नसणे)/.test(after),
-        );
-        start = index + term.length;
-        index = input.indexOf(term, start);
+        const after = input.slice(index + term.length, index + term.length + 30);
+        results.push(classifyMention(before, after));
+        index = input.indexOf(term, index + term.length);
       }
     }
     if (results.length)
-      symptoms[key as Symptom] = results.every((x) => x)
+      symptoms[key as Symptom] = results.every((x) => x === "absent")
         ? "absent"
-        : results.every((x) => !x)
+        : results.every((x) => x === "present")
           ? "present"
           : "uncertain";
   }
@@ -571,47 +580,76 @@ export async function extractWithServer(
     });
     if (!res.ok) return local;
 
-    const data = (await res.json()) as {
-      fields?: {
-        gestation_months?: number | null;
-        bp_systolic?: number | null;
-        bp_diastolic?: number | null;
-        hemoglobin?: number | null;
-        symptoms?: string[];
-        fetal_movement?: "reduced" | "normal" | "absent" | null;
-      };
-    };
+    const data = (await res.json()) as { fields?: ServerFields };
     const f = data.fields;
     if (!f) return local;
 
-    const patch: Partial<VisitInput> = {};
-    if (typeof f.gestation_months === "number") patch.gestation = f.gestation_months;
-    if (typeof f.bp_systolic === "number") patch.systolic = f.bp_systolic;
-    if (typeof f.bp_diastolic === "number") patch.diastolic = f.bp_diastolic;
-    if (typeof f.hemoglobin === "number") patch.hb = f.hemoglobin;
-
-    const nextSymptoms: VisitInput["symptoms"] = { ...local.symptoms };
-    for (const rawSym of f.symptoms || []) {
-      const mapped = SERVER_SYMPTOM_MAP[rawSym];
-      if (mapped && SYMPTOMS.includes(mapped) && nextSymptoms[mapped] !== "absent") {
-        nextSymptoms[mapped] = "present";
-      }
-    }
-    if (
-      (f.fetal_movement === "reduced" || f.fetal_movement === "absent") &&
-      nextSymptoms.reduced_fetal_movement !== "absent"
-    ) {
-      nextSymptoms.reduced_fetal_movement = "present";
-    }
-
-    const resolved = Object.keys(patch) as Field[];
-    return {
-      ...local,
-      ...patch,
-      symptoms: nextSymptoms,
-      unclear: local.unclear.filter((item) => !resolved.includes(item)),
-    };
+    return reconcileServerFields(current, local, text, f, context);
   } catch {
     return local;
   }
+}
+
+export interface ServerFields {
+  gestation_months?: number | null;
+  bp_systolic?: number | null;
+  bp_diastolic?: number | null;
+  hemoglobin?: number | null;
+  symptoms?: string[];
+  fetal_movement?: "reduced" | "normal" | "absent" | null;
+}
+
+/**
+ * Combine the local rule extractor with the server (Sarvam) extraction for ONE utterance.
+ * Safety rules: a disagreement is never resolved silently.
+ *  - Number: if both read a value from this utterance and they differ, the field is cleared and marked unclear
+ *    so the read-back asks again. If only the server read it (e.g. spoken number words), the server value is used.
+ *  - Symptom: if the local extractor says "absent" and the server says present, it becomes "uncertain".
+ *    A symptom the local extractor found present is never removed by the server.
+ */
+export function reconcileServerFields(
+  current: VisitInput,
+  local: VisitInput,
+  text: string,
+  f: ServerFields,
+  context?: Field,
+): VisitInput {
+  const next: VisitInput = { ...local, symptoms: { ...local.symptoms } };
+  const unclear = new Set(local.unclear);
+  const serverValues: Partial<Record<Field, number>> = {};
+  if (typeof f.gestation_months === "number") serverValues.gestation = f.gestation_months;
+  if (typeof f.bp_systolic === "number") serverValues.systolic = f.bp_systolic;
+  if (typeof f.bp_diastolic === "number") serverValues.diastolic = f.bp_diastolic;
+  if (typeof f.hemoglobin === "number") serverValues.hb = f.hemoglobin;
+
+  for (const [field, value] of Object.entries(serverValues) as [Field, number][]) {
+    const localRead = local[field] !== current[field] && local[field] !== null;
+    if (localRead && local[field] !== value) {
+      next[field] = null;
+      unclear.add(field);
+    } else if (!localRead) {
+      next[field] = value;
+      unclear.delete(field);
+    } else {
+      unclear.delete(field);
+    }
+  }
+
+  const utteranceSymptoms = extractReadings(text).patch.symptoms ?? {};
+  const serverPresent = new Set<Symptom>();
+  for (const raw of f.symptoms || []) {
+    const mapped = SERVER_SYMPTOM_MAP[raw];
+    if (mapped && SYMPTOMS.includes(mapped)) serverPresent.add(mapped);
+  }
+  if (f.fetal_movement === "reduced" || f.fetal_movement === "absent")
+    serverPresent.add("reduced_fetal_movement");
+
+  for (const symptom of serverPresent) {
+    next.symptoms[symptom] =
+      utteranceSymptoms[symptom] === "absent" || utteranceSymptoms[symptom] === "uncertain"
+        ? "uncertain"
+        : "present";
+  }
+  next.unclear = [...unclear];
+  return next;
 }

@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { extractReadings, confirmationReply } from "./voice";
+import {
+  extractReadings,
+  confirmationReply,
+  mergeTranscript,
+  reconcileServerFields,
+} from "./voice";
 import { scenarios } from "./demo";
 import { emptyInput } from "./types";
 import { evaluateVisit, toStructured } from "./risk";
@@ -138,5 +143,51 @@ describe("unverified readings", () => {
         hb: 19,
       }),
     ).toMatchObject({ incomplete: true, invalid: ["hb"] });
+  });
+});
+
+describe("symptom negation is clause-aware", () => {
+  it.each([
+    ["रक्तस्राव नहीं रुक रहा", "uncertain"],
+    ["bleeding nahi ruk raha", "uncertain"],
+    ["bleeding nahi hai", "absent"],
+    ["koi bleeding nahi", "absent"],
+    ["bleeding नहीं है, BP 130 बाय 85", "absent"],
+    ["no bleeding", "absent"],
+    ["ரத்தப்போக்கு இல்லை", "absent"],
+    ["bleeding not stopping", "present"],
+    ["no pain but bleeding", "present"],
+  ])("%s → %s", (text, want) => {
+    expect(extractReadings(text).patch.symptoms?.bleeding).toBe(want);
+  });
+});
+
+describe("local and server extraction are reconciled safely", () => {
+  const base = emptyInput(scenarios[0].patient);
+  it("a server 'present' never becomes absent because the local parser said absent", () => {
+    const text = "रक्तस्राव नहीं रुक रहा";
+    const local = { ...base, symptoms: { bleeding: "absent" as const } };
+    const out = reconcileServerFields(base, local, text, { symptoms: ["bleeding"] });
+    expect(out.symptoms.bleeding).toBe("uncertain");
+  });
+  it("uses the server value when only the server read a number (spoken number words)", () => {
+    const text = "BP ek sau tees by pachasi";
+    const local = mergeTranscript(base, text);
+    const out = reconcileServerFields(base, local, text, { bp_systolic: 130, bp_diastolic: 85 });
+    expect(out).toMatchObject({ systolic: 130, diastolic: 85 });
+  });
+  it("clears and re-asks a number when local and server disagree", () => {
+    const text = "BP 130 by 85";
+    const local = mergeTranscript(base, text);
+    const out = reconcileServerFields(base, local, text, { bp_systolic: 150, bp_diastolic: 85 });
+    expect(out.systolic).toBeNull();
+    expect(out.unclear).toContain("systolic");
+    expect(out.diastolic).toBe(85);
+  });
+  it("never removes a symptom the local parser found present", () => {
+    const text = "severe headache";
+    const local = mergeTranscript(base, text);
+    const out = reconcileServerFields(base, local, text, { symptoms: [] });
+    expect(out.symptoms.severe_headache).toBe("present");
   });
 });

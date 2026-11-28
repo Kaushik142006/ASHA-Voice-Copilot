@@ -1,87 +1,141 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { AppShell } from "@/components/ui/AppShell";
-import { Search, Mic, Sparkles, Clock, MapPin, ChevronRight, AlertCircle } from "lucide-react";
+import {
+  Search,
+  Mic,
+  Square,
+  Sparkles,
+  Clock,
+  MapPin,
+  ChevronRight,
+  AlertCircle,
+  Volume2,
+  Loader2,
+} from "lucide-react";
 import { RiskBadge } from "@/components/ui/RiskBadge";
+import { listen, speak, stopPlayback, type ListenHandle } from "@/lib/field/voice";
+import type { Locale } from "@/lib/field/types";
+
+interface QueryRow {
+  visit_id: string;
+  patient: string;
+  village: string;
+  asha: string;
+  date: string;
+  gestation: number | null;
+  bp: string | null;
+  hb: number | null;
+  level: "Normal" | "Refer" | "Urgent";
+  reasons: string[];
+  symptoms: string[];
+  alert_status: string | null;
+}
+interface QueryResponse {
+  question: string;
+  parser: "sarvam" | "rules";
+  filterText: string;
+  answer: string;
+  rows: QueryRow[];
+  total: number;
+  error?: string;
+}
+
+const SPEECH_LANGS: { id: Locale; label: string }[] = [
+  { id: "en", label: "English" },
+  { id: "hi", label: "हिन्दी" },
+  { id: "mr", label: "मराठी" },
+  { id: "kn", label: "ಕನ್ನಡ" },
+  { id: "ta", label: "தமிழ்" },
+];
+
+const SAMPLE_CHIPS = [
+  "Sunita's last visit",
+  "Urgent cases in Shirur this week",
+  "BP 140 से ऊपर वाले मरीज़",
+  "Anaemia cases in Rampur",
+  "Open alerts not yet acknowledged",
+];
+
+const fmt = (iso: string) =>
+  new Date(iso).toLocaleString("en-IN", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 
 export default function EnquiryPage() {
   const [query, setQuery] = useState("");
-  const [isListening, setIsListening] = useState(false);
-  const [results, setResults] = useState<Array<{
-    title: string;
-    patient: string;
-    village: string;
-    details: string;
-    level: "Normal" | "Refer" | "Urgent";
-    date: string;
-  }> | null>(null);
+  const [lang, setLang] = useState<Locale>("en");
+  const [mic, setMic] = useState<"idle" | "recording" | "transcribing">("idle");
+  const [loading, setLoading] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const [error, setError] = useState("");
+  const [result, setResult] = useState<QueryResponse | null>(null);
+  const stopMic = useRef<ListenHandle | null>(null);
 
-  const sampleChips = [
-    "Sunita's last visit",
-    "Urgent cases in Shirur this week",
-    "High BP readings above 140",
-    "Anita Pawar history",
-  ];
-
-  const handleSearch = (q: string) => {
-    setQuery(q);
-    const lower = q.toLowerCase();
-
-    // Natural Language Search Parser (Rules first, fallback to search)
-    if (lower.includes("sunita")) {
-      setResults([
-        {
-          title: "Visit Record #v-001 (Sunita Shinde)",
-          patient: "Sunita Shinde",
-          village: "Rampur",
-          details: "7 Months Pregnant · BP 135/88 · Hb 8.2 g/dL · Low haemoglobin flagged for referral",
-          level: "Refer",
-          date: "Today, 10:24 AM",
-        },
-      ]);
-    } else if (lower.includes("anita") || lower.includes("urgent")) {
-      setResults([
-        {
-          title: "Critical Alert #a-002 (Anita Pawar)",
-          patient: "Anita Pawar",
-          village: "Rampur",
-          details: "8 Months Pregnant · BP 152/104 · Severe headache danger sign · Urgent hospital referral required",
-          level: "Urgent",
-          date: "Today, 09:50 AM",
-        },
-      ]);
-    } else if (lower.includes("shirur")) {
-      setResults([
-        {
-          title: "Routine Visit (Kavita Kamble)",
-          patient: "Kavita Kamble",
-          village: "Shirur",
-          details: "5 Months Pregnant · BP 118/76 · Hb 11.2 g/dL · All maternal readings within normal thresholds",
-          level: "Normal",
-          date: "Today, 09:32 AM",
-        },
-      ]);
-    } else {
-      setResults([
-        {
-          title: "Matched Record (Pooja Jadhav)",
-          patient: "Pooja Jadhav",
-          village: "Wadgaon",
-          details: "6 Months Pregnant · BP 120/78 · Critical Hb 6.4 g/dL · Urgent referral flagged",
-          level: "Urgent",
-          date: "Today, 08:45 AM",
-        },
-      ]);
+  const runSearch = async (q: string) => {
+    const question = q.trim();
+    if (!question) return;
+    setQuery(question);
+    setError("");
+    setLoading(true);
+    stopPlayback();
+    setSpeaking(false);
+    try {
+      const res = await fetch("/api/query", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question, language: lang }),
+      });
+      const data = (await res.json()) as QueryResponse;
+      if (!res.ok) throw new Error(data.error || `Query failed (${res.status})`);
+      setResult(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Query failed");
+    } finally {
+      setLoading(false);
     }
   };
 
-  const handleVoiceMic = () => {
-    setIsListening(true);
-    setTimeout(() => {
-      setIsListening(false);
-      handleSearch("Sunita's last visit");
-    }, 1200);
+  const toggleMic = () => {
+    if (mic === "recording") {
+      stopMic.current?.();
+      return;
+    }
+    if (mic !== "idle") return;
+    setError("");
+    setMic("recording");
+    stopMic.current = listen(
+      lang,
+      (text) => void runSearch(text),
+      () => setMic("idle"),
+      (reason) => {
+        setMic("idle");
+        setError(
+          reason === "permission"
+            ? "Microphone permission was denied. Allow it in the browser and try again."
+            : reason === "empty"
+              ? "No speech was heard. Tap Speak, ask your question, then tap Stop."
+              : "Speech service unavailable. Type the question instead.",
+        );
+      },
+      () => setMic("transcribing"),
+    );
+  };
+
+  const readAnswer = () => {
+    if (!result) return;
+    if (speaking) {
+      stopPlayback();
+      setSpeaking(false);
+      return;
+    }
+    setSpeaking(true);
+    const started = speak(result.answer, "en", () => setSpeaking(false));
+    if (!started) setSpeaking(false);
   };
 
   return (
@@ -91,44 +145,66 @@ export default function EnquiryPage() {
           <div className="w-12 h-12 rounded-2xl bg-teal-800 text-white flex items-center justify-center mx-auto mb-3 shadow-sm">
             <Sparkles className="w-6 h-6" />
           </div>
-          <h1 className="text-2xl font-black text-teal-950">ANM Natural Language Enquiry</h1>
+          <h1 className="text-2xl font-black text-teal-950">Ask about visits</h1>
           <p className="text-xs text-gray-500 mt-1 max-w-md mx-auto">
-            Ask any question in English or Marathi about home visits, patient history, or village coverage
+            Speak or type a question in English, Hindi, Marathi, Kannada or Tamil. Answers come
+            only from recorded visits.
           </p>
         </div>
 
-        {/* Big Search Bar */}
         <div className="relative">
-          <div className="flex items-center bg-white rounded-3xl border border-gray-200 shadow-md p-2">
-            <Search className="w-5 h-5 text-gray-400 ml-3" />
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 bg-white rounded-3xl border border-gray-200 shadow-md p-2">
+            <Search className="w-5 h-5 text-gray-400 ml-3 shrink-0" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleSearch(query)}
-              placeholder="उदा. 'Sunita's last visit' किंवा 'Urgent cases in Shirur'..."
-              className="w-full h-12 px-4 text-sm font-semibold text-gray-800 focus:outline-none"
+              onKeyDown={(e) => e.key === "Enter" && void runSearch(query)}
+              placeholder="e.g. 'Sunita's last visit' or 'Urgent cases in Shirur'"
+              aria-label="Question"
+              className="flex-1 min-w-0 h-12 px-2 text-sm font-semibold text-gray-800 focus:outline-none"
             />
+            <select
+              value={lang}
+              onChange={(e) => setLang(e.target.value as Locale)}
+              aria-label="Speech language"
+              className="h-11 rounded-2xl border border-gray-200 px-2 text-xs font-bold text-gray-700"
+            >
+              {SPEECH_LANGS.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.label}
+                </option>
+              ))}
+            </select>
             <button
-              onClick={handleVoiceMic}
-              className={`h-11 px-4 rounded-2xl border flex items-center gap-2 text-xs font-bold transition-all ${
-                isListening
-                  ? "bg-red-500 text-white border-red-500 animate-pulse"
+              onClick={toggleMic}
+              disabled={mic === "transcribing" || loading}
+              className={`h-11 px-4 rounded-2xl border flex items-center gap-2 text-xs font-bold transition-all disabled:opacity-60 ${
+                mic === "recording"
+                  ? "bg-red-600 text-white border-red-600 animate-pulse"
                   : "bg-teal-800 text-white border-teal-800 hover:bg-teal-700"
               }`}
             >
-              <Mic className="w-4 h-4" />
-              <span>{isListening ? "Listening..." : "Speak"}</span>
+              {mic === "recording" ? (
+                <Square className="w-4 h-4" />
+              ) : mic === "transcribing" ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Mic className="w-4 h-4" />
+              )}
+              <span>
+                {mic === "recording" ? "Stop" : mic === "transcribing" ? "Transcribing…" : "Speak"}
+              </span>
             </button>
           </div>
 
-          {/* Quick Suggestion Chips */}
           <div className="flex flex-wrap gap-2 justify-center mt-3">
-            {sampleChips.map((chip) => (
+            {SAMPLE_CHIPS.map((chip) => (
               <button
                 key={chip}
-                onClick={() => handleSearch(chip)}
-                className="bg-white hover:bg-teal-50 border border-gray-200 text-gray-700 text-xs font-semibold px-3 py-1.5 rounded-full shadow-xs active:scale-95 transition-all"
+                onClick={() => void runSearch(chip)}
+                disabled={loading}
+                className="bg-white hover:bg-teal-50 border border-gray-200 text-gray-700 text-xs font-semibold px-3 py-1.5 rounded-full active:scale-95 transition-all disabled:opacity-60"
               >
                 {chip}
               </button>
@@ -136,49 +212,89 @@ export default function EnquiryPage() {
           </div>
         </div>
 
-        {/* Results Timeline */}
-        {results && (
-          <div className="space-y-4 pt-4 animate-in fade-in duration-300">
-            <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">
-              Enquiry Search Results ({results.length})
-            </h3>
+        {error && (
+          <div className="flex items-start gap-2 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+            <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
 
-            {results.map((res, i) => (
+        {loading && (
+          <div className="flex items-center gap-2 text-sm text-gray-500 justify-center">
+            <Loader2 className="w-4 h-4 animate-spin" /> Searching visits…
+          </div>
+        )}
+
+        {result && !loading && (
+          <div className="space-y-4 pt-2">
+            <div className="rounded-3xl border border-teal-100 bg-teal-50 p-5 space-y-2">
+              <div className="flex items-start justify-between gap-3">
+                <p className="text-base font-bold text-teal-950 leading-relaxed">{result.answer}</p>
+                <button
+                  onClick={readAnswer}
+                  aria-label={speaking ? "Stop reading" : "Read answer aloud"}
+                  className="shrink-0 h-9 w-9 rounded-full bg-white border border-teal-200 flex items-center justify-center text-teal-800"
+                >
+                  {speaking ? <Square className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+                </button>
+              </div>
+              <p className="text-[11px] text-teal-800/80">
+                Heard: “{result.question}” · Searched: {result.filterText} · Question understood
+                by {result.parser === "sarvam" ? "Sarvam AI" : "built-in rules"}; results are
+                read directly from visit records.
+              </p>
+            </div>
+
+            {result.rows.length > 0 && (
+              <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">
+                Matching visits ({result.total})
+              </h3>
+            )}
+
+            {result.rows.map((row) => (
               <div
-                key={i}
-                className="bg-white rounded-3xl p-6 border border-gray-100 shadow-card space-y-3"
+                key={row.visit_id}
+                className="bg-white rounded-3xl p-5 border border-gray-100 shadow-card space-y-3"
               >
                 <div className="flex items-start justify-between pb-2 border-b border-gray-50">
                   <div>
-                    <span className="text-xs font-bold text-gray-400 block">{res.title}</span>
-                    <h4 className="text-lg font-black text-gray-900 mt-0.5">{res.patient}</h4>
+                    <h4 className="text-lg font-black text-gray-900">{row.patient}</h4>
                     <span className="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
                       <MapPin className="w-3.5 h-3.5 text-teal-700" />
-                      <span>Village {res.village}</span>
+                      <span>
+                        {row.village} · ASHA {row.asha}
+                      </span>
                     </span>
                   </div>
-                  <RiskBadge level={res.level} size="sm" />
+                  <RiskBadge level={row.level} size="sm" />
                 </div>
-
-                <p className="text-xs text-gray-700 font-medium leading-relaxed">
-                  {res.details}
+                <p className="text-sm text-gray-700 font-medium tabular-nums">
+                  {[
+                    row.gestation != null ? `${row.gestation} months` : null,
+                    row.bp ? `BP ${row.bp}` : "BP not recorded",
+                    row.hb != null ? `Hb ${row.hb} g/dL` : "Hb not recorded",
+                    row.symptoms.length ? row.symptoms.join(", ").replace(/_/g, " ") : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </p>
-
-                <div className="pt-2 flex items-center justify-between text-xs text-gray-400">
+                <div className="pt-1 flex items-center justify-between text-xs text-gray-400">
                   <span className="flex items-center gap-1">
                     <Clock className="w-3.5 h-3.5" />
-                    <span>{res.date}</span>
+                    <span>{fmt(row.date)}</span>
+                    {row.alert_status && <span className="ml-2">· alert {row.alert_status}</span>}
                   </span>
                   <a
                     href="/anm/alerts"
                     className="text-teal-700 font-bold hover:underline flex items-center gap-1"
                   >
-                    <span>Open Case File</span>
+                    <span>Open case</span>
                     <ChevronRight className="w-3.5 h-3.5" />
                   </a>
                 </div>
               </div>
             ))}
+            <p className="text-center text-[11px] text-gray-400">Flags only. Does not diagnose.</p>
           </div>
         )}
       </div>
