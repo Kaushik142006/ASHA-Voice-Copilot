@@ -2119,3 +2119,37 @@
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
+
+/* Last transcript the speech service returned (3.2). */
+.field-heard {
+  margin: 8px 0 0;
+  font-size: 0.9rem;
+  color: #475569;
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+
+/* Uncertain danger sign: must be answered before confirming (3.3). */
+.field-danger-check {
+  border: 2px solid #dc2626;
+  background: #fef2f2;
+  border-radius: 14px;
+  padding: 12px;
+  margin: 12px 0;
+  display: grid;
+  gap: 8px;
+  color: #7f1d1d;
+}
+.field-danger-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.field-danger-row span {
+  flex: 1;
+  font-weight: 700;
+}
+.field-danger-row button {
+  min-width: 72px;
+  min-height: 44px;
+}

@@ -169,9 +169,15 @@ it("accepts spoken-word answers, asks only what is missing, and re-asks a mishea
   await next("काय?");
   expect(spoken.at(-1)?.text).toContain("फक्त आकडा");
   await next("आठ पॉइंट दोन");
-  expect(host.querySelector(".field-review-fields")?.textContent).toContain("8.2");
-  expect(host.querySelector(".field-review-fields")?.textContent).toContain("135");
-  expect(host.querySelector(".field-review-fields")?.textContent).toContain("88");
+  expect(host.querySelector(".field-review-fields")?.textContent).toContain(
+    "8.2",
+  );
+  expect(host.querySelector(".field-review-fields")?.textContent).toContain(
+    "135",
+  );
+  expect(host.querySelector(".field-review-fields")?.textContent).toContain(
+    "88",
+  );
 });
 
 it("says back an impossible BP instead of silently re-asking", async () => {
@@ -188,4 +194,53 @@ it("says back an impossible BP instead of silently re-asking", async () => {
   await reply("279");
   expect(spoken.at(-1)?.text).toContain("279");
   expect(spoken.at(-1)?.text).toContain("वरचा");
+});
+
+it("asks yes/no for an uncertain danger sign and blocks confirmation until answered (B23)", async () => {
+  await act(async () => click(".field-demo-cases button"));
+  await act(async () =>
+    click(".field-identity-list + .field-identity-confirm + button"),
+  );
+  await act(async () => click(".field-mic"));
+  await act(async () => click("dialog .field-primary"));
+  await reply(
+    "सातवा महिना, BP 118 बाय 76, हिमोग्लोबिन 11.5, रक्तस्राव नहीं रुक रहा",
+  );
+  expect(host.querySelector(".field-heard")?.textContent).toContain("रक्तस्राव");
+  expect(spoken.at(-1)?.text).toMatch(/आहे का/);
+  // No clear answer: the visit goes to review, where saving stays blocked.
+  await act(async () =>
+    spoken.at(-1)?.onend?.(new Event("end") as SpeechSynthesisEvent),
+  );
+  await reply("माहीत नाही बघते");
+  await flush();
+  expect(host.querySelector(".field-danger-check")).not.toBeNull();
+  const confirm = host.querySelector<HTMLInputElement>(
+    ".field-confirm-check input",
+  )!;
+  await act(async () => confirm.click());
+  const saveButton = [
+    ...host.querySelectorAll<HTMLButtonElement>(
+      ".field-actions .field-primary",
+    ),
+  ].at(-1)!;
+  expect(saveButton.disabled).toBe(true);
+  // Answering "yes" removes the block and the sign counts as present.
+  const yes = host.querySelector<HTMLButtonElement>(
+    ".field-danger-row button",
+  )!;
+  await act(async () => yes.click());
+  await flush();
+  expect(host.querySelector(".field-danger-check")).toBeNull();
+  // Changing an answer clears the "I checked" box; the ASHA ticks it again.
+  const recheck = host.querySelector<HTMLInputElement>(
+    ".field-confirm-check input",
+  )!;
+  if (!recheck.checked) await act(async () => recheck.click());
+  const save = [
+    ...host.querySelectorAll<HTMLButtonElement>(
+      ".field-actions .field-primary",
+    ),
+  ].at(-1)!;
+  expect(save.disabled).toBe(false);
 });

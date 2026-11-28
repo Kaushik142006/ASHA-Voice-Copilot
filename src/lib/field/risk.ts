@@ -70,3 +70,38 @@ export function evaluateVisit(input: VisitInput): RiskResult {
       input.symptoms.face_hands_swelling === "present",
   };
 }
+
+const LEVEL_RANK = { none: 0, amber: 1, red: 2 } as const;
+/**
+ * Symptoms marked "uncertain" that would raise the risk level if present.
+ * Derived from the rule engine, so it never drifts from the rules. These must be
+ * answered yes/no before a visit can be confirmed (B23).
+ */
+export function uncertainDangerSymptoms(input: VisitInput) {
+  const base =
+    LEVEL_RANK[
+      evaluateVisit({
+        ...input,
+        symptoms: Object.fromEntries(
+          Object.entries(input.symptoms).map(([k, v]) => [
+            k,
+            v === "uncertain" ? "absent" : v,
+          ]),
+        ),
+      }).level
+    ];
+  return (
+    Object.entries(input.symptoms) as [keyof VisitInput["symptoms"], string][]
+  )
+    .filter(([, v]) => v === "uncertain")
+    .map(([s]) => s)
+    .filter(
+      (s) =>
+        LEVEL_RANK[
+          evaluateVisit({
+            ...input,
+            symptoms: { ...input.symptoms, [s]: "present" },
+          }).level
+        ] > base,
+    );
+}

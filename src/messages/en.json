@@ -292,6 +292,11 @@
     "nav_settings": "Settings",
     "via_sarvam": "Via Sarvam speech",
     "via_browser": "Via browser speech · speak again if the service switched",
-    "via_manual": "Manual entry · speech unavailable"
+    "via_manual": "Manual entry · speech unavailable",
+    "ask_symptom": "Is there {symptom}? Please say yes or no.",
+    "dangerCheck": "Danger sign not clear. Ask the woman and answer before confirming:",
+    "yes": "Yes",
+    "no": "No",
+    "heard": "Heard"
   }
 }

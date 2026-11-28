@@ -52,7 +52,7 @@ import {
   type RiskResult,
 } from "@/lib/field/types";
 import { newDraft } from "@/lib/field/flow";
-import { evaluateVisit } from "@/lib/field/risk";
+import { evaluateVisit, uncertainDangerSymptoms } from "@/lib/field/risk";
 import { scenarios } from "@/lib/field/demo";
 import {
   commitVisit,
@@ -241,6 +241,8 @@ export default function FieldWorkspace() {
     null,
   );
   const [voicePrompt, setVoicePrompt] = useState("");
+  // Last transcript the speech service returned, shown so the ASHA can see what was heard.
+  const [lastHeard, setLastHeard] = useState("");
   const draftTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stopMic = useRef<ListenHandle | null>(null);
   const draftWrites = useRef<Promise<void>>(Promise.resolve());
@@ -483,6 +485,7 @@ export default function FieldWorkspace() {
       return;
     }
     stopVoice();
+    setLastHeard("");
     const epoch = voiceEpoch.current;
     if (forCorrection) {
       setListening(true);
@@ -521,6 +524,7 @@ export default function FieldWorkspace() {
           if (epoch !== voiceEpoch.current) return;
           stopMic.current = null;
           setListening(false);
+          setLastHeard(text);
           if (context && isNotMeasured(text)) {
             working = {
               ...working,
@@ -587,11 +591,59 @@ export default function FieldWorkspace() {
               setAudioNotice("noVoice");
             }
           } else {
-            autoReview.current = true;
-            setVoicePrompt("");
-            setDraft((prev) =>
-              prev ? { ...prev, input: working, stage: "review" } : prev,
-            );
+            const toReview = () => {
+              autoReview.current = true;
+              setVoicePrompt("");
+              setDraft((prev) =>
+                prev ? { ...prev, input: working, stage: "review" } : prev,
+              );
+            };
+            // B23: an uncertain danger sign gets one explicit yes/no question each.
+            const askDanger = (pending: string[]) => {
+              const [symptom, ...rest] = pending;
+              if (!symptom || epoch !== voiceEpoch.current) return toReview();
+              const question = t("ask_symptom").replace(
+                "{symptom}",
+                t(symptom as MessageKey),
+              );
+              setVoicePrompt(question);
+              const started = speak(question, locale, (played) => {
+                setAudio(false);
+                if (played === false || epoch !== voiceEpoch.current)
+                  return toReview();
+                setListening(true);
+                stopMic.current = listen(
+                  locale,
+                  (reply) => {
+                    setTranscribing(false);
+                    setListening(false);
+                    stopMic.current = null;
+                    if (epoch !== voiceEpoch.current) return;
+                    setLastHeard(reply);
+                    const answer = confirmationReply(reply);
+                    if (answer !== "unclear") {
+                      working = {
+                        ...working,
+                        symptoms: {
+                          ...working.symptoms,
+                          [symptom]: answer === "yes" ? "present" : "absent",
+                        },
+                      };
+                      setDraft((prev) =>
+                        prev ? { ...prev, input: working } : prev,
+                      );
+                    }
+                    askDanger(rest);
+                  },
+                  () => setListening(false),
+                  () => toReview(),
+                  () => setTranscribing(true),
+                );
+              });
+              setAudio(started);
+              if (!started) toReview();
+            };
+            askDanger(uncertainDangerSymptoms(working));
           }
         },
         () => setListening(false),
@@ -622,6 +674,7 @@ export default function FieldWorkspace() {
       !patient ||
       !draft.patientConfirmed ||
       (!checked && !voiceConfirmed) ||
+      uncertainDangerSymptoms(draft.input).length > 0 ||
       savingRef.current
     )
       return;
@@ -667,6 +720,10 @@ export default function FieldWorkspace() {
 
   const voiceConfirmation = (consented = false) => {
     if (!draft || !patient) return;
+    if (uncertainDangerSymptoms(draft.input).length) {
+      setError("dangerCheck");
+      return;
+    }
     if (!speechConsent && !consented) {
       pendingSpeech.current = () => voiceConfirmation(true);
       setModal("speech");
@@ -699,6 +756,7 @@ export default function FieldWorkspace() {
         (reply) => {
           setTranscribing(false);
           if (epoch !== voiceEpoch.current) return;
+          setLastHeard(reply);
           const answer = confirmationReply(reply);
           if (answer === "yes") {
             setChecked(true);
@@ -1247,6 +1305,11 @@ export default function FieldWorkspace() {
                             {voicePrompt}
                           </p>
                         )}
+                        {lastHeard && (
+                          <p className="field-heard" aria-live="polite">
+                            {t("heard")}: “{lastHeard}”
+                          </p>
+                        )}
                         <label className="field-label" htmlFor="transcript">
                           {t("transcript")}
                         </label>
@@ -1469,6 +1532,32 @@ export default function FieldWorkspace() {
                           </div>
                         </div>
                       )}
+                      {uncertainDangerSymptoms(draft.input).length > 0 && (
+                        <div className="field-danger-check" role="alert">
+                          <strong>{t("dangerCheck")}</strong>
+                          {uncertainDangerSymptoms(draft.input).map((s) => (
+                            <div key={s} className="field-danger-row">
+                              <span>{t(s as MessageKey)}</span>
+                              {(["present", "absent"] as const).map((v) => (
+                                <button
+                                  key={v}
+                                  className="field-secondary"
+                                  onClick={() =>
+                                    patchInput({
+                                      symptoms: {
+                                        ...draft.input.symptoms,
+                                        [s]: v,
+                                      },
+                                    })
+                                  }
+                                >
+                                  {t(v === "present" ? "yes" : "no")}
+                                </button>
+                              ))}
+                            </div>
+                          ))}
+                        </div>
+                      )}
                       <label className="field-confirm-check">
                         <input
                           type="checkbox"
@@ -1490,7 +1579,11 @@ export default function FieldWorkspace() {
                         </button>
                         <button
                           className="field-primary"
-                          disabled={!checked || saving}
+                          disabled={
+                            !checked ||
+                            saving ||
+                            uncertainDangerSymptoms(draft.input).length > 0
+                          }
                           onClick={() => void save()}
                         >
                           {saving ? (
