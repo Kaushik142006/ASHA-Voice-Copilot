@@ -5,7 +5,7 @@ No remote pushes are allowed until the requested work and checks are complete (u
 ## Phase 0 — stabilise and integrate
 
 - [x] 0.1: Verified `origin/feat/sarvam-api` is nine commits ahead of `origin/main`; fast-forwarded local `main` to `20434a2`. B25 is already included in that commit. Baseline: 112 tests passed. Remote PR/merge is intentionally deferred until final publication.
-- [ ] 0.2: Remove unused ASHA screens and isolated dependencies; verify imports and build.
+- [x] 0.2: Removed seven unreferenced ASHA screen files, their reducer/query helper, and the unused referral-copy module (2,729 lines). Import scan finds no references; production build, including lint and TypeScript validation, passed. Existing tests cover the retained worker flow.
 - [ ] 0.3: Install CI workflow locally. Remote activation/run can happen only after the final authorised push and requires workflow permission.
 - [ ] 0.4: Production and Docker startup checks for ASHA, ANM dashboard and enquiry.
 
