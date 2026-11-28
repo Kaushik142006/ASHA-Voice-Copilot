@@ -36,6 +36,7 @@ import {
   X,
 } from "lucide-react";
 import { languages, translate, type MessageKey } from "@/lib/field/i18n";
+import { readbackSpeech } from "@/lib/field/speech";
 import {
   SYMPTOMS,
   type Database,
@@ -452,9 +453,12 @@ export default function FieldWorkspace() {
             ...prev,
             input: {
               ...nextInput,
-              transcript: prev.input.transcript
-                ? `${prev.input.transcript}\n${text}`
-                : text,
+              // "Extract" re-applies the box's own text: never append it to itself.
+              transcript: !prev.input.transcript
+                ? text
+                : prev.input.transcript.includes(text.trim())
+                  ? prev.input.transcript
+                  : `${prev.input.transcript}\n${text}`,
             },
           }
         : prev,
@@ -470,15 +474,9 @@ export default function FieldWorkspace() {
   };
   const readback = () => {
     if (!draft || !patient) return;
-    const parts = [
-      patient.native[locale] ?? patient.name,
-      ...fields.map((f) => `${t(f)} ${draft.input[f] ?? t("notMeasured")}`),
-      ...Object.entries(draft.input.symptoms).map(
-        ([s, v]) => `${t(s as MessageKey)} ${t(v!)}`,
-      ),
-      t("confirmNumbers"),
-    ];
-    readAloud(parts.join(". "));
+    readAloud(
+      `${readbackSpeech(locale, patientNameForSpeech(patient), draft.input, (k) => t(k as MessageKey), false)} ${t("confirmNumbers")}`,
+    );
   };
   const beginSpeech = (forCorrection = false) => {
     setModal(null);
@@ -739,14 +737,12 @@ export default function FieldWorkspace() {
     }
     stopVoice();
     const epoch = voiceEpoch.current;
-    const text = [
+    const text = readbackSpeech(
+      locale,
       patientNameForSpeech(patient),
-      ...fields.map((f) => `${t(f)} ${draft.input[f] ?? t("notMeasured")}`),
-      ...Object.entries(draft.input.symptoms).map(
-        ([s, v]) => `${t(s as MessageKey)} ${t(v!)}`,
-      ),
-      t("voiceQuestion"),
-    ].join(". ");
+      draft.input,
+      (k) => t(k as MessageKey),
+    );
     const started = speak(text, locale, (played) => {
       setAudio(false);
       if (played === false) {
@@ -1107,21 +1103,17 @@ export default function FieldWorkspace() {
                   className="field-secondary"
                   onClick={() =>
                     readAloud(
-                      [
+                      `${readbackSpeech(
+                        locale,
                         patientNameForSpeech(
                           db.patients.find(
                             (p) => p.id === resultRecord.patientId,
                           )!,
                         ),
-                        ...fields.map(
-                          (f) =>
-                            `${t(f)} ${resultRecord.input[f] ?? t("notMeasured")}`,
-                        ),
-                        ...Object.entries(resultRecord.input.symptoms).map(
-                          ([s, v]) => `${t(s as MessageKey)} ${t(v!)}`,
-                        ),
-                        t(resultRecord.risk.level),
-                      ].join(". "),
+                        resultRecord.input,
+                        (k) => t(k as MessageKey),
+                        false,
+                      )} ${t(resultRecord.risk.level)}.`,
                     )
                   }
                 >
@@ -2125,7 +2117,7 @@ export default function FieldWorkspace() {
                     .slice(0, 3)
                     .map(
                       (v) =>
-                        `${formatDate(v.at, locale)}, ${fields.map((f) => `${t(f)} ${v.input[f] ?? t("notMeasured")}`).join(", ")}`,
+                        `${formatDate(v.at, locale)}. ${readbackSpeech(locale, "", v.input, (k) => t(k as MessageKey), false)}`,
                     )
                     .join(". "),
                 )

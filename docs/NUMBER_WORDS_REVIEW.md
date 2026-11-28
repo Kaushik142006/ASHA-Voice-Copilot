@@ -24,3 +24,11 @@ step (the ASHA confirms every number) as the safeguard.
 
 Known points to check: Tamil numbers 101–199 that start with a consonant (e.g. 199) are generated
 without sandhi doubling (`நூற்றுதொண்ணூற்றொன்பது`); colloquial forms may differ.
+
+## Spoken read-back wording (added 2026-11-28)
+
+The read-back the app speaks is now a natural sentence per language (`src/lib/field/speech.ts`),
+for example (hi) "सुनीता। गर्भ के 8 महीने। बीपी 145 बटा 95। हीमोग्लोबिन 9.8। क्या यह सही है?".
+Sarvam Bulbul read Kannada "120/80" as "100 by 80", so Kannada numbers are spelled out as words
+before speaking (e.g. 120 → "ನೂರ ಇಪ್ಪತ್ತು"). Checked by a speech → text round trip in all five
+languages; a native speaker should still review the wording of each sentence.

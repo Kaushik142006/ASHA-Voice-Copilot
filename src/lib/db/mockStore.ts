@@ -14,6 +14,7 @@ export interface EnrichedAlert extends Alert {
   symptoms: string[];
   risk_reasons: string[];
   raw_transcript?: string;
+  language?: string;
   confirmed_at?: string;
   negative_symptoms?: string[];
   reading_sources?: Record<string, string>;

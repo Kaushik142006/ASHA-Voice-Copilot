@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 import { EnrichedAlert, EnrichedVisit } from "@/lib/db/mockStore";
 import { RiskBadge } from "@/components/ui/RiskBadge";
+import { speak, stopPlayback } from "@/lib/field/voice";
+import type { Locale } from "@/lib/field/types";
 
 interface CaseDetailDrawerProps {
   alert: EnrichedAlert | null;
@@ -39,6 +41,7 @@ export function CaseDetailDrawer({
   const [history, setHistory] = useState<EnrichedVisit[]>([]);
   const [historyError, setHistoryError] = useState(false);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+  const [audioError, setAudioError] = useState(false);
   const [countdown, setCountdown] = useState<string>("10:00");
 
   useEffect(() => {
@@ -87,24 +90,33 @@ export function CaseDetailDrawer({
         });
     return () => {
       active = false;
-      window.speechSynthesis?.cancel();
+      stopPlayback();
     };
   }, [alert]);
   if (!alert) return null;
 
   const playRecordedAudio = () => {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-      const text =
-        alert.raw_transcript ||
-        `${alert.patient_name}, ${alert.village_name}, BP ${alert.bp_systolic} by ${alert.bp_diastolic}, hemoglobin ${alert.hemoglobin}`;
-      const u = new SpeechSynthesisUtterance(text);
-      u.rate = 0.95;
-      u.onstart = () => setIsPlayingAudio(true);
-      u.onend = () => setIsPlayingAudio(false);
-      u.onerror = () => setIsPlayingAudio(false);
-      window.speechSynthesis.speak(u);
+    if (isPlayingAudio) {
+      stopPlayback();
+      setIsPlayingAudio(false);
+      return;
     }
+    // The ASHA's own words, in her language, with Sarvam's voice (numbers made speakable
+    // on the server). Falls back to a matching browser voice; never an English voice on Indic text.
+    const locale = (
+      ["en", "hi", "mr", "kn", "ta"].includes(alert.language ?? "")
+        ? alert.language
+        : "en"
+    ) as Locale;
+    const text =
+      alert.raw_transcript?.trim() ||
+      `${alert.patient_name}. BP ${alert.bp_systolic ?? "not recorded"} by ${alert.bp_diastolic ?? ""}. Haemoglobin ${alert.hemoglobin ?? "not recorded"}.`;
+    const started = speak(text, alert.raw_transcript ? locale : "en", (ok) => {
+      setIsPlayingAudio(false);
+      if (ok === false) setAudioError(true);
+    });
+    setAudioError(!started);
+    setIsPlayingAudio(started);
   };
 
   // Human-readable exact firing rule
@@ -295,15 +307,19 @@ export function CaseDetailDrawer({
                 }`}
               >
                 <Volume2 className="w-3.5 h-3.5" />
-                <span>
-                  {isPlayingAudio ? "Playing Audio..." : "Read Transcript"}
-                </span>
+                <span>{isPlayingAudio ? "Stop" : "Listen"}</span>
               </button>
             </div>
 
             <div className="bg-gray-50 rounded-xl p-3 border border-gray-100 text-xs text-gray-700 font-medium italic">
               &quot;{alert.raw_transcript || "No transcript recorded."}&quot;
             </div>
+            {audioError && (
+              <p className="text-[11px] text-amber-700">
+                No voice available for this language right now. Read the
+                transcript above.
+              </p>
+            )}
 
             <div className="text-[11px] text-gray-400">
               <span className="font-semibold text-gray-600">

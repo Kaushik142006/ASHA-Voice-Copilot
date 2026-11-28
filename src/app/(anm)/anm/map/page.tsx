@@ -38,7 +38,7 @@ function project(pins: VillagePin[]) {
 }
 
 export default function VisitMapPage() {
-  const { data, error, reload } = useAnmData();
+  const { data, error, stale, reload } = useAnmData();
   const [selectedAlert, setSelectedAlert] = useState<EnrichedAlert | null>(
     null,
   );
@@ -83,6 +83,12 @@ export default function VisitMapPage() {
           {(error || actionError) && (
             <p className="mt-2 text-xs text-red-700">
               {actionError || "Records could not be loaded."}
+            </p>
+          )}
+          {stale && !error && (
+            <p className="mt-2 text-xs text-amber-700">
+              Connection lost: showing the last data. It refreshes on the next
+              change.
             </p>
           )}
         </div>

@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { rateLimited } from "@/lib/auth/rateLimit";
+import { prepareForSpeech } from "@/lib/field/speech";
+import type { Locale } from "@/lib/field/types";
 
 const LANG_CODE_MAP: Record<string, string> = {
   mr: "mr-IN",
@@ -28,7 +30,10 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json();
     const text = typeof body.text === "string" ? body.text.trim() : "";
-    const language = typeof body.language === "string" ? body.language : "mr";
+    const language: Locale =
+      typeof body.language === "string" && body.language in LANG_CODE_MAP
+        ? (body.language as Locale)
+        : "mr";
 
     if (!text) {
       return NextResponse.json({ error: "text is required" }, { status: 400 });
@@ -42,10 +47,11 @@ export async function POST(req: NextRequest) {
       },
       signal: AbortSignal.timeout(8000),
       body: JSON.stringify({
-        text,
-        language_code: LANG_CODE_MAP[language] || "mr-IN",
+        text: prepareForSpeech(text, language).slice(0, 2400),
+        language_code: LANG_CODE_MAP[language],
         model: "bulbul:v3",
-        speaker: "shubh",
+        // Female voice; chosen by a TTS -> STT round trip in all five languages.
+        speaker: process.env.SARVAM_TTS_SPEAKER || "kavya",
         pace: 0.95,
       }),
     });

@@ -10,6 +10,44 @@ const POLL_MS = 30000;
  * - Otherwise: Server-Sent Events from /api/events (in-memory/Docker mode).
  * - Always: a 30 s poll as a fallback, and a refresh when the tab becomes visible.
  */
+// One shared connection per tab, however many components listen (the header and the page
+// both do). Opening a Supabase client per component caused duplicate sockets.
+const listeners = new Set<() => void>();
+let closeShared: (() => void) | null = null;
+function openShared() {
+  const emit = () => listeners.forEach((l) => l());
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (url && anon) {
+    let stop = false;
+    let close = () => {
+      stop = true;
+    };
+    import("@supabase/supabase-js")
+      .then(({ createClient }) => {
+        if (stop) return;
+        const client = createClient(url, anon, {
+          auth: { persistSession: false, autoRefreshToken: false },
+        });
+        const channel = client
+          .channel("asha-demo-records")
+          .on("broadcast", { event: "records-changed" }, emit)
+          .subscribe();
+        close = () => {
+          client.removeChannel(channel);
+        };
+      })
+      .catch(() => console.warn("Realtime unavailable; polling"));
+    return () => close();
+  }
+  if (typeof EventSource !== "undefined") {
+    const es = new EventSource("/api/events");
+    es.addEventListener("records-changed", emit);
+    return () => es.close();
+  }
+  return () => {};
+}
+
 export function useLiveRecords(onChange: () => void, enabled = true) {
   const cb = useRef(onChange);
   cb.current = onChange;
@@ -24,44 +62,23 @@ export function useLiveRecords(onChange: () => void, enabled = true) {
       clearTimeout(timer);
       timer = setTimeout(() => cb.current(), 150);
     };
-    const cleanups: Array<() => void> = [];
-
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    if (url && anon) {
-      import("@supabase/supabase-js")
-        .then(({ createClient }) => {
-          if (closed) return;
-          const client = createClient(url, anon, {
-            auth: { persistSession: false, autoRefreshToken: false },
-          });
-          const channel = client
-            .channel("asha-demo-records")
-            .on("broadcast", { event: "records-changed" }, fire)
-            .subscribe();
-          cleanups.push(() => {
-            client.removeChannel(channel);
-          });
-        })
-        .catch(() => console.warn("Realtime unavailable; polling"));
-    } else if (typeof EventSource !== "undefined") {
-      const es = new EventSource("/api/events");
-      es.addEventListener("records-changed", fire);
-      cleanups.push(() => es.close());
-    }
+    listeners.add(fire);
+    if (!closeShared) closeShared = openShared();
 
     const poll = setInterval(fire, POLL_MS);
     const onVisible = () => document.visibilityState === "visible" && fire();
     document.addEventListener("visibilitychange", onVisible);
-    cleanups.push(() => {
-      clearInterval(poll);
-      document.removeEventListener("visibilitychange", onVisible);
-    });
 
     return () => {
       closed = true;
       clearTimeout(timer);
-      cleanups.forEach((c) => c());
+      clearInterval(poll);
+      document.removeEventListener("visibilitychange", onVisible);
+      listeners.delete(fire);
+      if (!listeners.size && closeShared) {
+        closeShared();
+        closeShared = null;
+      }
     };
   }, [enabled]);
 }

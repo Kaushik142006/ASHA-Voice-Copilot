@@ -120,7 +120,8 @@ it("completes a guided voice visit, asks only missing Hb, then saves on explicit
   expect(host.querySelector(".field-review-fields")?.textContent).toContain(
     "8.2",
   );
-  expect(spoken.at(-1)?.text).toContain("जतन करण्यासाठी हो");
+  expect(spoken.at(-1)?.text).toContain("बरोबर असेल तर हो म्हणा");
+  expect(spoken.at(-1)?.text).toContain("बीपी 135 बाय 88");
   await act(async () =>
     spoken.at(-1)?.onend?.(new Event("end") as SpeechSynthesisEvent),
   );

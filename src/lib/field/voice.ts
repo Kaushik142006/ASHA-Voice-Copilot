@@ -8,6 +8,7 @@ import {
 } from "./types";
 import { languages } from "./i18n";
 import { wordsToDigits } from "./numbers";
+import { prepareForSpeech } from "./speech";
 // Deliberately bounded local extractor, not a claim of general multilingual STT.
 export function normalizeNumbers(text: string): string {
   const value = wordsToDigits(text.toLowerCase());
@@ -538,7 +539,7 @@ function browserSpeak(
     .find((v) => v.lang.toLowerCase().startsWith(locale));
   if (!voice) return false;
   window.speechSynthesis.cancel();
-  const speech = new SpeechSynthesisUtterance(text);
+  const speech = new SpeechSynthesisUtterance(prepareForSpeech(text, locale));
   speech.voice = voice;
   speech.lang = voice.lang;
   speech.rate = 0.85;

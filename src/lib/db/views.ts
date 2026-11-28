@@ -39,6 +39,7 @@ export function enrichAlerts(data: Snapshot): EnrichedAlert[] {
         symptoms: visit?.structured.symptoms ?? [],
         risk_reasons: visit?.risk_reasons ?? [],
         raw_transcript: visit?.raw_transcript ?? undefined,
+        language: visit?.language,
         confirmed_at: visit?.confirmed_at ?? undefined,
         negative_symptoms: visit?.structured.negative_symptoms ?? [],
         reading_sources: visit?.structured.reading_sources,
