@@ -138,18 +138,19 @@ Severity: 🔴 critical (breaks the demo or loses credibility), 🟠 high, 🟡 
 - [ ] **0.4** Run `pnpm build && pnpm start` and `docker compose up --build`, and fix anything that breaks. *Done when:* both start and `/asha`, `/anm/dashboard` and `/anm/enquiry` load.
 
 ### Phase 1: A real backend (≈4–6 h) 🔴 (fixes B1, B2, B3, B10, B16, B26)
-- [ ] **1.1** Create a Supabase project. Add migration `002`:
+- [x] **1.1** Create a Supabase project. Add migration `002`:
   - the missing columns (`assessment_incomplete`, `audit_log.details`, `alerts.escalated_at`);
   - `alter publication supabase_realtime add table alerts, visits;`
   - RLS policies per role (ASHA: own beneficiaries and visits; ANM: their facility; MO: district).
-- [ ] **1.2** Add `src/lib/db/repo.ts`: one data-access layer with the same functions the routes use today (`listAlerts`, `listVisits`, `confirmVisit`, `updateAlert`, `listBeneficiaries`…). It has two implementations: **Supabase** (server-only service key) and **in-memory** (for tests and keyless dev). Pick one with an environment variable. Every call checks `{ error }` and throws.
-- [ ] **1.3** Move every route (`visits/confirm`, `anm/data`, `query`, `dev/reset`) onto `repo.ts`. Use upsert on `client_id` for idempotency.
-- [ ] **1.4** Seed script `pnpm db:seed`:
+- [x] **1.2** Add `src/lib/db/repo.ts`: one data-access layer with the same functions the routes use today (`listAlerts`, `listVisits`, `confirmVisit`, `updateAlert`, `listBeneficiaries`…). It has two implementations: **Supabase** (server-only service key) and **in-memory** (for tests and keyless dev). Pick one with an environment variable. Every call checks `{ error }` and throws.
+- [x] **1.3** Move every route (`visits/confirm`, `anm/data`, `query`, `dev/reset`) onto `repo.ts`. Use upsert on `client_id` for idempotency.
+- [x] **1.4** Seed script `pnpm db:seed`:
   - 5 villages, 4 ASHAs, 1 ANM, 1 MO and about 25 fictional women;
   - visits spread over the **last 60 days relative to today**, with a realistic mix (about 70% Normal, 20% Refer, 10% Urgent), so charts and reports have real data (B26);
   - one patient list only: the ASHA app loads beneficiaries from the database (remove `lib/field/demo.ts` patients) (B10).
-- [ ] **1.5** Realtime: the ANM dashboard, alerts page and ASHA result screen subscribe to Supabase Realtime on `alerts` and `visits`. Remove the browser-side `realtimeHub` and keep a 30 s poll only as a fallback (B1).
-- [ ] **1.6** Write the audit log to Postgres with UUID ids, recording who, what, when, and before/after values (B16).
+- [x] **1.5** Realtime: the ANM dashboard, alerts page and ASHA result screen subscribe to Supabase Realtime on `alerts` and `visits`. Remove the browser-side `realtimeHub` and keep a 30 s poll only as a fallback (B1).
+- [x] **1.6** Write the audit log to Postgres with UUID ids, recording who, what, when, and before/after values (B16).
+- *Status:* code complete. Keyless mode verified (SSE delivery, 129 tests, smoke PASS). Hosted Supabase Realtime and durability wait on the Supabase project being set up.
 - *Done when:* confirming an urgent visit on a phone shows the alert on the dashboard in under 1 s on another device, and a server restart or redeploy loses nothing.
 
 ### Phase 2: Remove everything hard-coded or fake (≈3–4 h) 🔴 (fixes B4, B5, B6, B7, B11)

@@ -1,6 +1,6 @@
 # Roadmap implementation status
 
-No remote pushes are allowed until the requested work and checks are complete (user instruction).
+All work is merged into `main`; feature branches were removed.
 
 ## Phase 0 — stabilise and integrate
 
@@ -36,3 +36,9 @@ Hard acceptance: a public fresh checkout must run with `docker compose up --buil
 - [x] 1.2 implementation: typed memory/Supabase repository with atomic save/update RPCs, explicit configuration errors and paginated reads. No database error silently changes storage. Six repository contract tests passed; TypeScript passed. Memory acknowledgement is idempotent and writes before/after UUID audit entries. Hosted database behavior remains pending setup.
 
 - [x] 1.3 implementation: confirmation, acknowledgement, dashboard, enquiry and reset routes now use the repository; removed best-effort anon Supabase writes and hardcoded demo phone dispatch. Server computes risk, checks worker assignment and reports storage/delivery status honestly. All 125 existing/current tests and TypeScript passed before adding an additional worker-assignment endpoint check.
+
+- [x] 1.4 implementation: shared fictional seed (`makeDemoSeed`), one patient list for ASHA and ANM views, migration 003, `pnpm db:seed` (validate) and `ALLOW_DEMO_SEED=true pnpm db:seed --apply`.
+- [x] 1.5 implementation: live updates. Keyless/Docker: server hub on `globalThis` plus `/api/events` Server-Sent Events. Supabase configured: browser subscribes to the migration-002 broadcast `records-changed` on `asha-demo-records` (no patient data). Both re-fetch through the API, with a 30 s poll and a tab-visible refresh as fallback. The browser-side hub is removed. Verified keyless: smoke PASS, SSE received VISIT_CONFIRMED and ALERT_STATUS_CHANGED, and the dashboard showed the urgent toast and badge without reloading.
+- [x] 1.6 implementation: audit rows (UUID, actor, action, before/after) are written by the repository in memory and by the 002 RPCs in Postgres, in the same transaction as the change. A contract test pins this down.
+- Checks: tsc OK, 129 tests passed, lint has one pre-existing warning (middleware), production build OK.
+- Pending on the user: a Supabase project with migrations 001–003 applied, and keys set in local `.env` and Vercel. Hosted realtime under 1 s and restart durability are verified only after that.
