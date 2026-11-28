@@ -1,156 +1,61 @@
-> Legacy architecture notes: the current worker flow uses browser speech APIs and a bounded local extractor. Paid provider adapters, production notifications and authenticated storage described below are not verified integrations. See README.md and KNOWN_LIMITS.md for implemented behavior.
+# ASHA Voice Copilot: architecture
 
-# ASHA Voice Copilot — Architecture
+> **Flags only. Does not diagnose.** The AI services never decide risk.
 
-> **Flags only. Does not diagnose.**
+## Flow
 
-## Overview
-
-ASHA Voice Copilot is a voice-first health-record assistant for India's ASHA (Accredited Social Health Activist) workers. An ASHA speaks a home visit in her language; the system transcribes it, extracts structured health data, reads it back for confirmation, runs deterministic risk rules, and alerts the supervising ANM in real time.
-
-```
-ASHA speaks → STT → LLM Extract → Read-back Confirm → Risk Engine → Alert ANM
-                                        ↑ correction loop
-```
-
----
-
-## Directory Layout
-
-```
-src/
-├── app/
-│   ├── (asha)/asha/         # Mobile PWA routes for ASHA workers
-│   ├── (anm)/anm/           # ANM dashboard routes
-│   ├── api/                 # Next.js route handlers (webhooks, sync, etc.)
-│   └── dev/                 # Dev tools — design system, lab, demo
-│
-├── components/
-│   ├── ui/                  # Shared design-system components
-│   ├── asha/                # ASHA-specific components (voice recorder, readback)
-│   └── anm/                 # ANM-specific components (alert panels, maps)
-│
-├── lib/
-│   ├── risk/                # ★ Risk engine — deterministic, never LLM
-│   ├── i18n/                # next-intl config, locale types
-│   ├── stt/                 # SttAdapter + Mock + Wispr/Sarvam/Whisper stubs
-│   ├── llm/                 # ExtractAdapter + Mock + Claude stub
-│   ├── tts/                 # TtsAdapter + Mock (Web Speech) + Sarvam stub
-│   ├── notify/              # NotifyAdapter + Mock + Telegram/Twilio stubs
-│   ├── db/                  # Supabase client, Zod schemas, TypeScript types
-│   ├── offline/             # Dexie (IndexedDB) offline queue
-│   ├── voice/               # Voice recording utilities
-│   └── utils.ts             # cn() helper
-│
-├── messages/
-│   ├── en.json              # English
-│   ├── hi.json              # Hindi
-│   ├── mr.json              # Marathi
-│   ├── kn.json              # Kannada
-│   └── ta.json              # Tamil
-│
-└── types/                   # Shared TypeScript types
-
-supabase/
-├── migrations/              # SQL migrations
-└── seed.sql                 # Mock data seed
+```mermaid
+flowchart LR
+  A[ASHA speaks the visit] --> S{Speech to text}
+  S -->|Sarvam saaras:v4| T[Transcript]
+  S -->|fallback: browser speech| T
+  S -->|fallback: typing| T
+  T --> X[Extract fields<br/>built-in extractor + Sarvam]
+  X -->|disagree or missing| Q[Ask that field again]
+  Q --> X
+  X --> R[Read back<br/>Sarvam bulbul:v3 or browser voice]
+  R -->|correct one value| X
+  R -->|ASHA confirms| L[(IndexedDB<br/>saved on device)]
+  L -->|online, same client_id| C["/api/visits/confirm"]
+  C --> E[Rule engine<br/>Normal / Refer / Urgent]
+  E --> DB[(Supabase Postgres<br/>or server memory)]
+  DB -->|Refer / Urgent| AL[Alert + audit row]
+  AL --> RT[Live update<br/>Supabase Realtime or SSE]
+  RT --> D[ANM dashboard]
+  AL --> TG[Telegram Bot API<br/>if configured]
+  D -->|acknowledge / refer / close| DB
+  DB --> F[ASHA sees alert status]
 ```
 
----
+## Building blocks
 
-## Layer Architecture
+| Part | Where | Notes |
+|---|---|---|
+| Field app | `src/components/field/FieldWorkspace.tsx`, `src/lib/field/` | Guided voice, read-back, correction, a yes/no gate for uncertain danger symptoms, offline queue (Dexie), 5 languages |
+| Rule engine | `src/lib/risk/` | Pure TypeScript, unit-tested. Thresholds in `thresholds.ts` need clinician verification. The server recomputes risk; it never trusts the client |
+| Speech | `src/lib/stt`, `src/lib/tts`, `/api/stt`, `/api/tts` | Sarvam when `SARVAM_API_KEY` is set (8 s timeout), otherwise the browser. The provider used is shown as a "via" chip |
+| Extraction | `src/lib/llm`, `src/lib/field/numbers.ts` | Built-in extractor (labelled BP/Hb/months, native digits, number words, negation) cross-checked with Sarvam. A disagreement is asked again, never picked silently |
+| Repository | `src/lib/db/repository.ts` | `MemoryRepository` (keyless) or `SupabaseRepository` (service role, server only). Confirm and acknowledge are atomic RPCs with an audit row (migration 002) |
+| Live updates | `src/lib/realtime/` | Supabase broadcast `records-changed` (no patient data in it) or `/api/events` SSE. Clients re-fetch through the API, with a 30 s poll as backup |
+| Notifications | `src/lib/notify/telegram.ts` | Sent once, when an alert is created and the ANM's channel is Telegram. `sent` or `failed` (with reason) is stored on the alert |
+| Enquiry | `/api/query`, `src/lib/query/` | Sarvam turns the question into filters; the answer is computed from records, translated with `mayura:v1`, and shown in English instead if any number changed |
+| Sign-in and roles | `src/middleware.ts`, `src/lib/auth/` | Demo identity picker with HMAC-signed httpOnly cookies, one per side. APIs are checked by side and role. Sarvam routes are rate-limited |
 
-### 1. Adapter Pattern (External Services)
+## Data
 
-Every external service sits behind an interface. All have a `Mock` implementation that runs with **zero API keys**. Provider is switched via `ENV` flags:
+Postgres schema in `supabase/migrations/001–003`: facilities, villages, profiles, ASHAs, beneficiaries, visits, alerts, settings and audit_log. Read policies are scoped by role. Writes go only through server-side functions. A fictional seed is loaded with `ALLOW_DEMO_SEED=true pnpm db:seed --apply`.
 
-| Interface | ENV flag | Mock | Real stubs |
-|---|---|---|---|
-| `SttAdapter` | `STT_PROVIDER` | `MockSttAdapter` | Wispr, Sarvam, Whisper |
-| `ExtractAdapter` | `LLM_PROVIDER` | `MockExtractAdapter` | Claude |
-| `TtsAdapter` | `TTS_PROVIDER` | `MockTtsAdapter` (Web Speech) | Sarvam |
-| `NotifyAdapter` | `NOTIFY_PROVIDER` | `MockNotifyAdapter` | Telegram, Twilio |
+Each visit has a `client_id` from the device, so a retried upload never creates a second visit or alert.
 
-```typescript
-// Example: swap provider by env
-const stt = createSttAdapter(); // reads STT_PROVIDER from env
-const result = await stt.transcribe(audioBlob, "mr");
-```
+## Integrations status
 
-### 2. Risk Engine (`src/lib/risk/`)
-
-**The LLM never judges risk.** Risk is computed by a pure, deterministic TypeScript function:
-
-```typescript
-evaluateVisit(record: VisitRecord): RiskResult
-// Returns { level: "Normal" | "Refer" | "Urgent", reasons[], ruleVersion }
-```
-
-Thresholds live in `thresholds.ts` with the comment:
-> ⚠️ Verify against current MoHFW/PMSMA before use.
-
-**Defaults (rule_version 1.0):**
-- **Urgent** — BP ≥ 160/110, OR Hb < 7, OR danger symptom (headache, bleeding, reduced fetal movement)
-- **Refer** — BP ≥ 140/90, OR Hb 7–9.9
-- **Normal** — otherwise. Hb 10.0–10.9 returns Normal + "MILD_ANAEMIA_ADVISE_IFA" note
-
-### 3. Voice Pipeline
-
-```
-1. ASHA records audio (MediaRecorder API)
-2. SttAdapter.transcribe() → raw transcript
-3. ExtractAdapter.extract() → structured JSON fields
-4. Risk Engine evaluates fields → RiskResult
-5. TtsAdapter.speak() reads back key numbers in ASHA's language
-6. ASHA confirms (or corrects → loop back to step 3)
-7. Visit saved to Dexie (offline) + Supabase (when online)
-8. If risk != Normal → Alert created → NotifyAdapter.send() to ANM
-```
-
-**Non-negotiable: no alert is created until ASHA confirms the read-back.**
-
-### 4. i18n
-
-`next-intl` with 5 locales: `en`, `hi`, `mr`, `kn`, `ta`. Locale persists in a cookie. All UI strings are in `src/messages/{locale}.json`. **No hardcoded strings anywhere in components.**
-
-### 5. Data / Offline
-
-- **Online**: Supabase (Postgres + Realtime + Auth)
-- **Offline**: Dexie (IndexedDB) queue — visits recorded offline sync when connection restores
-- Each visit has a `client_id` UUID for idempotency (safe to re-submit)
-- RLS policies on all Supabase tables (sketched in migration, to be enabled with real auth)
-
-### 6. UI Rules
-
-| Rule | Implementation |
+| Integration | Status |
 |---|---|
-| Risk = icon + word + color | `RiskBadge` component (never color alone) |
-| Levels | Normal (green ✓), Refer (amber ⏱), Urgent (red ⚠) |
-| Numbers ≥ 18px on mobile | `.medical-num` class + `tabular-nums` |
-| No diagnostic language | "flagged", "refer", "high-risk reading" only |
-| Disclaimer | "Flags only. Does not diagnose." on result & case screens |
-
----
-
-## Running Locally (Zero API Keys)
-
-```bash
-cp .env.local.example .env.local  # all providers default to "mock"
-npm install
-npm run dev        # → http://localhost:3000
-npm test           # → vitest unit tests
-```
-
-Open `/dev/design-system` to preview all components in all 5 locales.
-
----
-
-## Shared Mock Data
-
-| Entity | Value |
-|---|---|
-| ANM | Sunanda Jadhav |
-| PHC | Rampur |
-| ASHAs | Rupali Patil (mr), Lakshmi Gowda (kn), Meena Devi (hi), Selvi Murugan (ta) |
-| Patients | Sunita Shinde (7m, 135/88, Hb 8.2 → Refer), Anita Pawar (8m, 152/104, headache → Urgent), Kavita Kamble (5m, 118/76, Hb 11.2 → Normal), Pooja Jadhav (6m, Hb 6.4 → Urgent) |
-| Villages | Rampur, Shirur, Wadgaon, Nimgaon, Kharda (all near Pune) |
+| Sarvam STT / TTS / extraction / translation | Live when keyed |
+| Browser speech fallback | Live (depends on the browser and its installed voices) |
+| Supabase storage + Realtime | Live when keyed |
+| Telegram alerts | Live when keyed and chosen in Settings |
+| Automatic escalation to a medical officer | Planned (the countdown is shown; nothing is sent when it ends) |
+| SMS / WhatsApp / IVR | Planned (SMS needs TRAI DLT registration) |
+| Bhashini, ABDM / FHIR export | Planned |
+| Wispr, Whisper, Claude adapters | Legacy code paths, not part of the tested flow |

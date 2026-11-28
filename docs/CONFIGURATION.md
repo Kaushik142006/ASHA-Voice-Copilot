@@ -91,7 +91,7 @@ Optional Python check (needs `pip install sarvamai`): `python3 scripts/sarvam_ch
 ## Security notes
 
 - The key is used only in server route handlers (`src/app/api/*`). It is never sent to the browser.
-- Audio is sent to Sarvam for transcription and not stored by this app. Use **fictional data only**; this prototype has no login or encryption at rest.
+- Audio is sent to Sarvam for transcription and not stored by this app. Use **fictional data only**; sign-in is a demo identity picker, not real authentication.
 - Each request spends Sarvam credits. Don't expose a keyed dev server publicly for long (stop ngrok after testing).
 
 ## Optional Supabase repository
@@ -102,7 +102,7 @@ For your own **demo** project, apply migrations `001_initial_schema.sql`, `002_r
 
 Run `pnpm db:seed` to validate the fictional seed without contacting a service. Run `ALLOW_DEMO_SEED=true pnpm db:seed --apply` to upsert it into your configured demo project. This deliberately updates the fixed fictional seed IDs; use a separate project from any real data. The seed has 25 women, four ASHAs, five villages and 100 visits across the previous 60 days; risk levels and reasons come from the same deterministic rules as new visits. `demo_consent` is only fictional scenario metadata, not a legal consent record.
 
-Hosted database, Auth and realtime verification remains pending until a project is configured. The demo identity picker is not production authentication. Do not enter real patient information.
+Verified against a hosted project (2026-11-28): seed applied, confirm and acknowledge, and realtime to the dashboard in about 1 s. The demo identity picker is not production authentication. Do not enter real patient information.
 
 ## Demo sign-in, roles and limits
 
@@ -129,3 +129,19 @@ option is disabled and alerts appear on the dashboard only.
 
 The message holds only what the ANM needs to act on (name, village, readings, reasons, ASHA)
 and is marked as fictional demo data. Production would use SMS/IVR (needs TRAI DLT registration).
+
+## Deploying to Vercel
+
+1. Import the GitHub repo in Vercel (framework: Next.js; the defaults are fine).
+2. In Project → Settings → Environment Variables, add the same values as your `.env`:
+   `SARVAM_API_KEY`, `STT_PROVIDER`, `TTS_PROVIDER`, `LLM_PROVIDER`, `SUPABASE_URL`,
+   `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
+   `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, plus:
+   - `SESSION_SECRET`: a long random string (`openssl rand -hex 32`);
+   - `APP_BASE_URL`: the deployed URL, so Telegram messages link to the case;
+   - `ENABLE_EXPERIMENTAL_COREPACK=1`, so Vercel uses the pinned pnpm version.
+3. Deploy. `NEXT_PUBLIC_*` values are built into the page, so redeploy after changing them.
+4. Check: open `/login` on a phone over HTTPS, sign in as an ASHA, and confirm an urgent visit.
+   It should appear on `/anm/dashboard` in under 1 s, and in Telegram.
+
+The in-memory rate limit is kept per serverless instance, so it is approximate on Vercel.

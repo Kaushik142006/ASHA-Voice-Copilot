@@ -219,20 +219,21 @@ Severity: 🔴 critical (breaks the demo or loses credibility), 🟠 high, 🟡 
 
 ### Phase 8: Deployment, documentation and demo (≈2–3 h) 🟠
 - [ ] **8.1** Deploy to Vercel with the Supabase environment variables. Use a custom subdomain if free. Seed the demo data, and keep an `admin` "Reset demo" button.
-- [ ] **8.2** Update `README.md`, `ARCHITECTURE.md` (with a Mermaid diagram of the flow above), `KNOWN_LIMITS.md`, `DEMO_CHECKLIST.md` and `docs/CONFIGURATION.md` (Supabase and Telegram setup). Remove any claim that isn't true.
-- [ ] **8.3** Demo script, 3 minutes:
+- [x] **8.2** Update `README.md`, `ARCHITECTURE.md` (with a Mermaid diagram of the flow above), `KNOWN_LIMITS.md`, `DEMO_CHECKLIST.md` and `docs/CONFIGURATION.md` (Supabase and Telegram setup). Remove any claim that isn't true.
+- [x] **8.3** Demo script, 3 minutes:
   1. Hindi urgent visit on a phone.
   2. Telegram ping and dashboard alert within 1 s.
   3. The ANM acknowledges; the ASHA sees it.
   4. Ask the enquiry page a question in Hindi.
   5. Open the FHIR export and the rule matrix.
   6. Show offline capture syncing.
-- [ ] **8.4** Backup plan:
+- [x] **8.4** Backup plan:
   - a recorded video;
   - the browser speech fallback;
   - prepared transcripts as one-tap buttons;
   - a local `pnpm start` with a seeded database in case of a network failure.
-- [ ] **8.5** A one-page pitch PDF: problem, how it works, safety principles, free-tier cost per ASHA per month, pilot plan (50 ASHAs, 1 PHC, 8 weeks) and next steps (Bhashini, ABDM, SMS DLT).
+- [x] **8.5** A one-page pitch PDF: problem, how it works, safety principles, free-tier cost per ASHA per month, pilot plan (50 ASHAs, 1 PHC, 8 weeks) and next steps (Bhashini, ABDM, SMS DLT).
+- *Status:* 8.2–8.5 done 2026-11-28. Docs rewritten to match the code; the demo script uses the rules page and Reports instead of FHIR/rule matrix (Phase 7 not built); pitch at `docs/pitch/ASHA-Voice-Copilot-pitch.pdf` (cost is an estimate from Sarvam list prices). 8.1 Vercel deploy needs the user's Vercel account.
 
 ---
 

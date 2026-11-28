@@ -1,40 +1,38 @@
-# Working prototype demo — target 2 minutes 45 seconds
+# Demo: 3 minutes
 
-Use fictional information. Record only behavior that actually works in the browser you show. Keep the YouTube video public or unlisted and under three minutes.
+Fictional data only. Show only what really works on the device you are using. Keep the YouTube video public or unlisted and under 3 minutes.
 
-## Before recording
+## Before the demo (10 min)
 
-- Start with `docker compose up --build`, or `pnpm build && pnpm start` for a production preview.
-- Open `/asha` and `/anm/dashboard` in separate tabs.
-- Select a matching installed voice and test microphone permission yourself. Browser speech support varies; prepared transcripts are an explicit keyless fallback, not live recognition.
-- Visit `/asha` online before testing an offline reload, so its service worker can cache the shell and scripts.
-- Run `pnpm typecheck`, `pnpm test`, `pnpm lint`, and `pnpm build`.
-- Check the ANM phone in Settings. Do not tap 108 or call a real person while filming.
+- [ ] The deployed URL (HTTPS) opens on the Android phone. Microphone permission has been granted once.
+- [ ] Laptop: `/anm/dashboard` signed in as the ANM (**Sunanda Jadhav**). Phone: `/asha` signed in as **Meena Devi** (Hindi).
+- [ ] ANM Settings → notification channel = **Telegram** (shows "Telegram" only when the bot is configured). The Telegram app is open on a second device or screen.
+- [ ] Open `/asha` once while online, so offline mode is cached.
+- [ ] If the demo data is messy, an administrator resets it (in memory mode), or re-seed Supabase with `ALLOW_DEMO_SEED=true pnpm db:seed --apply`.
+- [ ] Do not tap 108 or call anyone while filming.
 
-## 0:00–0:20 — Problem
+## Script
 
-An ASHA's hands are occupied during a home visit. Paper records and delayed form entry can delay a supervisor's view of concerning readings. Show the responsive home screen and language choices.
+**0:00–0:20 Problem.** During a home visit, an ASHA's hands are busy and paper forms are filled in later, so a dangerous BP reading can reach the ANM days late.
 
-## 0:20–1:15 — Speak, check and correct
+**0:20–1:10 Hindi urgent visit (phone).** As Meena Devi, pick a woman and check her identity. Tap the mic and say, in Hindi: *"आठ महीने, बीपी एक सौ पैंसठ बाय एक सौ बारह, सिर दर्द और धुंधला दिखना"* ("eight months, BP 165 by 112, headache and blurred vision"). Show the "Heard:" line, the extracted numbers, and the read-back in a Hindi voice. Correct one value to show targeted correction, then confirm. Result: **Urgent**, with its reasons. Say: *rules decide, AI only transcribes; it flags, it never diagnoses.*
 
-Choose the Marathi Sunita example. Confirm her identity using household details. Either speak the displayed visit yourself on a supported browser or clearly say that you are using the prepared transcript.
+**1:10–1:35 ANM gets it (laptop + Telegram).** The dashboard shows the urgent toast without a reload, and the Telegram message arrives within seconds. Open the case: readings, reasons, transcript, escalation countdown, "Telegram sent".
 
-Use 7 months, BP 135/88 and Hb 8.2. Show the extracted numbers. Open the upper-BP correction and enter or say `BP 125 बाय 88`. Show that Hb remains 8.2. Read the summary back. Explicitly confirm, by voice on a supported browser or using the checkbox and save button.
+**1:35–1:55 Close the loop.** The ANM taps Acknowledge. On the phone, the visit history shows it was acknowledged.
 
-Show the Refer result and its reason. Explain: the deterministic demo rules flag readings; the app does not diagnose. “Saved on device” and “received by demo server” are distinct states.
+**1:55–2:20 Enquiry in Hindi.** ANM → Enquiry. Ask by voice: *"शिरूर में कितनी महिलाओं को रेफर किया गया?"* ("how many women were referred in Shirur?"). The answer comes from the records, in Hindi, read aloud.
 
-## 1:15–1:45 — Supervisor receives the visit
+**2:20–2:40 Offline.** Turn on airplane mode on the phone. Type a visit with Hb 6.2: the local warning appears at once, and the visit is saved on the device and queued. Turn the network back on; it syncs once, with no duplicate.
 
-Switch to the ANM dashboard. Wait for polling, find the newly confirmed visit and open its alert. Confirm BP is 125/88 and Hb is 8.2. Acknowledge the alert. Explain that the demo logs the alert, sends no SMS, and needs a durable authenticated backend before field use.
+**2:40–3:00 Honest close.** Show `/anm/rules` (every rule and threshold) and Reports. Next steps: a field trial with real ASHAs and dialects, clinician review of the rules, real sign-in, SMS for production, Bhashini and ABDM.
 
-## 1:45–2:15 — Urgent and offline behavior
+## Backup plan
 
-On the Kannada Geetha case, enter Hb 6.2 manually while offline. Show the immediate local warning and call controls before completing other missing readings. Confirm and save; it must remain queued. Reconnect and retry from Visit history. It should reach the demo server once, without duplicates.
-
-## 2:15–2:35 — Negation and recovery
-
-Use the Tamil example: BP 150/96 with `ரத்தப்போக்கு இல்லை`. Bleeding must remain absent, rather than causing a bleeding alert. Reload a saved visit or recover an unfinished draft to show persistence.
-
-## 2:35–2:45 — Honest close
-
-Summarise: voice-supported capture, human confirmation, local warnings and supervisor prioritisation. The next work is Android and dialect trials, clinician review, authentication and durable delivery—not a claim of proven health outcomes.
+| If this fails | Do this |
+|---|---|
+| Sarvam or the network | The voice falls back to browser speech, then to typing. Say so; the "via" chip shows which was used. |
+| Speech is not recognised | Use a prepared example transcript (one tap). It goes through the same extractor, rules and save path. |
+| Telegram is slow or blocked | The dashboard alert is the primary channel; show "Telegram sent/failed" on the case. |
+| Hosted site or venue Wi-Fi is down | Run locally: `pnpm build && pnpm start` (Supabase seeded), or `docker compose up --build` with no keys (memory mode). Use a phone hotspot. |
+| Everything fails | Play the recorded video (keep it offline on the laptop). |

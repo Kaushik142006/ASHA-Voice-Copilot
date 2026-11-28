@@ -1763,20 +1763,22 @@ export default function FieldWorkspace() {
                   <p>{t("demoNote")}</p>
                 </div>
                 <div>
-                  {scenarios.map((s) => (
-                    <button key={s.id} onClick={() => start(undefined, s.id)}>
-                      <span>
-                        {languages.find((l) => l.id === s.locale)?.label}
-                      </span>
-                      <small>
-                        {
-                          db.patients
-                            .find((p) => p.id === s.patient)
-                            ?.name.split(" ")[0]
-                        }
-                      </small>
-                    </button>
-                  ))}
+                  {scenarios
+                    .filter((s) => db.patients.some((p) => p.id === s.patient))
+                    .map((s) => (
+                      <button key={s.id} onClick={() => start(undefined, s.id)}>
+                        <span>
+                          {languages.find((l) => l.id === s.locale)?.label}
+                        </span>
+                        <small>
+                          {
+                            db.patients
+                              .find((p) => p.id === s.patient)
+                              ?.name.split(" ")[0]
+                          }
+                        </small>
+                      </button>
+                    ))}
                 </div>
               </section>
             </>

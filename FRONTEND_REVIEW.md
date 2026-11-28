@@ -1,5 +1,7 @@
 # Frontend prompt review and delivered scope
 
+> Historical note: this describes an earlier frontend pass. For the current state see README.md, ARCHITECTURE.md and KNOWN_LIMITS.md.
+
 The supplied `ASHA_ChatGPT_Prompts_v2_FINAL.md` is useful as an audit and production-hardening backlog. It spans clinical policy, provider integrations, authentication, storage, notifications and launch readiness. It is too broad to treat as a frontend-only deadline. Its assertions about what already works must be checked against the source.
 
 This implementation prioritises one reviewable path: explicitly choose the woman, capture a visit, ask for missing numbers, read it back, correct individual values, confirm, commit locally, upload idempotently and view the result in the ANM dashboard.

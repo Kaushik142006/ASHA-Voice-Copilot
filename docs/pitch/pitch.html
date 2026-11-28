@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><title>ASHA Voice Copilot - pitch</title>
+<style>
+@page { size: A4; margin: 10mm 13mm; }
+body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 8.4pt; color: #1b2b2b; line-height: 1.22; }
+h1 { font-size: 19pt; color: #0f5257; margin: 0 0 2pt 0; }
+h2 { font-size: 10pt; color: #0f5257; margin: 6pt 0 2pt 0; border-bottom: 1px solid #b9d4d4; }
+p { margin: 2pt 0; } ul { margin: 2pt 0 2pt 14pt; padding: 0; } li { margin: 1pt 0; }
+.tag { color: #a33; font-weight: bold; }
+table { border-collapse: collapse; width: 100%; font-size: 8pt; }
+td, th { border: 1px solid #cfdede; padding: 2pt 4pt; text-align: left; vertical-align: top; }
+th { background: #e8f2f2; }
+.small { font-size: 8pt; color: #555; }
+</style></head><body>
+<h1>ASHA Voice Copilot</h1>
+<p><b>Speak the visit. Flag the danger. Reach the ANM in seconds.</b> <span class="tag">Flags only. Does not diagnose.</span></p>
+
+<h2>Problem</h2>
+<p>An ASHA records pregnancy readings (BP, haemoglobin, danger signs) with her hands busy, in a courtyard, often on paper filled in later. A BP of 165/112 or Hb of 6 can sit in a register for days before the supervising ANM sees it, when pre-eclampsia and severe anaemia need action the same day.</p>
+
+<h2>How it works</h2>
+<ul>
+<li><b>Speak</b> the visit in Hindi, Marathi, Kannada, Tamil or English, code-mixed is fine (Sarvam speech-to-text, with browser speech and typing as fallbacks).</li>
+<li><b>Read back and confirm:</b> the app reads the numbers back aloud; she corrects one value or confirms. Missing or conflicting readings are asked again; nothing is saved until she confirms.</li>
+<li><b>Deterministic rules</b> flag the visit Normal / Refer / Urgent with reasons. AI only transcribes and extracts; it never decides risk.</li>
+<li><b>ANM alerted</b> on a live dashboard in about 1 s and on Telegram (measured: 3.5 s). The ANM acknowledges; the ASHA sees it.</li>
+<li><b>Works offline:</b> visits are saved on the phone and synced once, never duplicated. The ANM can ask questions by voice in her language ("how many women were referred in Shirur?").</li>
+</ul>
+
+<h2>Safety principles</h2>
+<ul>
+<li>Rules, not AI, decide risk; thresholds are visible on a rules page and need clinician sign-off before field use.</li>
+<li>Human confirmation before anything is saved or sent; an uncertain danger symptom must be answered yes/no.</li>
+<li>Never invent: no fake confidence scores, "not recorded" instead of guesses, and an answer shown in English if translation changed a number.</li>
+<li>Every action audited; each user sees only her own scope. Prototype uses fictional data only.</li>
+</ul>
+
+<h2>Cost per ASHA per month (estimate)</h2>
+<table>
+<tr><th>Item</th><th>Assumption</th><th>Cost</th></tr>
+<tr><td>Hosting, database, realtime, Telegram</td><td>Vercel + Supabase + Telegram free tiers at pilot scale</td><td>₹0</td></tr>
+<tr><td>Speech to text (Sarvam)</td><td>60 visits × ~1 min audio = 1 h at ₹30/h</td><td>≈ ₹30</td></tr>
+<tr><td>Spoken read-back (Sarvam Bulbul)</td><td>60 × ~300 characters at ₹30 per 10K characters (listed v3 rate)</td><td>≈ ₹55</td></tr>
+<tr><td>Extraction and translation</td><td>Short text calls</td><td>small; measure in pilot</td></tr>
+<tr><td colspan="2"><b>Total</b></td><td><b>≈ ₹90–100</b></td></tr>
+</table>
+<p class="small">Estimate from Sarvam's published list prices (check current rates); free tiers have limits. Browser speech fallback costs nothing.</p>
+
+<h2>Pilot plan: 50 ASHAs, 1 PHC, 8 weeks</h2>
+<ul>
+<li>Weeks 1–2: clinician review of rules; native-speaker review of language; consented test recordings; real sign-in.</li>
+<li>Weeks 3–6: field use alongside the paper register; measure transcription accuracy per language, time from visit to ANM acknowledgement, and share of urgent alerts acknowledged within 10 minutes.</li>
+<li>Weeks 7–8: compare with the register; ASHA and ANM feedback; go / no-go for the block.</li>
+</ul>
+
+<h2>Next steps</h2>
+<p><b>Bhashini</b> for free government speech models · <b>ABDM / FHIR</b> export to link records to ABHA · <b>SMS/IVR</b> alerts after TRAI DLT registration · automatic escalation to the medical officer · patient registration.</p>
+<p class="small">Open source prototype · github.com/Kaushik142006/ASHA-Voice-Copilot · fictional data only, not for clinical use.</p>
+</body></html>
