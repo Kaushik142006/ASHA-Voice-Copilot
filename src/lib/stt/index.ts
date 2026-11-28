@@ -161,12 +161,15 @@ export class SarvamSttAdapter implements SttAdapter {
     const bcpCode = langCodeMap[language] || "mr-IN";
 
     const formData = new FormData();
-    const audioBlob = audio instanceof Blob ? audio : new Blob([audio], { type: "audio/webm" });
-    const ext = audioBlob.type.includes("mp4")
+    const rawBlob = audio instanceof Blob ? audio : new Blob([audio], { type: "audio/webm" });
+    // Strip codec parameters (e.g. "audio/webm;codecs=opus" -> "audio/webm") because Sarvam rejects parameterized MIME types.
+    const cleanMime = (rawBlob.type.split(";")[0] || "audio/webm").trim();
+    const audioBlob = rawBlob.type === cleanMime ? rawBlob : new Blob([rawBlob], { type: cleanMime });
+    const ext = cleanMime.includes("mp4")
       ? "mp4"
-      : audioBlob.type.includes("ogg")
+      : cleanMime.includes("ogg")
         ? "ogg"
-        : audioBlob.type.includes("wav")
+        : cleanMime.includes("wav")
           ? "wav"
           : "webm";
     formData.append("file", audioBlob, `visit.${ext}`);
@@ -184,6 +187,16 @@ export class SarvamSttAdapter implements SttAdapter {
 
     if (!res.ok) {
       const err = await res.text();
+      // If audio is too short, silent, or unreadable by Sarvam, return empty transcript rather than throwing
+      if (res.status === 400 && err.includes("Failed to read the file")) {
+        return {
+          transcript: "",
+          language,
+          confidence: 0,
+          provider: "sarvam",
+          latencyMs: Date.now() - startTime,
+        };
+      }
       throw new Error(`Sarvam STT failed (${res.status}): ${err}`);
     }
 
@@ -218,12 +231,15 @@ export class WhisperSttAdapter implements SttAdapter {
     const startTime = Date.now();
 
     const formData = new FormData();
-    const audioBlob = audio instanceof Blob ? audio : new Blob([audio], { type: "audio/webm" });
-    const ext = audioBlob.type.includes("mp4")
+    const rawBlob = audio instanceof Blob ? audio : new Blob([audio], { type: "audio/webm" });
+    // Strip codec parameters (e.g. "audio/webm;codecs=opus" -> "audio/webm") because Sarvam rejects parameterized MIME types.
+    const cleanMime = (rawBlob.type.split(";")[0] || "audio/webm").trim();
+    const audioBlob = rawBlob.type === cleanMime ? rawBlob : new Blob([rawBlob], { type: cleanMime });
+    const ext = cleanMime.includes("mp4")
       ? "mp4"
-      : audioBlob.type.includes("ogg")
+      : cleanMime.includes("ogg")
         ? "ogg"
-        : audioBlob.type.includes("wav")
+        : cleanMime.includes("wav")
           ? "wav"
           : "webm";
     formData.append("file", audioBlob, `visit.${ext}`);

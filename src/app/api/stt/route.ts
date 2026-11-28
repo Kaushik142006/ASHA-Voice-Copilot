@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { transcribeWithFallback, MockSttAdapter } from "@/lib/stt";
+import { transcribeWithFallback, MockSttAdapter, SarvamSttAdapter } from "@/lib/stt";
 
 export async function POST(req: NextRequest) {
   try {
@@ -35,7 +35,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(result);
     }
 
-    const result = await transcribeWithFallback(audioBlob, language, preferredProvider);
+    const result =
+      preferredProvider.toLowerCase() === "sarvam" && process.env.SARVAM_API_KEY
+        ? await new SarvamSttAdapter().transcribe(audioBlob, language)
+        : await transcribeWithFallback(audioBlob, language, preferredProvider);
     console.info("[/api/stt]", {
       provider: result.provider,
       language,
@@ -45,6 +48,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(result);
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "STT Processing Failed";
+    console.error("[/api/stt] Error:", message);
     return NextResponse.json(
       { error: message, provider: "failed" },
       { status: 500 }

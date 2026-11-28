@@ -268,9 +268,9 @@ export function listen(
         recorder.onstop = async () => {
           releaseStream();
           if (aborted) return;
-          const blob = new Blob(chunks, {
-            type: recorder?.mimeType || mimeType || "audio/webm",
-          });
+          const rawMime = recorder?.mimeType || mimeType || "audio/webm";
+          const cleanMime = (rawMime.split(";")[0] || "audio/webm").trim();
+          const blob = new Blob(chunks, { type: cleanMime });
           if (!blob.size) {
             onEnd();
             onError("empty");
@@ -281,12 +281,16 @@ export function listen(
             const formData = new FormData();
             formData.append("audio", blob, "visit.webm");
             formData.append("language", locale);
+            formData.append("provider", "sarvam");
             const res = await fetch("/api/stt", {
               method: "POST",
               body: formData,
             });
             if (aborted) return;
-            if (!res.ok) throw new Error(`STT failed (${res.status})`);
+            if (!res.ok) {
+              const errData = await res.json().catch(() => ({}));
+              throw new Error(errData.error || `STT failed (${res.status})`);
+            }
             const data = (await res.json()) as { transcript?: string };
             const transcript = (data.transcript || "").trim();
             onEnd();

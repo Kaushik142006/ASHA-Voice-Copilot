@@ -339,6 +339,8 @@ export default function FieldWorkspace() {
       );
     } else if (reason === "empty") {
       setError("unclearAudio");
+    } else if (reason === "network") {
+      setError("Speech recognition failed. Please try speaking again.");
     } else {
       setError("micUnavailable");
     }
@@ -353,7 +355,7 @@ export default function FieldWorkspace() {
     setQuery("");
   };
   const start = (p?: Patient, scenarioId?: string) => {
-    if (draft) {
+    if (draft && !p && !scenarioId && draft.stage !== "review") {
       setEditing(true);
       return;
     }
