@@ -19,6 +19,11 @@ INSERT INTO villages (id, name, district, lat, lng, facility_id) VALUES
 INSERT INTO profiles (id, full_name, role, language, facility_id) VALUES
   ('c0000000-0000-0000-0000-000000000001', 'Sunanda Jadhav', 'anm', 'mr', 'a0000000-0000-0000-0000-000000000001');
 
+-- Supervisors used by the demo sign-in (must exist for alert actions)
+INSERT INTO profiles (id, full_name, role, language, district, facility_id) VALUES
+  ('c0000000-0000-0000-0000-000000000006', 'District officer (demo)', 'mo',    'en', 'Pune', 'a0000000-0000-0000-0000-000000000001'),
+  ('c0000000-0000-0000-0000-000000000007', 'Demo administrator',      'admin', 'en', NULL,   'a0000000-0000-0000-0000-000000000001');
+
 -- ASHAs
 INSERT INTO ashas (id, full_name, language, village_id, facility_id, anm_id) VALUES
   ('d0000000-0000-0000-0000-000000000001', 'Rupali Patil',   'mr', 'b0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001'),
