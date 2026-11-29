@@ -5,3 +5,5 @@ node_modules/
 !.env.example
 *.tsbuildinfo
 out/
+evaluation/results/
+evaluation/scripts/mock-audio/*.wav

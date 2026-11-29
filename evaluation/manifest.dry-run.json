@@ -1,0 +1,2882 @@
+[
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-01.wav",
+    "lang": "hi",
+    "reference_text": "Fictional patient: गर्भावस्था का सातवाँ महीना, बीपी एक सौ पैंतीस बाय अठासी, हीमोग्लोबिन आठ दशमलव दो, तेज़ सिरदर्द.",
+    "expected": {
+      "systolic": 165,
+      "diastolic": 112,
+      "hb": 6.4,
+      "months": 8,
+      "danger_signs": [
+        "severe_headache"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-02.wav",
+    "lang": "hi",
+    "reference_text": "Fictional patient: गर्भावस्था का सातवाँ महीना, बीपी एक सौ पैंतीस बाय अठासी, हीमोग्लोबिन आठ दशमलव दो, तेज़ सिरदर्द. (code-mixed English measurement terms)",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "severe_headache"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-03.wav",
+    "lang": "hi",
+    "reference_text": "Fictional patient: गर्भावस्था का सातवाँ महीना, बीपी एक सौ पैंतीस बाय अठासी, हीमोग्लोबिन आठ दशमलव दो, तेज़ सिरदर्द. (code-mixed English measurement terms)",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "severe_headache"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-04.wav",
+    "lang": "hi",
+    "reference_text": "Fictional patient: गर्भावस्था का सातवाँ महीना, बीपी एक सौ पैंतीस बाय अठासी, हीमोग्लोबिन आठ दशमलव दो, धुंधला दिखना.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "blurred_vision"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-05.wav",
+    "lang": "hi",
+    "reference_text": "Fictional patient: गर्भावस्था का सातवाँ महीना, बीपी एक सौ पैंतीस बाय अठासी, हीमोग्लोबिन आठ दशमलव दो, धुंधला दिखना.",
+    "expected": {
+      "systolic": 165,
+      "diastolic": 112,
+      "hb": 6.4,
+      "months": 8,
+      "danger_signs": [
+        "blurred_vision"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-06.wav",
+    "lang": "hi",
+    "reference_text": "Fictional patient: गर्भावस्था का सातवाँ महीना, बीपी एक सौ पैंतीस बाय अठासी, हीमोग्लोबिन आठ दशमलव दो, धुंधला दिखना.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "blurred_vision"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-07.wav",
+    "lang": "hi",
+    "reference_text": "Fictional patient: गर्भावस्था का सातवाँ महीना, बीपी एक सौ पैंतीस बाय अठासी, हीमोग्लोबिन आठ दशमलव दो, खून आना.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "bleeding"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-08.wav",
+    "lang": "hi",
+    "reference_text": "Fictional patient: गर्भावस्था का सातवाँ महीना, बीपी एक सौ पैंतीस बाय अठासी, हीमोग्लोबिन आठ दशमलव दो, खून आना.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "bleeding"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-09.wav",
+    "lang": "hi",
+    "reference_text": "Fictional patient: गर्भावस्था का सातवाँ महीना, बीपी एक सौ पैंतीस बाय अठासी, हीमोग्लोबिन आठ दशमलव दो, खून आना.",
+    "expected": {
+      "systolic": 165,
+      "diastolic": 112,
+      "hb": 6.4,
+      "months": 8,
+      "danger_signs": [
+        "bleeding"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-10.wav",
+    "lang": "hi",
+    "reference_text": "Fictional patient: गर्भावस्था का सातवाँ महीना, बीपी एक सौ पैंतीस बाय अठासी, हीमोग्लोबिन आठ दशमलव दो, बच्चे की हलचल कम.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "reduced_fetal_movement"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-11.wav",
+    "lang": "hi",
+    "reference_text": "Fictional patient: गर्भावस्था का सातवाँ महीना, बीपी एक सौ पैंतीस बाय अठासी, हीमोग्लोबिन आठ दशमलव दो, बच्चे की हलचल कम.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "reduced_fetal_movement"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-12.wav",
+    "lang": "hi",
+    "reference_text": "Fictional patient: गर्भावस्था का सातवाँ महीना, बीपी एक सौ पैंतीस बाय अठासी, हीमोग्लोबिन आठ दशमलव दो, बच्चे की हलचल कम.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "reduced_fetal_movement"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-13.wav",
+    "lang": "hi",
+    "reference_text": "Fictional patient: गर्भावस्था का सातवाँ महीना, बीपी एक सौ पैंतीस बाय अठासी, हीमोग्लोबिन आठ दशमलव दो, चेहरे या हाथों में सूजन.",
+    "expected": {
+      "systolic": 165,
+      "diastolic": 112,
+      "hb": 6.4,
+      "months": 8,
+      "danger_signs": [
+        "face_hands_swelling"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-14.wav",
+    "lang": "hi",
+    "reference_text": "Fictional patient: गर्भावस्था का सातवाँ महीना, बीपी एक सौ पैंतीस बाय अठासी, हीमोग्लोबिन आठ दशमलव दो, चेहरे या हाथों में सूजन.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "face_hands_swelling"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-15.wav",
+    "lang": "hi",
+    "reference_text": "Fictional patient: गर्भावस्था का सातवाँ महीना, बीपी एक सौ पैंतीस बाय अठासी, हीमोग्लोबिन आठ दशमलव दो, चेहरे या हाथों में सूजन.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "face_hands_swelling"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-16.wav",
+    "lang": "hi",
+    "reference_text": "Fictional patient: गर्भावस्था का सातवाँ महीना, बीपी एक सौ पैंतीस बाय अठासी, हीमोग्लोबिन आठ दशमलव दो, दौरा पड़ा.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "convulsions"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-17.wav",
+    "lang": "hi",
+    "reference_text": "Fictional patient: गर्भावस्था का सातवाँ महीना, बीपी एक सौ पैंतीस बाय अठासी, हीमोग्लोबिन आठ दशमलव दो, दौरा पड़ा.",
+    "expected": {
+      "systolic": 165,
+      "diastolic": 112,
+      "hb": 6.4,
+      "months": 8,
+      "danger_signs": [
+        "convulsions"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-18.wav",
+    "lang": "hi",
+    "reference_text": "Fictional patient: गर्भावस्था का सातवाँ महीना, बीपी एक सौ पैंतीस बाय अठासी, हीमोग्लोबिन आठ दशमलव दो, दौरा पड़ा.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "convulsions"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-19.wav",
+    "lang": "hi",
+    "reference_text": "Fictional patient: गर्भावस्था का सातवाँ महीना, बीपी एक सौ पैंतीस बाय अठासी, हीमोग्लोबिन आठ दशमलव दो, तेज़ बुखार.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "high_fever"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-20.wav",
+    "lang": "hi",
+    "reference_text": "Fictional patient: गर्भावस्था का सातवाँ महीना, बीपी एक सौ पैंतीस बाय अठासी, हीमोग्लोबिन आठ दशमलव दो, तेज़ बुखार.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "high_fever"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-21.wav",
+    "lang": "hi",
+    "reference_text": "Fictional patient: गर्भावस्था का सातवाँ महीना, बीपी एक सौ पैंतीस बाय अठासी, हीमोग्लोबिन आठ दशमलव दो, तेज़ बुखार.",
+    "expected": {
+      "systolic": 165,
+      "diastolic": 112,
+      "hb": 6.4,
+      "months": 8,
+      "danger_signs": [
+        "high_fever"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-22.wav",
+    "lang": "hi",
+    "reference_text": "Fictional patient: गर्भावस्था का सातवाँ महीना, बीपी एक सौ पैंतीस बाय अठासी, हीमोग्लोबिन आठ दशमलव दो, साँस फूलना.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "breathlessness"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-23.wav",
+    "lang": "hi",
+    "reference_text": "Fictional patient: गर्भावस्था का सातवाँ महीना, बीपी एक सौ पैंतीस बाय अठासी, हीमोग्लोबिन आठ दशमलव दो, साँस फूलना.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "breathlessness"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-24.wav",
+    "lang": "hi",
+    "reference_text": "Fictional patient: गर्भावस्था का सातवाँ महीना, बीपी एक सौ पैंतीस बाय अठासी, हीमोग्लोबिन आठ दशमलव दो, साँस फूलना.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "breathlessness"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-25.wav",
+    "lang": "hi",
+    "reference_text": "गर्भावस्था का सातवाँ महीना, BP 120/80, Hb 11.2, खून नहीं आया कोई और तकलीफ़ नहीं",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-26.wav",
+    "lang": "hi",
+    "reference_text": "गर्भावस्था का सातवाँ महीना, BP 120/80, Hb 11.2, खून नहीं आया कोई और तकलीफ़ नहीं",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-27.wav",
+    "lang": "hi",
+    "reference_text": "गर्भावस्था का सातवाँ महीना, BP 120/80, Hb 11.2, खून नहीं आया कोई और तकलीफ़ नहीं",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-28.wav",
+    "lang": "hi",
+    "reference_text": "गर्भावस्था का सातवाँ महीना, BP 120/80, Hb 11.2, खून नहीं आया कोई और तकलीफ़ नहीं",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-29.wav",
+    "lang": "hi",
+    "reference_text": "गर्भावस्था का सातवाँ महीना, BP 120/80, Hb 11.2, खून नहीं आया कोई और तकलीफ़ नहीं",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-30.wav",
+    "lang": "hi",
+    "reference_text": "गर्भावस्था का सातवाँ महीना, BP 120/80, Hb 11.2, खून नहीं आया कोई और तकलीफ़ नहीं",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-31.wav",
+    "lang": "hi",
+    "reference_text": "गर्भावस्था का सातवाँ महीना, BP 120/80, Hb 11.2, खून नहीं आया कोई और तकलीफ़ नहीं",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-32.wav",
+    "lang": "hi",
+    "reference_text": "गर्भावस्था का सातवाँ महीना, BP 120/80, Hb 11.2, खून नहीं आया कोई और तकलीफ़ नहीं",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-33.wav",
+    "lang": "hi",
+    "reference_text": "गर्भावस्था का सातवाँ महीना, BP 120/80, Hb 11.2, खून नहीं आया कोई और तकलीफ़ नहीं",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-34.wav",
+    "lang": "hi",
+    "reference_text": "गर्भावस्था का सातवाँ महीना, BP 120/80, Hb 11.2, खून नहीं आया कोई और तकलीफ़ नहीं",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-35.wav",
+    "lang": "hi",
+    "reference_text": "गर्भावस्था का सातवाँ महीना, BP 140 no 130 by 85, Hb 8.9, eight months; सिरदर्द नहीं है",
+    "expected": {
+      "systolic": 130,
+      "diastolic": 85,
+      "hb": 8.9,
+      "months": 8,
+      "danger_signs": [],
+      "negated_signs": [
+        "severe_headache"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-36.wav",
+    "lang": "hi",
+    "reference_text": "गर्भावस्था का सातवाँ महीना, BP 140 no 130 by 85, Hb 8.9, eight months; सिरदर्द नहीं है (code-mixed English measurement terms)",
+    "expected": {
+      "systolic": 130,
+      "diastolic": 85,
+      "hb": 8.9,
+      "months": 8,
+      "danger_signs": [],
+      "negated_signs": [
+        "severe_headache"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-37.wav",
+    "lang": "hi",
+    "reference_text": "गर्भावस्था का सातवाँ महीना, BP 140 no 130 by 85, Hb 8.9, eight months; सिरदर्द नहीं है (code-mixed English measurement terms)",
+    "expected": {
+      "systolic": 130,
+      "diastolic": 85,
+      "hb": 8.9,
+      "months": 8,
+      "danger_signs": [],
+      "negated_signs": [
+        "severe_headache"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-38.wav",
+    "lang": "hi",
+    "reference_text": "गर्भावस्था का सातवाँ महीना, BP 140 no 130 by 85, Hb 8.9, eight months; सिरदर्द नहीं है",
+    "expected": {
+      "systolic": 130,
+      "diastolic": 85,
+      "hb": 8.9,
+      "months": 8,
+      "danger_signs": [],
+      "negated_signs": [
+        "severe_headache"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-39.wav",
+    "lang": "hi",
+    "reference_text": "गर्भावस्था का सातवाँ महीना, BP 140 no 130 by 85, Hb 8.9, eight months; सिरदर्द नहीं है",
+    "expected": {
+      "systolic": 130,
+      "diastolic": 85,
+      "hb": 8.9,
+      "months": 8,
+      "danger_signs": [],
+      "negated_signs": [
+        "severe_headache"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/hi-40.wav",
+    "lang": "hi",
+    "reference_text": "गर्भावस्था का सातवाँ महीना, BP 140 no 130 by 85, Hb 8.9, eight months; सिरदर्द नहीं है",
+    "expected": {
+      "systolic": 130,
+      "diastolic": 85,
+      "hb": 8.9,
+      "months": 8,
+      "danger_signs": [],
+      "negated_signs": [
+        "severe_headache"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-01.wav",
+    "lang": "mr",
+    "reference_text": "Fictional patient: गर्भधारणेचा सातवा महिना, बीपी एकशे पस्तीस बाय अठ्ठ्याऐंशी, हिमोग्लोबिन आठ पॉइंट दोन, तीव्र डोकेदुखी.",
+    "expected": {
+      "systolic": 165,
+      "diastolic": 112,
+      "hb": 6.4,
+      "months": 8,
+      "danger_signs": [
+        "severe_headache"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-02.wav",
+    "lang": "mr",
+    "reference_text": "Fictional patient: गर्भधारणेचा सातवा महिना, बीपी एकशे पस्तीस बाय अठ्ठ्याऐंशी, हिमोग्लोबिन आठ पॉइंट दोन, तीव्र डोकेदुखी. (code-mixed English measurement terms)",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "severe_headache"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-03.wav",
+    "lang": "mr",
+    "reference_text": "Fictional patient: गर्भधारणेचा सातवा महिना, बीपी एकशे पस्तीस बाय अठ्ठ्याऐंशी, हिमोग्लोबिन आठ पॉइंट दोन, तीव्र डोकेदुखी. (code-mixed English measurement terms)",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "severe_headache"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-04.wav",
+    "lang": "mr",
+    "reference_text": "Fictional patient: गर्भधारणेचा सातवा महिना, बीपी एकशे पस्तीस बाय अठ्ठ्याऐंशी, हिमोग्लोबिन आठ पॉइंट दोन, अंधुक दिसणे.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "blurred_vision"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-05.wav",
+    "lang": "mr",
+    "reference_text": "Fictional patient: गर्भधारणेचा सातवा महिना, बीपी एकशे पस्तीस बाय अठ्ठ्याऐंशी, हिमोग्लोबिन आठ पॉइंट दोन, अंधुक दिसणे.",
+    "expected": {
+      "systolic": 165,
+      "diastolic": 112,
+      "hb": 6.4,
+      "months": 8,
+      "danger_signs": [
+        "blurred_vision"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-06.wav",
+    "lang": "mr",
+    "reference_text": "Fictional patient: गर्भधारणेचा सातवा महिना, बीपी एकशे पस्तीस बाय अठ्ठ्याऐंशी, हिमोग्लोबिन आठ पॉइंट दोन, अंधुक दिसणे.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "blurred_vision"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-07.wav",
+    "lang": "mr",
+    "reference_text": "Fictional patient: गर्भधारणेचा सातवा महिना, बीपी एकशे पस्तीस बाय अठ्ठ्याऐंशी, हिमोग्लोबिन आठ पॉइंट दोन, रक्तस्राव.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "bleeding"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-08.wav",
+    "lang": "mr",
+    "reference_text": "Fictional patient: गर्भधारणेचा सातवा महिना, बीपी एकशे पस्तीस बाय अठ्ठ्याऐंशी, हिमोग्लोबिन आठ पॉइंट दोन, रक्तस्राव.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "bleeding"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-09.wav",
+    "lang": "mr",
+    "reference_text": "Fictional patient: गर्भधारणेचा सातवा महिना, बीपी एकशे पस्तीस बाय अठ्ठ्याऐंशी, हिमोग्लोबिन आठ पॉइंट दोन, रक्तस्राव.",
+    "expected": {
+      "systolic": 165,
+      "diastolic": 112,
+      "hb": 6.4,
+      "months": 8,
+      "danger_signs": [
+        "bleeding"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-10.wav",
+    "lang": "mr",
+    "reference_text": "Fictional patient: गर्भधारणेचा सातवा महिना, बीपी एकशे पस्तीस बाय अठ्ठ्याऐंशी, हिमोग्लोबिन आठ पॉइंट दोन, बाळाची हालचाल कमी.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "reduced_fetal_movement"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-11.wav",
+    "lang": "mr",
+    "reference_text": "Fictional patient: गर्भधारणेचा सातवा महिना, बीपी एकशे पस्तीस बाय अठ्ठ्याऐंशी, हिमोग्लोबिन आठ पॉइंट दोन, बाळाची हालचाल कमी.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "reduced_fetal_movement"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-12.wav",
+    "lang": "mr",
+    "reference_text": "Fictional patient: गर्भधारणेचा सातवा महिना, बीपी एकशे पस्तीस बाय अठ्ठ्याऐंशी, हिमोग्लोबिन आठ पॉइंट दोन, बाळाची हालचाल कमी.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "reduced_fetal_movement"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-13.wav",
+    "lang": "mr",
+    "reference_text": "Fictional patient: गर्भधारणेचा सातवा महिना, बीपी एकशे पस्तीस बाय अठ्ठ्याऐंशी, हिमोग्लोबिन आठ पॉइंट दोन, चेहरा किंवा हात सुजणे.",
+    "expected": {
+      "systolic": 165,
+      "diastolic": 112,
+      "hb": 6.4,
+      "months": 8,
+      "danger_signs": [
+        "face_hands_swelling"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-14.wav",
+    "lang": "mr",
+    "reference_text": "Fictional patient: गर्भधारणेचा सातवा महिना, बीपी एकशे पस्तीस बाय अठ्ठ्याऐंशी, हिमोग्लोबिन आठ पॉइंट दोन, चेहरा किंवा हात सुजणे.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "face_hands_swelling"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-15.wav",
+    "lang": "mr",
+    "reference_text": "Fictional patient: गर्भधारणेचा सातवा महिना, बीपी एकशे पस्तीस बाय अठ्ठ्याऐंशी, हिमोग्लोबिन आठ पॉइंट दोन, चेहरा किंवा हात सुजणे.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "face_hands_swelling"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-16.wav",
+    "lang": "mr",
+    "reference_text": "Fictional patient: गर्भधारणेचा सातवा महिना, बीपी एकशे पस्तीस बाय अठ्ठ्याऐंशी, हिमोग्लोबिन आठ पॉइंट दोन, आकडी आली.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "convulsions"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-17.wav",
+    "lang": "mr",
+    "reference_text": "Fictional patient: गर्भधारणेचा सातवा महिना, बीपी एकशे पस्तीस बाय अठ्ठ्याऐंशी, हिमोग्लोबिन आठ पॉइंट दोन, आकडी आली.",
+    "expected": {
+      "systolic": 165,
+      "diastolic": 112,
+      "hb": 6.4,
+      "months": 8,
+      "danger_signs": [
+        "convulsions"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-18.wav",
+    "lang": "mr",
+    "reference_text": "Fictional patient: गर्भधारणेचा सातवा महिना, बीपी एकशे पस्तीस बाय अठ्ठ्याऐंशी, हिमोग्लोबिन आठ पॉइंट दोन, आकडी आली.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "convulsions"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-19.wav",
+    "lang": "mr",
+    "reference_text": "Fictional patient: गर्भधारणेचा सातवा महिना, बीपी एकशे पस्तीस बाय अठ्ठ्याऐंशी, हिमोग्लोबिन आठ पॉइंट दोन, जास्त ताप.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "high_fever"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-20.wav",
+    "lang": "mr",
+    "reference_text": "Fictional patient: गर्भधारणेचा सातवा महिना, बीपी एकशे पस्तीस बाय अठ्ठ्याऐंशी, हिमोग्लोबिन आठ पॉइंट दोन, जास्त ताप.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "high_fever"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-21.wav",
+    "lang": "mr",
+    "reference_text": "Fictional patient: गर्भधारणेचा सातवा महिना, बीपी एकशे पस्तीस बाय अठ्ठ्याऐंशी, हिमोग्लोबिन आठ पॉइंट दोन, जास्त ताप.",
+    "expected": {
+      "systolic": 165,
+      "diastolic": 112,
+      "hb": 6.4,
+      "months": 8,
+      "danger_signs": [
+        "high_fever"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-22.wav",
+    "lang": "mr",
+    "reference_text": "Fictional patient: गर्भधारणेचा सातवा महिना, बीपी एकशे पस्तीस बाय अठ्ठ्याऐंशी, हिमोग्लोबिन आठ पॉइंट दोन, श्वास लागणे.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "breathlessness"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-23.wav",
+    "lang": "mr",
+    "reference_text": "Fictional patient: गर्भधारणेचा सातवा महिना, बीपी एकशे पस्तीस बाय अठ्ठ्याऐंशी, हिमोग्लोबिन आठ पॉइंट दोन, श्वास लागणे.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "breathlessness"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-24.wav",
+    "lang": "mr",
+    "reference_text": "Fictional patient: गर्भधारणेचा सातवा महिना, बीपी एकशे पस्तीस बाय अठ्ठ्याऐंशी, हिमोग्लोबिन आठ पॉइंट दोन, श्वास लागणे.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "breathlessness"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-25.wav",
+    "lang": "mr",
+    "reference_text": "गर्भधारणेचा सातवा महिना, BP 120/80, Hb 11.2, रक्तस्राव नाही इतर त्रास नाही",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-26.wav",
+    "lang": "mr",
+    "reference_text": "गर्भधारणेचा सातवा महिना, BP 120/80, Hb 11.2, रक्तस्राव नाही इतर त्रास नाही",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-27.wav",
+    "lang": "mr",
+    "reference_text": "गर्भधारणेचा सातवा महिना, BP 120/80, Hb 11.2, रक्तस्राव नाही इतर त्रास नाही",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-28.wav",
+    "lang": "mr",
+    "reference_text": "गर्भधारणेचा सातवा महिना, BP 120/80, Hb 11.2, रक्तस्राव नाही इतर त्रास नाही",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-29.wav",
+    "lang": "mr",
+    "reference_text": "गर्भधारणेचा सातवा महिना, BP 120/80, Hb 11.2, रक्तस्राव नाही इतर त्रास नाही",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-30.wav",
+    "lang": "mr",
+    "reference_text": "गर्भधारणेचा सातवा महिना, BP 120/80, Hb 11.2, रक्तस्राव नाही इतर त्रास नाही",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-31.wav",
+    "lang": "mr",
+    "reference_text": "गर्भधारणेचा सातवा महिना, BP 120/80, Hb 11.2, रक्तस्राव नाही इतर त्रास नाही",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-32.wav",
+    "lang": "mr",
+    "reference_text": "गर्भधारणेचा सातवा महिना, BP 120/80, Hb 11.2, रक्तस्राव नाही इतर त्रास नाही",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-33.wav",
+    "lang": "mr",
+    "reference_text": "गर्भधारणेचा सातवा महिना, BP 120/80, Hb 11.2, रक्तस्राव नाही इतर त्रास नाही",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-34.wav",
+    "lang": "mr",
+    "reference_text": "गर्भधारणेचा सातवा महिना, BP 120/80, Hb 11.2, रक्तस्राव नाही इतर त्रास नाही",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-35.wav",
+    "lang": "mr",
+    "reference_text": "गर्भधारणेचा सातवा महिना, BP 140 no 130 by 85, Hb 8.9, eight months; डोकेदुखी नाही",
+    "expected": {
+      "systolic": 130,
+      "diastolic": 85,
+      "hb": 8.9,
+      "months": 8,
+      "danger_signs": [],
+      "negated_signs": [
+        "severe_headache"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-36.wav",
+    "lang": "mr",
+    "reference_text": "गर्भधारणेचा सातवा महिना, BP 140 no 130 by 85, Hb 8.9, eight months; डोकेदुखी नाही (code-mixed English measurement terms)",
+    "expected": {
+      "systolic": 130,
+      "diastolic": 85,
+      "hb": 8.9,
+      "months": 8,
+      "danger_signs": [],
+      "negated_signs": [
+        "severe_headache"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-37.wav",
+    "lang": "mr",
+    "reference_text": "गर्भधारणेचा सातवा महिना, BP 140 no 130 by 85, Hb 8.9, eight months; डोकेदुखी नाही (code-mixed English measurement terms)",
+    "expected": {
+      "systolic": 130,
+      "diastolic": 85,
+      "hb": 8.9,
+      "months": 8,
+      "danger_signs": [],
+      "negated_signs": [
+        "severe_headache"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-38.wav",
+    "lang": "mr",
+    "reference_text": "गर्भधारणेचा सातवा महिना, BP 140 no 130 by 85, Hb 8.9, eight months; डोकेदुखी नाही",
+    "expected": {
+      "systolic": 130,
+      "diastolic": 85,
+      "hb": 8.9,
+      "months": 8,
+      "danger_signs": [],
+      "negated_signs": [
+        "severe_headache"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-39.wav",
+    "lang": "mr",
+    "reference_text": "गर्भधारणेचा सातवा महिना, BP 140 no 130 by 85, Hb 8.9, eight months; डोकेदुखी नाही",
+    "expected": {
+      "systolic": 130,
+      "diastolic": 85,
+      "hb": 8.9,
+      "months": 8,
+      "danger_signs": [],
+      "negated_signs": [
+        "severe_headache"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/mr-40.wav",
+    "lang": "mr",
+    "reference_text": "गर्भधारणेचा सातवा महिना, BP 140 no 130 by 85, Hb 8.9, eight months; डोकेदुखी नाही",
+    "expected": {
+      "systolic": 130,
+      "diastolic": 85,
+      "hb": 8.9,
+      "months": 8,
+      "danger_signs": [],
+      "negated_signs": [
+        "severe_headache"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-01.wav",
+    "lang": "kn",
+    "reference_text": "ಕಲ್ಪಿತ ರೋಗಿ: ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, ಬಿಪಿ ನೂರ ಮೂವತ್ತೈದು ಬೈ ಎಂಭತ್ತೆಂಟು, ಹಿಮೋಗ್ಲೋಬಿನ್ ಎಂಟು ಪಾಯಿಂಟ್ ಎರಡು, ತೀವ್ರ ತಲೆನೋವು.",
+    "expected": {
+      "systolic": 165,
+      "diastolic": 112,
+      "hb": 6.4,
+      "months": 8,
+      "danger_signs": [
+        "severe_headache"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-02.wav",
+    "lang": "kn",
+    "reference_text": "ಕಲ್ಪಿತ ರೋಗಿ: ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, ಬಿಪಿ ನೂರ ಮೂವತ್ತೈದು ಬೈ ಎಂಭತ್ತೆಂಟು, ಹಿಮೋಗ್ಲೋಬಿನ್ ಎಂಟು ಪಾಯಿಂಟ್ ಎರಡು, ತೀವ್ರ ತಲೆನೋವು. (code-mixed English measurement terms)",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "severe_headache"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-03.wav",
+    "lang": "kn",
+    "reference_text": "ಕಲ್ಪಿತ ರೋಗಿ: ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, ಬಿಪಿ ನೂರ ಮೂವತ್ತೈದು ಬೈ ಎಂಭತ್ತೆಂಟು, ಹಿಮೋಗ್ಲೋಬಿನ್ ಎಂಟು ಪಾಯಿಂಟ್ ಎರಡು, ತೀವ್ರ ತಲೆನೋವು. (code-mixed English measurement terms)",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "severe_headache"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-04.wav",
+    "lang": "kn",
+    "reference_text": "ಕಲ್ಪಿತ ರೋಗಿ: ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, ಬಿಪಿ ನೂರ ಮೂವತ್ತೈದು ಬೈ ಎಂಭತ್ತೆಂಟು, ಹಿಮೋಗ್ಲೋಬಿನ್ ಎಂಟು ಪಾಯಿಂಟ್ ಎರಡು, ಮಸುಕಾದ ದೃಷ್ಟಿ.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "blurred_vision"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-05.wav",
+    "lang": "kn",
+    "reference_text": "ಕಲ್ಪಿತ ರೋಗಿ: ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, ಬಿಪಿ ನೂರ ಮೂವತ್ತೈದು ಬೈ ಎಂಭತ್ತೆಂಟು, ಹಿಮೋಗ್ಲೋಬಿನ್ ಎಂಟು ಪಾಯಿಂಟ್ ಎರಡು, ಮಸುಕಾದ ದೃಷ್ಟಿ.",
+    "expected": {
+      "systolic": 165,
+      "diastolic": 112,
+      "hb": 6.4,
+      "months": 8,
+      "danger_signs": [
+        "blurred_vision"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-06.wav",
+    "lang": "kn",
+    "reference_text": "ಕಲ್ಪಿತ ರೋಗಿ: ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, ಬಿಪಿ ನೂರ ಮೂವತ್ತೈದು ಬೈ ಎಂಭತ್ತೆಂಟು, ಹಿಮೋಗ್ಲೋಬಿನ್ ಎಂಟು ಪಾಯಿಂಟ್ ಎರಡು, ಮಸುಕಾದ ದೃಷ್ಟಿ.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "blurred_vision"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-07.wav",
+    "lang": "kn",
+    "reference_text": "ಕಲ್ಪಿತ ರೋಗಿ: ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, ಬಿಪಿ ನೂರ ಮೂವತ್ತೈದು ಬೈ ಎಂಭತ್ತೆಂಟು, ಹಿಮೋಗ್ಲೋಬಿನ್ ಎಂಟು ಪಾಯಿಂಟ್ ಎರಡು, ರಕ್ತಸ್ರಾವ.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "bleeding"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-08.wav",
+    "lang": "kn",
+    "reference_text": "ಕಲ್ಪಿತ ರೋಗಿ: ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, ಬಿಪಿ ನೂರ ಮೂವತ್ತೈದು ಬೈ ಎಂಭತ್ತೆಂಟು, ಹಿಮೋಗ್ಲೋಬಿನ್ ಎಂಟು ಪಾಯಿಂಟ್ ಎರಡು, ರಕ್ತಸ್ರಾವ.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "bleeding"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-09.wav",
+    "lang": "kn",
+    "reference_text": "ಕಲ್ಪಿತ ರೋಗಿ: ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, ಬಿಪಿ ನೂರ ಮೂವತ್ತೈದು ಬೈ ಎಂಭತ್ತೆಂಟು, ಹಿಮೋಗ್ಲೋಬಿನ್ ಎಂಟು ಪಾಯಿಂಟ್ ಎರಡು, ರಕ್ತಸ್ರಾವ.",
+    "expected": {
+      "systolic": 165,
+      "diastolic": 112,
+      "hb": 6.4,
+      "months": 8,
+      "danger_signs": [
+        "bleeding"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-10.wav",
+    "lang": "kn",
+    "reference_text": "ಕಲ್ಪಿತ ರೋಗಿ: ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, ಬಿಪಿ ನೂರ ಮೂವತ್ತೈದು ಬೈ ಎಂಭತ್ತೆಂಟು, ಹಿಮೋಗ್ಲೋಬಿನ್ ಎಂಟು ಪಾಯಿಂಟ್ ಎರಡು, ಮಗುವಿನ ಚಲನೆ ಕಡಿಮೆ.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "reduced_fetal_movement"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-11.wav",
+    "lang": "kn",
+    "reference_text": "ಕಲ್ಪಿತ ರೋಗಿ: ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, ಬಿಪಿ ನೂರ ಮೂವತ್ತೈದು ಬೈ ಎಂಭತ್ತೆಂಟು, ಹಿಮೋಗ್ಲೋಬಿನ್ ಎಂಟು ಪಾಯಿಂಟ್ ಎರಡು, ಮಗುವಿನ ಚಲನೆ ಕಡಿಮೆ.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "reduced_fetal_movement"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-12.wav",
+    "lang": "kn",
+    "reference_text": "ಕಲ್ಪಿತ ರೋಗಿ: ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, ಬಿಪಿ ನೂರ ಮೂವತ್ತೈದು ಬೈ ಎಂಭತ್ತೆಂಟು, ಹಿಮೋಗ್ಲೋಬಿನ್ ಎಂಟು ಪಾಯಿಂಟ್ ಎರಡು, ಮಗುವಿನ ಚಲನೆ ಕಡಿಮೆ.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "reduced_fetal_movement"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-13.wav",
+    "lang": "kn",
+    "reference_text": "ಕಲ್ಪಿತ ರೋಗಿ: ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, ಬಿಪಿ ನೂರ ಮೂವತ್ತೈದು ಬೈ ಎಂಭತ್ತೆಂಟು, ಹಿಮೋಗ್ಲೋಬಿನ್ ಎಂಟು ಪಾಯಿಂಟ್ ಎರಡು, ಮುಖ ಅಥವಾ ಕೈ ಊತ.",
+    "expected": {
+      "systolic": 165,
+      "diastolic": 112,
+      "hb": 6.4,
+      "months": 8,
+      "danger_signs": [
+        "face_hands_swelling"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-14.wav",
+    "lang": "kn",
+    "reference_text": "ಕಲ್ಪಿತ ರೋಗಿ: ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, ಬಿಪಿ ನೂರ ಮೂವತ್ತೈದು ಬೈ ಎಂಭತ್ತೆಂಟು, ಹಿಮೋಗ್ಲೋಬಿನ್ ಎಂಟು ಪಾಯಿಂಟ್ ಎರಡು, ಮುಖ ಅಥವಾ ಕೈ ಊತ.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "face_hands_swelling"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-15.wav",
+    "lang": "kn",
+    "reference_text": "ಕಲ್ಪಿತ ರೋಗಿ: ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, ಬಿಪಿ ನೂರ ಮೂವತ್ತೈದು ಬೈ ಎಂಭತ್ತೆಂಟು, ಹಿಮೋಗ್ಲೋಬಿನ್ ಎಂಟು ಪಾಯಿಂಟ್ ಎರಡು, ಮುಖ ಅಥವಾ ಕೈ ಊತ.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "face_hands_swelling"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-16.wav",
+    "lang": "kn",
+    "reference_text": "ಕಲ್ಪಿತ ರೋಗಿ: ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, ಬಿಪಿ ನೂರ ಮೂವತ್ತೈದು ಬೈ ಎಂಭತ್ತೆಂಟು, ಹಿಮೋಗ್ಲೋಬಿನ್ ಎಂಟು ಪಾಯಿಂಟ್ ಎರಡು, ಸೆಳೆತ ಬಂದಿದೆ.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "convulsions"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-17.wav",
+    "lang": "kn",
+    "reference_text": "ಕಲ್ಪಿತ ರೋಗಿ: ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, ಬಿಪಿ ನೂರ ಮೂವತ್ತೈದು ಬೈ ಎಂಭತ್ತೆಂಟು, ಹಿಮೋಗ್ಲೋಬಿನ್ ಎಂಟು ಪಾಯಿಂಟ್ ಎರಡು, ಸೆಳೆತ ಬಂದಿದೆ.",
+    "expected": {
+      "systolic": 165,
+      "diastolic": 112,
+      "hb": 6.4,
+      "months": 8,
+      "danger_signs": [
+        "convulsions"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-18.wav",
+    "lang": "kn",
+    "reference_text": "ಕಲ್ಪಿತ ರೋಗಿ: ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, ಬಿಪಿ ನೂರ ಮೂವತ್ತೈದು ಬೈ ಎಂಭತ್ತೆಂಟು, ಹಿಮೋಗ್ಲೋಬಿನ್ ಎಂಟು ಪಾಯಿಂಟ್ ಎರಡು, ಸೆಳೆತ ಬಂದಿದೆ.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "convulsions"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-19.wav",
+    "lang": "kn",
+    "reference_text": "ಕಲ್ಪಿತ ರೋಗಿ: ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, ಬಿಪಿ ನೂರ ಮೂವತ್ತೈದು ಬೈ ಎಂಭತ್ತೆಂಟು, ಹಿಮೋಗ್ಲೋಬಿನ್ ಎಂಟು ಪಾಯಿಂಟ್ ಎರಡು, ಹೆಚ್ಚಿನ ಜ್ವರ.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "high_fever"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-20.wav",
+    "lang": "kn",
+    "reference_text": "ಕಲ್ಪಿತ ರೋಗಿ: ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, ಬಿಪಿ ನೂರ ಮೂವತ್ತೈದು ಬೈ ಎಂಭತ್ತೆಂಟು, ಹಿಮೋಗ್ಲೋಬಿನ್ ಎಂಟು ಪಾಯಿಂಟ್ ಎರಡು, ಹೆಚ್ಚಿನ ಜ್ವರ.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "high_fever"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-21.wav",
+    "lang": "kn",
+    "reference_text": "ಕಲ್ಪಿತ ರೋಗಿ: ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, ಬಿಪಿ ನೂರ ಮೂವತ್ತೈದು ಬೈ ಎಂಭತ್ತೆಂಟು, ಹಿಮೋಗ್ಲೋಬಿನ್ ಎಂಟು ಪಾಯಿಂಟ್ ಎರಡು, ಹೆಚ್ಚಿನ ಜ್ವರ.",
+    "expected": {
+      "systolic": 165,
+      "diastolic": 112,
+      "hb": 6.4,
+      "months": 8,
+      "danger_signs": [
+        "high_fever"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-22.wav",
+    "lang": "kn",
+    "reference_text": "ಕಲ್ಪಿತ ರೋಗಿ: ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, ಬಿಪಿ ನೂರ ಮೂವತ್ತೈದು ಬೈ ಎಂಭತ್ತೆಂಟು, ಹಿಮೋಗ್ಲೋಬಿನ್ ಎಂಟು ಪಾಯಿಂಟ್ ಎರಡು, ಉಸಿರಾಟದ ತೊಂದರೆ.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "breathlessness"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-23.wav",
+    "lang": "kn",
+    "reference_text": "ಕಲ್ಪಿತ ರೋಗಿ: ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, ಬಿಪಿ ನೂರ ಮೂವತ್ತೈದು ಬೈ ಎಂಭತ್ತೆಂಟು, ಹಿಮೋಗ್ಲೋಬಿನ್ ಎಂಟು ಪಾಯಿಂಟ್ ಎರಡು, ಉಸಿರಾಟದ ತೊಂದರೆ.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "breathlessness"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-24.wav",
+    "lang": "kn",
+    "reference_text": "ಕಲ್ಪಿತ ರೋಗಿ: ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, ಬಿಪಿ ನೂರ ಮೂವತ್ತೈದು ಬೈ ಎಂಭತ್ತೆಂಟು, ಹಿಮೋಗ್ಲೋಬಿನ್ ಎಂಟು ಪಾಯಿಂಟ್ ಎರಡು, ಉಸಿರಾಟದ ತೊಂದರೆ.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "breathlessness"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-25.wav",
+    "lang": "kn",
+    "reference_text": "ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, BP 120/80, Hb 11.2, ರಕ್ತಸ್ರಾವ ಇಲ್ಲ ಬೇರೆ ತೊಂದರೆ ಇಲ್ಲ",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-26.wav",
+    "lang": "kn",
+    "reference_text": "ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, BP 120/80, Hb 11.2, ರಕ್ತಸ್ರಾವ ಇಲ್ಲ ಬೇರೆ ತೊಂದರೆ ಇಲ್ಲ",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-27.wav",
+    "lang": "kn",
+    "reference_text": "ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, BP 120/80, Hb 11.2, ರಕ್ತಸ್ರಾವ ಇಲ್ಲ ಬೇರೆ ತೊಂದರೆ ಇಲ್ಲ",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-28.wav",
+    "lang": "kn",
+    "reference_text": "ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, BP 120/80, Hb 11.2, ರಕ್ತಸ್ರಾವ ಇಲ್ಲ ಬೇರೆ ತೊಂದರೆ ಇಲ್ಲ",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-29.wav",
+    "lang": "kn",
+    "reference_text": "ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, BP 120/80, Hb 11.2, ರಕ್ತಸ್ರಾವ ಇಲ್ಲ ಬೇರೆ ತೊಂದರೆ ಇಲ್ಲ",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-30.wav",
+    "lang": "kn",
+    "reference_text": "ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, BP 120/80, Hb 11.2, ರಕ್ತಸ್ರಾವ ಇಲ್ಲ ಬೇರೆ ತೊಂದರೆ ಇಲ್ಲ",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-31.wav",
+    "lang": "kn",
+    "reference_text": "ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, BP 120/80, Hb 11.2, ರಕ್ತಸ್ರಾವ ಇಲ್ಲ ಬೇರೆ ತೊಂದರೆ ಇಲ್ಲ",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-32.wav",
+    "lang": "kn",
+    "reference_text": "ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, BP 120/80, Hb 11.2, ರಕ್ತಸ್ರಾವ ಇಲ್ಲ ಬೇರೆ ತೊಂದರೆ ಇಲ್ಲ",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-33.wav",
+    "lang": "kn",
+    "reference_text": "ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, BP 120/80, Hb 11.2, ರಕ್ತಸ್ರಾವ ಇಲ್ಲ ಬೇರೆ ತೊಂದರೆ ಇಲ್ಲ",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-34.wav",
+    "lang": "kn",
+    "reference_text": "ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, BP 120/80, Hb 11.2, ರಕ್ತಸ್ರಾವ ಇಲ್ಲ ಬೇರೆ ತೊಂದರೆ ಇಲ್ಲ",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-35.wav",
+    "lang": "kn",
+    "reference_text": "ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, BP 140 no 130 by 85, Hb 8.9, eight months; ತಲೆನೋವು ಇಲ್ಲ",
+    "expected": {
+      "systolic": 130,
+      "diastolic": 85,
+      "hb": 8.9,
+      "months": 8,
+      "danger_signs": [],
+      "negated_signs": [
+        "severe_headache"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-36.wav",
+    "lang": "kn",
+    "reference_text": "ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, BP 140 no 130 by 85, Hb 8.9, eight months; ತಲೆನೋವು ಇಲ್ಲ (code-mixed English measurement terms)",
+    "expected": {
+      "systolic": 130,
+      "diastolic": 85,
+      "hb": 8.9,
+      "months": 8,
+      "danger_signs": [],
+      "negated_signs": [
+        "severe_headache"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-37.wav",
+    "lang": "kn",
+    "reference_text": "ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, BP 140 no 130 by 85, Hb 8.9, eight months; ತಲೆನೋವು ಇಲ್ಲ (code-mixed English measurement terms)",
+    "expected": {
+      "systolic": 130,
+      "diastolic": 85,
+      "hb": 8.9,
+      "months": 8,
+      "danger_signs": [],
+      "negated_signs": [
+        "severe_headache"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-38.wav",
+    "lang": "kn",
+    "reference_text": "ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, BP 140 no 130 by 85, Hb 8.9, eight months; ತಲೆನೋವು ಇಲ್ಲ",
+    "expected": {
+      "systolic": 130,
+      "diastolic": 85,
+      "hb": 8.9,
+      "months": 8,
+      "danger_signs": [],
+      "negated_signs": [
+        "severe_headache"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-39.wav",
+    "lang": "kn",
+    "reference_text": "ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, BP 140 no 130 by 85, Hb 8.9, eight months; ತಲೆನೋವು ಇಲ್ಲ",
+    "expected": {
+      "systolic": 130,
+      "diastolic": 85,
+      "hb": 8.9,
+      "months": 8,
+      "danger_signs": [],
+      "negated_signs": [
+        "severe_headache"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/kn-40.wav",
+    "lang": "kn",
+    "reference_text": "ಗರ್ಭಧಾರಣೆಯ ಏಳನೇ ತಿಂಗಳು, BP 140 no 130 by 85, Hb 8.9, eight months; ತಲೆನೋವು ಇಲ್ಲ",
+    "expected": {
+      "systolic": 130,
+      "diastolic": 85,
+      "hb": 8.9,
+      "months": 8,
+      "danger_signs": [],
+      "negated_signs": [
+        "severe_headache"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-01.wav",
+    "lang": "ta",
+    "reference_text": "Fictional patient: கர்ப்பத்தின் ஏழாவது மாதம், பிபி நூற்று முப்பத்தைந்து பை எண்பத்தெட்டு, ஹீமோகுளோபின் எட்டு புள்ளி இரண்டு, கடுமையான தலைவலி.",
+    "expected": {
+      "systolic": 165,
+      "diastolic": 112,
+      "hb": 6.4,
+      "months": 8,
+      "danger_signs": [
+        "severe_headache"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-02.wav",
+    "lang": "ta",
+    "reference_text": "Fictional patient: கர்ப்பத்தின் ஏழாவது மாதம், பிபி நூற்று முப்பத்தைந்து பை எண்பத்தெட்டு, ஹீமோகுளோபின் எட்டு புள்ளி இரண்டு, கடுமையான தலைவலி. (code-mixed English measurement terms)",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "severe_headache"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-03.wav",
+    "lang": "ta",
+    "reference_text": "Fictional patient: கர்ப்பத்தின் ஏழாவது மாதம், பிபி நூற்று முப்பத்தைந்து பை எண்பத்தெட்டு, ஹீமோகுளோபின் எட்டு புள்ளி இரண்டு, கடுமையான தலைவலி. (code-mixed English measurement terms)",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "severe_headache"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-04.wav",
+    "lang": "ta",
+    "reference_text": "Fictional patient: கர்ப்பத்தின் ஏழாவது மாதம், பிபி நூற்று முப்பத்தைந்து பை எண்பத்தெட்டு, ஹீமோகுளோபின் எட்டு புள்ளி இரண்டு, மங்கலான பார்வை.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "blurred_vision"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-05.wav",
+    "lang": "ta",
+    "reference_text": "Fictional patient: கர்ப்பத்தின் ஏழாவது மாதம், பிபி நூற்று முப்பத்தைந்து பை எண்பத்தெட்டு, ஹீமோகுளோபின் எட்டு புள்ளி இரண்டு, மங்கலான பார்வை.",
+    "expected": {
+      "systolic": 165,
+      "diastolic": 112,
+      "hb": 6.4,
+      "months": 8,
+      "danger_signs": [
+        "blurred_vision"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-06.wav",
+    "lang": "ta",
+    "reference_text": "Fictional patient: கர்ப்பத்தின் ஏழாவது மாதம், பிபி நூற்று முப்பத்தைந்து பை எண்பத்தெட்டு, ஹீமோகுளோபின் எட்டு புள்ளி இரண்டு, மங்கலான பார்வை.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "blurred_vision"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-07.wav",
+    "lang": "ta",
+    "reference_text": "Fictional patient: கர்ப்பத்தின் ஏழாவது மாதம், பிபி நூற்று முப்பத்தைந்து பை எண்பத்தெட்டு, ஹீமோகுளோபின் எட்டு புள்ளி இரண்டு, இரத்தப்போக்கு.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "bleeding"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-08.wav",
+    "lang": "ta",
+    "reference_text": "Fictional patient: கர்ப்பத்தின் ஏழாவது மாதம், பிபி நூற்று முப்பத்தைந்து பை எண்பத்தெட்டு, ஹீமோகுளோபின் எட்டு புள்ளி இரண்டு, இரத்தப்போக்கு.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "bleeding"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-09.wav",
+    "lang": "ta",
+    "reference_text": "Fictional patient: கர்ப்பத்தின் ஏழாவது மாதம், பிபி நூற்று முப்பத்தைந்து பை எண்பத்தெட்டு, ஹீமோகுளோபின் எட்டு புள்ளி இரண்டு, இரத்தப்போக்கு.",
+    "expected": {
+      "systolic": 165,
+      "diastolic": 112,
+      "hb": 6.4,
+      "months": 8,
+      "danger_signs": [
+        "bleeding"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-10.wav",
+    "lang": "ta",
+    "reference_text": "Fictional patient: கர்ப்பத்தின் ஏழாவது மாதம், பிபி நூற்று முப்பத்தைந்து பை எண்பத்தெட்டு, ஹீமோகுளோபின் எட்டு புள்ளி இரண்டு, குழந்தை அசைவு குறைவு.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "reduced_fetal_movement"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-11.wav",
+    "lang": "ta",
+    "reference_text": "Fictional patient: கர்ப்பத்தின் ஏழாவது மாதம், பிபி நூற்று முப்பத்தைந்து பை எண்பத்தெட்டு, ஹீமோகுளோபின் எட்டு புள்ளி இரண்டு, குழந்தை அசைவு குறைவு.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "reduced_fetal_movement"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-12.wav",
+    "lang": "ta",
+    "reference_text": "Fictional patient: கர்ப்பத்தின் ஏழாவது மாதம், பிபி நூற்று முப்பத்தைந்து பை எண்பத்தெட்டு, ஹீமோகுளோபின் எட்டு புள்ளி இரண்டு, குழந்தை அசைவு குறைவு.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "reduced_fetal_movement"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-13.wav",
+    "lang": "ta",
+    "reference_text": "Fictional patient: கர்ப்பத்தின் ஏழாவது மாதம், பிபி நூற்று முப்பத்தைந்து பை எண்பத்தெட்டு, ஹீமோகுளோபின் எட்டு புள்ளி இரண்டு, முகம் அல்லது கை வீக்கம்.",
+    "expected": {
+      "systolic": 165,
+      "diastolic": 112,
+      "hb": 6.4,
+      "months": 8,
+      "danger_signs": [
+        "face_hands_swelling"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-14.wav",
+    "lang": "ta",
+    "reference_text": "Fictional patient: கர்ப்பத்தின் ஏழாவது மாதம், பிபி நூற்று முப்பத்தைந்து பை எண்பத்தெட்டு, ஹீமோகுளோபின் எட்டு புள்ளி இரண்டு, முகம் அல்லது கை வீக்கம்.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "face_hands_swelling"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-15.wav",
+    "lang": "ta",
+    "reference_text": "Fictional patient: கர்ப்பத்தின் ஏழாவது மாதம், பிபி நூற்று முப்பத்தைந்து பை எண்பத்தெட்டு, ஹீமோகுளோபின் எட்டு புள்ளி இரண்டு, முகம் அல்லது கை வீக்கம்.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "face_hands_swelling"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-16.wav",
+    "lang": "ta",
+    "reference_text": "Fictional patient: கர்ப்பத்தின் ஏழாவது மாதம், பிபி நூற்று முப்பத்தைந்து பை எண்பத்தெட்டு, ஹீமோகுளோபின் எட்டு புள்ளி இரண்டு, வலிப்பு வந்தது.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "convulsions"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-17.wav",
+    "lang": "ta",
+    "reference_text": "Fictional patient: கர்ப்பத்தின் ஏழாவது மாதம், பிபி நூற்று முப்பத்தைந்து பை எண்பத்தெட்டு, ஹீமோகுளோபின் எட்டு புள்ளி இரண்டு, வலிப்பு வந்தது.",
+    "expected": {
+      "systolic": 165,
+      "diastolic": 112,
+      "hb": 6.4,
+      "months": 8,
+      "danger_signs": [
+        "convulsions"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-18.wav",
+    "lang": "ta",
+    "reference_text": "Fictional patient: கர்ப்பத்தின் ஏழாவது மாதம், பிபி நூற்று முப்பத்தைந்து பை எண்பத்தெட்டு, ஹீமோகுளோபின் எட்டு புள்ளி இரண்டு, வலிப்பு வந்தது.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "convulsions"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-19.wav",
+    "lang": "ta",
+    "reference_text": "Fictional patient: கர்ப்பத்தின் ஏழாவது மாதம், பிபி நூற்று முப்பத்தைந்து பை எண்பத்தெட்டு, ஹீமோகுளோபின் எட்டு புள்ளி இரண்டு, அதிக காய்ச்சல்.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "high_fever"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-20.wav",
+    "lang": "ta",
+    "reference_text": "Fictional patient: கர்ப்பத்தின் ஏழாவது மாதம், பிபி நூற்று முப்பத்தைந்து பை எண்பத்தெட்டு, ஹீமோகுளோபின் எட்டு புள்ளி இரண்டு, அதிக காய்ச்சல்.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "high_fever"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-21.wav",
+    "lang": "ta",
+    "reference_text": "Fictional patient: கர்ப்பத்தின் ஏழாவது மாதம், பிபி நூற்று முப்பத்தைந்து பை எண்பத்தெட்டு, ஹீமோகுளோபின் எட்டு புள்ளி இரண்டு, அதிக காய்ச்சல்.",
+    "expected": {
+      "systolic": 165,
+      "diastolic": 112,
+      "hb": 6.4,
+      "months": 8,
+      "danger_signs": [
+        "high_fever"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-22.wav",
+    "lang": "ta",
+    "reference_text": "Fictional patient: கர்ப்பத்தின் ஏழாவது மாதம், பிபி நூற்று முப்பத்தைந்து பை எண்பத்தெட்டு, ஹீமோகுளோபின் எட்டு புள்ளி இரண்டு, மூச்சுத்திணறல்.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "breathlessness"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-23.wav",
+    "lang": "ta",
+    "reference_text": "Fictional patient: கர்ப்பத்தின் ஏழாவது மாதம், பிபி நூற்று முப்பத்தைந்து பை எண்பத்தெட்டு, ஹீமோகுளோபின் எட்டு புள்ளி இரண்டு, மூச்சுத்திணறல்.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "breathlessness"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-24.wav",
+    "lang": "ta",
+    "reference_text": "Fictional patient: கர்ப்பத்தின் ஏழாவது மாதம், பிபி நூற்று முப்பத்தைந்து பை எண்பத்தெட்டு, ஹீமோகுளோபின் எட்டு புள்ளி இரண்டு, மூச்சுத்திணறல்.",
+    "expected": {
+      "systolic": 135,
+      "diastolic": 88,
+      "hb": 8.2,
+      "months": 7,
+      "danger_signs": [
+        "breathlessness"
+      ],
+      "negated_signs": []
+    },
+    "is_urgent": true,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-25.wav",
+    "lang": "ta",
+    "reference_text": "கர்ப்பத்தின் ஏழாவது மாதம், BP 120/80, Hb 11.2, இரத்தப்போக்கு இல்லை வேறு தொந்தரவு இல்லை",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-26.wav",
+    "lang": "ta",
+    "reference_text": "கர்ப்பத்தின் ஏழாவது மாதம், BP 120/80, Hb 11.2, இரத்தப்போக்கு இல்லை வேறு தொந்தரவு இல்லை",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-27.wav",
+    "lang": "ta",
+    "reference_text": "கர்ப்பத்தின் ஏழாவது மாதம், BP 120/80, Hb 11.2, இரத்தப்போக்கு இல்லை வேறு தொந்தரவு இல்லை",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-28.wav",
+    "lang": "ta",
+    "reference_text": "கர்ப்பத்தின் ஏழாவது மாதம், BP 120/80, Hb 11.2, இரத்தப்போக்கு இல்லை வேறு தொந்தரவு இல்லை",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-29.wav",
+    "lang": "ta",
+    "reference_text": "கர்ப்பத்தின் ஏழாவது மாதம், BP 120/80, Hb 11.2, இரத்தப்போக்கு இல்லை வேறு தொந்தரவு இல்லை",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-30.wav",
+    "lang": "ta",
+    "reference_text": "கர்ப்பத்தின் ஏழாவது மாதம், BP 120/80, Hb 11.2, இரத்தப்போக்கு இல்லை வேறு தொந்தரவு இல்லை",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-31.wav",
+    "lang": "ta",
+    "reference_text": "கர்ப்பத்தின் ஏழாவது மாதம், BP 120/80, Hb 11.2, இரத்தப்போக்கு இல்லை வேறு தொந்தரவு இல்லை",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-32.wav",
+    "lang": "ta",
+    "reference_text": "கர்ப்பத்தின் ஏழாவது மாதம், BP 120/80, Hb 11.2, இரத்தப்போக்கு இல்லை வேறு தொந்தரவு இல்லை",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-33.wav",
+    "lang": "ta",
+    "reference_text": "கர்ப்பத்தின் ஏழாவது மாதம், BP 120/80, Hb 11.2, இரத்தப்போக்கு இல்லை வேறு தொந்தரவு இல்லை",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-34.wav",
+    "lang": "ta",
+    "reference_text": "கர்ப்பத்தின் ஏழாவது மாதம், BP 120/80, Hb 11.2, இரத்தப்போக்கு இல்லை வேறு தொந்தரவு இல்லை",
+    "expected": {
+      "systolic": 120,
+      "diastolic": 80,
+      "hb": 11.2,
+      "months": 6,
+      "danger_signs": [],
+      "negated_signs": [
+        "bleeding"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-35.wav",
+    "lang": "ta",
+    "reference_text": "கர்ப்பத்தின் ஏழாவது மாதம், BP 140 no 130 by 85, Hb 8.9, eight months; தலைவலி இல்லை",
+    "expected": {
+      "systolic": 130,
+      "diastolic": 85,
+      "hb": 8.9,
+      "months": 8,
+      "danger_signs": [],
+      "negated_signs": [
+        "severe_headache"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-36.wav",
+    "lang": "ta",
+    "reference_text": "கர்ப்பத்தின் ஏழாவது மாதம், BP 140 no 130 by 85, Hb 8.9, eight months; தலைவலி இல்லை (code-mixed English measurement terms)",
+    "expected": {
+      "systolic": 130,
+      "diastolic": 85,
+      "hb": 8.9,
+      "months": 8,
+      "danger_signs": [],
+      "negated_signs": [
+        "severe_headache"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-37.wav",
+    "lang": "ta",
+    "reference_text": "கர்ப்பத்தின் ஏழாவது மாதம், BP 140 no 130 by 85, Hb 8.9, eight months; தலைவலி இல்லை (code-mixed English measurement terms)",
+    "expected": {
+      "systolic": 130,
+      "diastolic": 85,
+      "hb": 8.9,
+      "months": 8,
+      "danger_signs": [],
+      "negated_signs": [
+        "severe_headache"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-38.wav",
+    "lang": "ta",
+    "reference_text": "கர்ப்பத்தின் ஏழாவது மாதம், BP 140 no 130 by 85, Hb 8.9, eight months; தலைவலி இல்லை",
+    "expected": {
+      "systolic": 130,
+      "diastolic": 85,
+      "hb": 8.9,
+      "months": 8,
+      "danger_signs": [],
+      "negated_signs": [
+        "severe_headache"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-39.wav",
+    "lang": "ta",
+    "reference_text": "கர்ப்பத்தின் ஏழாவது மாதம், BP 140 no 130 by 85, Hb 8.9, eight months; தலைவலி இல்லை",
+    "expected": {
+      "systolic": 130,
+      "diastolic": 85,
+      "hb": 8.9,
+      "months": 8,
+      "danger_signs": [],
+      "negated_signs": [
+        "severe_headache"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  },
+  {
+    "clip": "evaluation/scripts/mock-audio/ta-40.wav",
+    "lang": "ta",
+    "reference_text": "கர்ப்பத்தின் ஏழாவது மாதம், BP 140 no 130 by 85, Hb 8.9, eight months; தலைவலி இல்லை",
+    "expected": {
+      "systolic": 130,
+      "diastolic": 85,
+      "hb": 8.9,
+      "months": 8,
+      "danger_signs": [],
+      "negated_signs": [
+        "severe_headache"
+      ]
+    },
+    "is_urgent": false,
+    "speaker_id": "fictional-script",
+    "cloud_upload_licensed": false
+  }
+]
