@@ -1,8 +1,9 @@
+import { PrismaSttAdapter, gnaniConfigured } from "@/lib/gnani/speech";
 import { BhashiniSttAdapter, bhashiniConfigured } from "./bhashini";
 import type { SttAdapter, SttResult } from "../adapters";
 
 export interface SttExecutionResult extends SttResult {
-  provider: "mock" | "wispr" | "sarvam" | "whisper" | "bhashini";
+  provider: "mock" | "wispr" | "sarvam" | "whisper" | "bhashini" | "prisma";
   latencyMs: number;
   attempts?: Array<{ provider: string; error?: string; latencyMs: number }>;
 }
@@ -328,14 +329,18 @@ export async function transcribeWithFallback(
     order.push(preferredProvider);
   }
   // Real providers only. The app route uses its selected provider and client fallback.
-  ["sarvam", "bhashini", "wispr", "whisper"].forEach((p) => {
+  ["prisma", "sarvam", "bhashini", "wispr", "whisper"].forEach((p) => {
     if (!order.includes(p)) order.push(p);
   });
 
   for (const provider of order) {
     const attemptStart = Date.now();
     try {
-      if (provider === "wispr" && process.env.WISPR_FLOW_API_KEY) {
+      if (provider === "prisma" && gnaniConfigured()) {
+        const res = await new PrismaSttAdapter().transcribe(audio, language);
+        res.attempts = attempts;
+        return res;
+      } else if (provider === "wispr" && process.env.WISPR_FLOW_API_KEY) {
         const adapter = new WisprFlowSttAdapter();
         const res = await adapter.transcribe(audio, language);
         res.attempts = attempts;
@@ -374,6 +379,8 @@ export async function transcribeWithFallback(
 export function createSttAdapter(): SttAdapter {
   const provider = (process.env.STT_PROVIDER || "mock").toLowerCase();
   switch (provider) {
+    case "prisma":
+      return new PrismaSttAdapter();
     case "bhashini":
       return new BhashiniSttAdapter();
     case "wispr":

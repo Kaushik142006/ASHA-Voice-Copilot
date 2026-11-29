@@ -73,7 +73,8 @@ beforeEach(async () => {
   Object.defineProperty(window, "speechSynthesis", {
     configurable: true,
     value: {
-      getVoices: () => [{ lang: "mr-IN" }],
+      getVoices: () =>
+        ["mr", "kn", "hi", "ta", "en"].map((l) => ({ lang: `${l}-IN` })),
       cancel: vi.fn(),
       speak: (utterance: SpeechSynthesisUtterance) => spoken.push(utterance),
     },
@@ -176,6 +177,8 @@ it("fills a lone lower BP number, re-asks once when nothing is understood, and t
   await answer("आठ पॉइंट दोन");
   expect(spoken.at(-1)?.text).toContain("काही त्रास आहे का");
   await answer("तीव्र डोकेदुखी आहे, रक्तस्राव नाही");
+  expect(host.querySelector(".field-review-fields")).toBeNull();
+  await answer("नाही");
   const review = host.querySelector(".field-review-fields")?.textContent;
   expect(review).toContain("8.2");
   expect(review).toContain("135");
@@ -244,10 +247,86 @@ it("keeps a problem that is not on the danger-sign list instead of saying 'not u
   await answer("सातवा महिना, BP 118 बाय 76, हिमोग्लोबिन 11.5");
   expect(spoken.at(-1)?.text).toContain("काही त्रास आहे का");
   await answer("उनको हल्के से पेट में दर्द है");
+  expect(host.querySelector(".field-review-fields")).toBeNull();
+  await answer("नाही");
   // No re-ask: straight to review, with her words kept and read back.
   expect(spoken.at(-1)?.text).not.toContain("समजले नाही");
   expect(host.querySelector(".field-complaints")?.textContent).toContain(
     "पेट में दर्द",
   );
   expect(spoken.at(-1)?.text).toContain("पेट में दर्द");
+});
+
+it("corrects Kannada month immediately and never replays the summary on review mic taps", async () => {
+  await act(async () =>
+    host
+      .querySelectorAll<HTMLButtonElement>(".field-demo-cases button")[2]
+      .click(),
+  );
+  await act(async () =>
+    click(".field-identity-list + .field-identity-confirm + button"),
+  );
+  await act(async () => click(".field-mic"));
+  await act(async () => click("dialog .field-primary"));
+  await answer("ಗರ್ಭಧಾರಣೆಗೆ 3 ತಿಂಗಳು, BP 120 ಬೈ 80, ಹಿಮೋಗ್ಲೋಬಿನ್ 5.5");
+  expect(host.querySelector(".field-review-fields")).toBeNull();
+  await answer("ಇಲ್ಲ");
+  expect(host.querySelector(".field-review-fields")?.textContent).toContain(
+    "5.5",
+  );
+  const summaryCount = spoken.length;
+  // First automatic summary finishes. The response edits the month directly on this page.
+  await answer("ಗರ್ಭಿಣಿಯ ತಿಂಗಳು 4");
+  expect(
+    host.querySelector(".field-review-fields button")?.textContent,
+  ).toContain("4");
+  expect(host.querySelector("dialog[open]")).toBeNull();
+  expect(spoken).toHaveLength(summaryCount);
+  await act(async () => click(".field-voice-confirm"));
+  await flush();
+  expect(spoken).toHaveLength(summaryCount);
+  await reply("grabhaniya thingalu 5");
+  expect(
+    host.querySelector(".field-review-fields button")?.textContent,
+  ).toContain("5");
+  expect(spoken).toHaveLength(summaryCount);
+  expect(
+    host.querySelector<HTMLInputElement>(".field-confirm-check input")?.checked,
+  ).toBe(false);
+  expect((await readDatabase()).visits).toHaveLength(0);
+  // Only the read-back button explicitly plays the updated full record again.
+  await act(async () => click(".field-readback-header button"));
+  await flush();
+  expect(spoken).toHaveLength(summaryCount + 1);
+  await act(async () =>
+    spoken.at(-1)?.onend?.(new Event("end") as SpeechSynthesisEvent),
+  );
+  await act(async () => click(".field-voice-confirm"));
+  await reply("ಹೌದು");
+  await vi.waitFor(async () => {
+    await flush();
+    expect((await readDatabase()).visits).toHaveLength(1);
+  });
+  expect((await readDatabase()).visits[0].input).toMatchObject({
+    gestation: 5,
+    systolic: 120,
+    diastolic: 80,
+    hb: 5.5,
+  });
+});
+
+it("asks for symptoms after yes, preserves them, and waits for no before review", async () => {
+  await startVoiceVisit();
+  await answer("सातवा महिना, BP 118 बाय 76, हिमोग्लोबिन 11.5");
+  await answer("हो");
+  expect(spoken.at(-1)?.text).toContain("दिसलेली लक्षणे सांगा");
+  expect(host.querySelector(".field-review-fields")).toBeNull();
+  await answer("तीव्र डोकेदुखी आहे");
+  expect(spoken.at(-1)?.text).toContain("आणखी");
+  expect(host.querySelector(".field-review-fields")).toBeNull();
+  await answer("नाही");
+  expect(host.querySelector(".field-review-symptoms")?.textContent).toContain(
+    "डोकेदुखी",
+  );
+  expect((await readDatabase()).visits).toHaveLength(0);
 });

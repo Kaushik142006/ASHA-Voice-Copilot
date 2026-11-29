@@ -33,7 +33,13 @@ const AND: Record<Locale, string> = {
 };
 
 // Spelled in the local script so the voice uses the local accent, not English letters.
-const BP_WORD: Record<Locale, string> = { en: "BP", hi: "बीपी", mr: "बीपी", kn: "ಬಿಪಿ", ta: "பிபி" };
+const BP_WORD: Record<Locale, string> = {
+  en: "BP",
+  hi: "बीपी",
+  mr: "बीपी",
+  kn: "ಬಿಪಿ",
+  ta: "பிபி",
+};
 const HB_WORD: Record<Locale, string> = {
   en: "haemoglobin",
   hi: "हीमोग्लोबिन",
@@ -70,7 +76,7 @@ const toAscii = (s: string) =>
 
 /** Makes text safe for the speech engine in the given language. */
 export function prepareForSpeech(text: string, locale: Locale): string {
-  let out = text
+  let out = (locale === "kn" ? toAscii(text) : text)
     .replace(/\s*[·•|]\s*/g, ", ")
     .replace(/(\d+)\s*\/\s*(\d+)/g, `$1 ${BY[locale]} $2`)
     .replace(/\bBP\b/g, BP_WORD[locale])
@@ -143,16 +149,17 @@ const T: Record<
     question: "हे बरोबर आहे का? बरोबर असेल तर हो म्हणा, नाहीतर बदलायचे वाचन सांगा.",
   },
   kn: {
-    months: (n) => `ಗರ್ಭಿಣಿ ${n} ತಿಂಗಳು.`,
-    bp: (s, d) => `ಬಿಪಿ ${s} ಬೈ ${d}.`,
+    months: (n) => `ಗರ್ಭಧಾರಣೆಗೆ ${n} ತಿಂಗಳು.`,
+    bp: (s, d) => `ಬಿಪಿ ಮೇಲಿನ ಸಂಖ್ಯೆ ${s}, ಕೆಳಗಿನ ಸಂಖ್ಯೆ ${d}.`,
     bpMissing: "ಬಿಪಿ ಅಳೆದಿಲ್ಲ.",
-    hb: (v) => `ಹಿಮೋಗ್ಲೋಬಿನ್ ${v}.`,
+    hb: (v) => `ಹಿಮೋಗ್ಲೋಬಿನ್ ಮಟ್ಟ ${v}.`,
     hbMissing: "ಹಿಮೋಗ್ಲೋಬಿನ್ ಅಳೆದಿಲ್ಲ.",
     monthsMissing: "ತಿಂಗಳು ಹೇಳಿಲ್ಲ.",
     has: (l) => `${l} ಇದೆ.`,
     hasNot: (l) => `${l} ಇಲ್ಲ.`,
     unsure: (l) => `${l} ಖಚಿತವಿಲ್ಲ.`,
-    question: "ಇದು ಸರಿಯೇ? ಸರಿಯಾಗಿದ್ದರೆ ಹೌದು ಎನ್ನಿ, ಇಲ್ಲದಿದ್ದರೆ ಬದಲಾಯಿಸಬೇಕಾದ ಅಳತೆ ಹೇಳಿ.",
+    question:
+      "ವಿವರಗಳು ಸರಿಯಾಗಿವೆಯೇ? ಸರಿಯಾಗಿದ್ದರೆ ಹೌದು ಎಂದು ಹೇಳಿ. ತಿದ್ದುಪಡಿ ಇದ್ದರೆ ಬದಲಾಯಿಸಬೇಕಾದ ಅಳತೆ ಹೇಳಿ.",
   },
   ta: {
     months: (n) => `கர்ப்பம் ${n} மாதம்.`,

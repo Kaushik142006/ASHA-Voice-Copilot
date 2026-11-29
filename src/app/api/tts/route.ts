@@ -1,7 +1,8 @@
+import { gnaniConfigured, timbreSynthesize } from "@/lib/gnani/speech";
+import { z } from "zod";
 import { NextRequest, NextResponse } from "next/server";
 import { rateLimited } from "@/lib/auth/rateLimit";
 import { prepareForSpeech } from "@/lib/field/speech";
-import type { Locale } from "@/lib/field/types";
 
 const LANG_CODE_MAP: Record<string, string> = {
   mr: "mr-IN",
@@ -15,30 +16,41 @@ export async function POST(req: NextRequest) {
   const limited = await rateLimited(req, "sarvam");
   if (limited) return limited;
   try {
-    const provider = (
-      process.env.TTS_PROVIDER ||
-      (process.env.SARVAM_API_KEY ? "sarvam" : "browser")
-    ).toLowerCase();
-    const apiKey = process.env.SARVAM_API_KEY || "";
-
-    if (provider !== "sarvam" || !apiKey) {
+    const provider = (process.env.TTS_PROVIDER || "timbre").toLowerCase();
+    const parsed = z
+      .object({
+        text: z.string().trim().min(1).max(2000),
+        language: z.enum(["en", "hi", "mr", "kn", "ta"]),
+      })
+      .safeParse(await req.json().catch(() => null));
+    if (!parsed.success)
       return NextResponse.json(
-        { error: "Sarvam TTS is not configured" },
+        {
+          error: "Valid text (up to 2000 characters) and language are required",
+        },
+        { status: 400 },
+      );
+    const { text, language } = parsed.data;
+    // Never slice a read-back: truncation could drop the final reading or its confirmation question.
+    const spoken = prepareForSpeech(text, language);
+    if (spoken.length > 2400)
+      return NextResponse.json(
+        { error: "Read-back is too long; shorten it and retry" },
+        { status: 400 },
+      );
+    if (provider === "timbre" && gnaniConfigured())
+      return NextResponse.json(await timbreSynthesize(spoken, language));
+    const apiKey = process.env.SARVAM_API_KEY || "";
+    if (provider !== "sarvam" || !apiKey)
+      return NextResponse.json(
+        {
+          error:
+            "Cloud read-back is not configured; browser voice fallback is active",
+          provider: "browser",
+          reason: "not_configured",
+        },
         { status: 503 },
       );
-    }
-
-    const body = await req.json();
-    const text = typeof body.text === "string" ? body.text.trim() : "";
-    const language: Locale =
-      typeof body.language === "string" && body.language in LANG_CODE_MAP
-        ? (body.language as Locale)
-        : "mr";
-
-    if (!text) {
-      return NextResponse.json({ error: "text is required" }, { status: 400 });
-    }
-
     const res = await fetch("https://api.sarvam.ai/text-to-speech", {
       method: "POST",
       headers: {
@@ -47,19 +59,25 @@ export async function POST(req: NextRequest) {
       },
       signal: AbortSignal.timeout(8000),
       body: JSON.stringify({
-        text: prepareForSpeech(text, language).slice(0, 2400),
+        text: spoken,
         language_code: LANG_CODE_MAP[language],
         model: "bulbul:v3",
         // Female voice; chosen by a TTS -> STT round trip in all five languages.
-        speaker: process.env.SARVAM_TTS_SPEAKER || "kavya",
-        pace: 0.95,
+        speaker:
+          process.env[`SARVAM_TTS_SPEAKER_${language.toUpperCase()}`] ||
+          process.env.SARVAM_TTS_SPEAKER ||
+          (language === "kn" ? "neha" : "kavya"),
+        pace: 1.0,
       }),
     });
 
     if (!res.ok) {
-      const errText = await res.text();
       return NextResponse.json(
-        { error: `Sarvam TTS failed (${res.status}): ${errText}` },
+        {
+          error: "Read-back service unavailable",
+          provider: "browser",
+          reason: "provider_failed",
+        },
         { status: 502 },
       );
     }
@@ -78,9 +96,15 @@ export async function POST(req: NextRequest) {
       contentType: "audio/wav",
       provider: "sarvam",
     });
-  } catch (error: unknown) {
-    const message =
-      error instanceof Error ? error.message : "TTS processing failed";
-    return NextResponse.json({ error: message }, { status: 500 });
+  } catch {
+    return NextResponse.json(
+      {
+        error:
+          "Read-back service unavailable; use browser voice or review the displayed values",
+        provider: "browser",
+        reason: "provider_failed",
+      },
+      { status: 503 },
+    );
   }
 }

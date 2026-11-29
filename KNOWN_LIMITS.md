@@ -30,3 +30,5 @@
 ## Not built
 - Patient registration, FHIR/ABDM export, HMIS reports and data-protection page (remaining Phases 6–7). The rule matrix and process-impact panel are implemented; neither demonstrates clinical approval or health outcomes.
 - Not yet verified: a live microphone trial on an Android phone over HTTPS, three runs in a row on the deployed URL, and Lighthouse accessibility.
+
+- Current Gnani Prisma/Timbre adapters are contract-tested but not live-tested: no `GNANI_API_KEY` was available during implementation. Browser fallback is explicit. Kannada wording and voice quality still need a native speaker listening to the actual provider output.

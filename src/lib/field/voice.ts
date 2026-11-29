@@ -1,3 +1,4 @@
+import { SilenceGate } from "./silence";
 import { pcmWav } from "@/lib/demo/recordings";
 import {
   SYMPTOMS,
@@ -150,14 +151,19 @@ export function extractReadings(text: string): {
       ),
     ].map((m) => Number(m[1])),
   );
-  assign(
-    "gestation",
-    [
+  const monthValues = [
+    ...[
       ...input.matchAll(
-        /(\d+)(?:st|nd|rd|th)?\s*(?:months?|mahine|mahina|maheene|mahinay|महिना|महिने|महीना|महीने|महिन्यांची|ತಿಂಗಳು|ತಿಂಗಳ|மாதம்|மாத)/gu,
+        /(\d+)(?:st|nd|rd|th)?\s*(?:months?|mahine|mahina|maheene|mahinay|महिना|महिने|महीना|महीने|महिन्यांची|ತಿಂಗಳು|ತಿಂಗಳ|ಮಾಸ|மாதம்|மாத)/gu,
       ),
     ].map((m) => Number(m[1])),
-  );
+    ...[
+      ...input.matchAll(
+        /(?:pregnancy\s+months?|gestation(?:\s+months?)?|month(?:s)?(?:\s+of\s+pregnancy)?|ಗರ್ಭಾವಸ್ಥೆಯ\s*ತಿಂಗಳು|ತಿಂಗಳು|ತಿಂಗಳ(?:ು)?|thingal[uai]*|tingal[uai]*|mahina|महिना|महीना|மாதம்)(?:\s*(?:is|to|ಇದೆ|ಅನ್ನು|ಗೆ|ಹಾಗೆ|hai|है|आहे|change|ಮಾಡಿ|ಬದಲಿಸಿ|=|:))*\s*(\d+)(?![\d.])/gu,
+      ),
+    ].map((m) => Number(m[1])),
+  ];
+  assign("gestation", monthValues);
   // Fallback word lists (the server extractor handles free phrasing). Keep each language's
   // wording in step with the spoken symptom question (voice_symptoms in src/messages/*.json).
   const terms: Record<Symptom, string[]> = {
@@ -348,7 +354,7 @@ function listenServer(
   onEnd: () => void,
   onError: (reason?: ListenErrorReason) => void,
   onProcessing?: () => void,
-  provider: "sarvam" | "bhashini" = "sarvam",
+  provider: "sarvam" | "bhashini" | "prisma" = "prisma",
 ): ListenHandle {
   if (mediaRecorderSupported()) {
     let aborted = false;
@@ -358,9 +364,17 @@ function listenServer(
     const chunks: Blob[] = [];
     const controller = new AbortController();
     let recordingTimer: ReturnType<typeof setTimeout> | undefined;
+    let monitorTimer: ReturnType<typeof setInterval> | undefined;
+    let monitorContext: AudioContext | null = null;
+    let emptyCapture = false;
 
     const releaseStream = () => {
       clearTimeout(recordingTimer);
+      clearInterval(monitorTimer);
+      if (monitorContext) {
+        void monitorContext.close().catch(() => {});
+        monitorContext = null;
+      }
       if (stream) {
         stream.getTracks().forEach((track) => track.stop());
         stream = null;
@@ -398,6 +412,11 @@ function listenServer(
         recorder.onstop = async () => {
           releaseStream();
           if (aborted) return;
+          if (emptyCapture) {
+            onEnd();
+            onError("empty");
+            return;
+          }
           const rawMime = recorder?.mimeType || mimeType || "audio/webm";
           const cleanMime = (rawMime.split(";")[0] || "audio/webm").trim();
           let blob = new Blob(chunks, { type: cleanMime });
@@ -408,7 +427,7 @@ function listenServer(
           }
           onProcessing?.();
           try {
-            if (provider === "bhashini") {
+            if (provider === "bhashini" || provider === "prisma") {
               const context = new AudioContext();
               try {
                 const audio = await context.decodeAudioData(
@@ -434,7 +453,9 @@ function listenServer(
             formData.append(
               "audio",
               blob,
-              provider === "bhashini" ? "visit.wav" : "visit.webm",
+              provider === "bhashini" || provider === "prisma"
+                ? "visit.wav"
+                : "visit.webm",
             );
             formData.append("language", locale);
             formData.append("provider", provider);
@@ -443,7 +464,7 @@ function listenServer(
               body: formData,
               signal: AbortSignal.any([
                 controller.signal,
-                AbortSignal.timeout(8000),
+                AbortSignal.timeout(14000),
               ]),
             });
             if (aborted) return;
@@ -465,6 +486,37 @@ function listenServer(
         };
 
         recorder.start(250);
+        // End the answer on silence instead of making each guided turn wait 25 seconds.
+        // If local monitoring is unavailable, the visible Stop button and hard cap still work.
+        if (typeof AudioContext !== "undefined") {
+          try {
+            monitorContext = new AudioContext();
+            const source = monitorContext.createMediaStreamSource(stream),
+              analyser = monitorContext.createAnalyser();
+            analyser.fftSize = 1024;
+            source.connect(analyser);
+            const samples = new Float32Array(analyser.fftSize),
+              gate = new SilenceGate(performance.now());
+            void monitorContext.resume().catch(() => {});
+            monitorTimer = setInterval(() => {
+              if (!recorder || recorder.state !== "recording") return;
+              analyser.getFloatTimeDomainData(samples);
+              const rms = Math.sqrt(
+                samples.reduce((total, n) => total + n * n, 0) / samples.length,
+              );
+              const ended = gate.observe(rms, performance.now());
+              if (ended) {
+                emptyCapture = ended === "no-speech";
+                recorder.stop();
+              }
+            }, 100);
+          } catch {
+            if (monitorContext) {
+              void monitorContext.close().catch(() => {});
+              monitorContext = null;
+            }
+          }
+        }
         recordingTimer = setTimeout(() => {
           if (recorder?.state === "recording") recorder.stop();
         }, 25000);
@@ -552,7 +604,7 @@ function listenBrowser(
 }
 
 function announceVoiceProvider(
-  provider: "sarvam" | "bhashini" | "browser" | "manual",
+  provider: "sarvam" | "bhashini" | "prisma" | "browser" | "manual",
 ) {
   window.dispatchEvent(
     new CustomEvent("asha-voice-provider", { detail: provider }),
@@ -593,7 +645,12 @@ export function listen(
         fallback();
         return;
       }
-      const selected = config.provider === "bhashini" ? "bhashini" : "sarvam";
+      const selected =
+        config.provider === "prisma"
+          ? "prisma"
+          : config.provider === "bhashini"
+            ? "bhashini"
+            : "sarvam";
       announceVoiceProvider(selected);
       active = listenServer(
         locale,
@@ -625,90 +682,113 @@ export function listen(
   return finish;
 }
 
+export type ReadbackProvider = "timbre" | "sarvam" | "browser" | "unavailable";
+function announceReadback(provider: ReadbackProvider, reason = "") {
+  window.dispatchEvent(
+    new CustomEvent("asha-readback-provider", { detail: { provider, reason } }),
+  );
+}
 function browserSpeak(
   text: string,
   locale: Locale,
   onEnd: (succeeded?: boolean) => void,
+  gen = ttsGeneration,
+  reason = "",
 ): boolean {
-  if (!("speechSynthesis" in window)) return false;
-  const voice = window.speechSynthesis
-    .getVoices()
-    .find((v) => v.lang.toLowerCase().startsWith(locale));
-  if (!voice) return false;
+  const voice =
+    "speechSynthesis" in window
+      ? window.speechSynthesis
+          .getVoices()
+          .find((v) => v.lang.toLowerCase().startsWith(locale))
+      : undefined;
+  if (!voice) {
+    announceReadback("unavailable", reason);
+    return false;
+  }
   window.speechSynthesis.cancel();
   const speech = new SpeechSynthesisUtterance(prepareForSpeech(text, locale));
   speech.voice = voice;
   speech.lang = voice.lang;
-  speech.rate = 0.85;
-  speech.onend = () => onEnd(true);
-  speech.onerror = () => onEnd(false);
+  speech.rate = 1.0;
+  let completed = false;
+  const finish = (success: boolean) => {
+    if (gen !== ttsGeneration || completed) return;
+    completed = true;
+    if (!success) announceReadback("unavailable", reason);
+    onEnd(success);
+  };
+  speech.onend = () => finish(true);
+  speech.onerror = () => finish(false);
+  announceReadback("browser", reason);
   window.speechSynthesis.speak(speech);
   return true;
 }
-
 export function speak(
   text: string,
   locale: Locale,
   onEnd: (succeeded?: boolean) => void,
 ): boolean {
+  const gen = ++ttsGeneration;
+  if (activeAudio) {
+    activeAudio.pause();
+    activeAudio.src = "";
+    activeAudio = null;
+  }
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   if (
-    mediaRecorderSupported() &&
     typeof navigator !== "undefined" &&
     navigator.onLine &&
     typeof fetch === "function"
   ) {
-    const gen = ++ttsGeneration;
-    if (activeAudio) {
-      activeAudio.pause();
-      activeAudio.src = "";
-      activeAudio = null;
-    }
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-
     void (async () => {
+      let reason = "provider_failed",
+        fellBack = false;
+      const fallback = () => {
+        if (gen !== ttsGeneration || fellBack) return;
+        fellBack = true;
+        activeAudio = null;
+        if (!browserSpeak(text, locale, onEnd, gen, reason)) onEnd(false);
+      };
       try {
         const res = await fetch("/api/tts", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ text, language: locale }),
-          signal: AbortSignal.timeout(8000),
+          signal: AbortSignal.timeout(14000),
         });
         if (gen !== ttsGeneration) return;
-        if (!res.ok) throw new Error(`TTS failed (${res.status})`);
-        const data = (await res.json()) as {
-          audioBase64?: string;
-          contentType?: string;
-        };
-        if (!data.audioBase64 || gen !== ttsGeneration) {
-          throw new Error("Missing audio");
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          reason =
+            data.reason === "not_configured"
+              ? "not_configured"
+              : "provider_failed";
+          throw new Error("Read-back unavailable");
         }
+        if (!data.audioBase64) throw new Error("Missing audio");
         const player = new Audio(
           `data:${data.contentType || "audio/wav"};base64,${data.audioBase64}`,
         );
         activeAudio = player;
         player.onended = () => {
           if (activeAudio === player) activeAudio = null;
-          if (gen === ttsGeneration) onEnd(true);
+          if (gen === ttsGeneration && !fellBack) onEnd(true);
         };
-        player.onerror = () => {
-          if (activeAudio === player) activeAudio = null;
-          if (gen === ttsGeneration && !browserSpeak(text, locale, onEnd)) {
-            onEnd(false);
-          }
-        };
+        player.onerror = fallback;
         await player.play();
-      } catch {
-        if (gen !== ttsGeneration) return;
-        if (!browserSpeak(text, locale, onEnd)) {
-          onEnd(false);
+        if (gen !== ttsGeneration) {
+          player.pause();
+          return;
         }
+        if (!fellBack)
+          announceReadback(data.provider === "timbre" ? "timbre" : "sarvam");
+      } catch {
+        fallback();
       }
     })();
-
     return true;
   }
-
-  return browserSpeak(text, locale, onEnd);
+  return browserSpeak(text, locale, onEnd, gen, "offline");
 }
 
 /** Exact commands only: a correction containing 'yes' must never confirm a visit. */
@@ -840,12 +920,57 @@ export function mergeTranscript(
   };
 }
 const NONE_WORDS = new Set([
-  "no", "none", "nothing", "nope", "problem", "problems", "any", "nahi", "nahin",
-  "kuch", "koi", "fine", "ok", "okay", "all", "is", "there", "she", "has",
-  "नहीं", "नही", "कुछ", "कोई", "तकलीफ़", "तकलीफ", "परेशानी", "समस्या", "है", "सब", "ठीक",
-  "नाही", "काही", "कुठलाही", "त्रास", "आहे", "बरी", "बरं",
-  "ಇಲ್ಲ", "ಏನೂ", "ಯಾವುದೇ", "ಯಾವುದೂ", "ತೊಂದರೆ", "ಸಮಸ್ಯೆ", "ಚೆನ್ನಾಗಿದ್ದಾರೆ",
-  "இல்லை", "எதுவும்", "ஒன்றும்", "தொந்தரவு", "பிரச்சனை", "நன்றாக", "இருக்கிறார்",
+  "no",
+  "none",
+  "nothing",
+  "nope",
+  "problem",
+  "problems",
+  "any",
+  "nahi",
+  "nahin",
+  "kuch",
+  "koi",
+  "fine",
+  "ok",
+  "okay",
+  "all",
+  "is",
+  "there",
+  "she",
+  "has",
+  "नहीं",
+  "नही",
+  "कुछ",
+  "कोई",
+  "तकलीफ़",
+  "तकलीफ",
+  "परेशानी",
+  "समस्या",
+  "है",
+  "सब",
+  "ठीक",
+  "नाही",
+  "काही",
+  "कुठलाही",
+  "त्रास",
+  "आहे",
+  "बरी",
+  "बरं",
+  "ಇಲ್ಲ",
+  "ಏನೂ",
+  "ಯಾವುದೇ",
+  "ಯಾವುದೂ",
+  "ತೊಂದರೆ",
+  "ಸಮಸ್ಯೆ",
+  "ಚೆನ್ನಾಗಿದ್ದಾರೆ",
+  "இல்லை",
+  "எதுவும்",
+  "ஒன்றும்",
+  "தொந்தரவு",
+  "பிரச்சனை",
+  "நன்றாக",
+  "இருக்கிறார்",
 ]);
 /** "No", "nothing", "कोई तकलीफ़ नहीं", "ಏನೂ ಇಲ್ಲ": a plain answer that there is no problem today. */
 export function isNoneReply(text: string) {
@@ -854,7 +979,19 @@ export function isNoneReply(text: string) {
     .replace(/[.,!?।؟'"’]+/g, " ")
     .split(/\s+/)
     .filter(Boolean);
-  const negations = ["no", "none", "nothing", "nope", "nahi", "nahin", "नहीं", "नही", "नाही", "ಇಲ್ಲ", "இல்லை"];
+  const negations = [
+    "no",
+    "none",
+    "nothing",
+    "nope",
+    "nahi",
+    "nahin",
+    "नहीं",
+    "नही",
+    "नाही",
+    "ಇಲ್ಲ",
+    "இல்லை",
+  ];
   return (
     words.length > 0 &&
     words.length <= 8 &&
@@ -864,14 +1001,29 @@ export function isNoneReply(text: string) {
 }
 
 const DANGER_HINTS: [Symptom, RegExp][] = [
-  ["bleeding", /bleed|haemorrh|hemorrh|blood loss|spotting|रक्तस्राव|ರಕ್ತಸ್ರಾವ|ரத்தப்போக்கு|இரத்தப்போக்கு/i],
+  [
+    "bleeding",
+    /bleed|haemorrh|hemorrh|blood loss|spotting|रक्तस्राव|ರಕ್ತಸ್ರಾವ|ரத்தப்போக்கு|இரத்தப்போக்கு/i,
+  ],
   ["convulsions", /convuls|seizure|\bfits?\b|eclamp|झटके|आकडी|ಸೆಳೆತ|வலிப்பு/i],
   ["unconsciousness", /unconscious|faint|passed out|बेहोश|बेशुद्ध|ಪ್ರಜ್ಞೆ|மயக்கம்/i],
-  ["severe_headache", /(severe|bad|intense|strong|terrible)\s+headache|headache.*(severe|bad)/i],
+  [
+    "severe_headache",
+    /(severe|bad|intense|strong|terrible)\s+headache|headache.*(severe|bad)/i,
+  ],
   ["blurred_vision", /blur|vision|seeing|dim sight|धुंधला|अंधुक|ಮಸುಕ|மங்கல/i],
-  ["face_hands_swelling", /swell\w*\s+(of\s+)?(the\s+)?(face|hands?)|(face|hands?)\s+swell|puffy face/i],
-  ["feet_swelling", /swell\w*\s+(of\s+)?(the\s+)?(feet|foot|legs?|ankles?)|(feet|foot|legs?|ankles?)\s+swell/i],
-  ["reduced_fetal_movement", /(fetal|foetal|baby)\s+(movement|moving|kicks?)|not moving|moving less/i],
+  [
+    "face_hands_swelling",
+    /swell\w*\s+(of\s+)?(the\s+)?(face|hands?)|(face|hands?)\s+swell|puffy face/i,
+  ],
+  [
+    "feet_swelling",
+    /swell\w*\s+(of\s+)?(the\s+)?(feet|foot|legs?|ankles?)|(feet|foot|legs?|ankles?)\s+swell/i,
+  ],
+  [
+    "reduced_fetal_movement",
+    /(fetal|foetal|baby)\s+(movement|moving|kicks?)|not moving|moving less/i,
+  ],
 ];
 /** The danger sign a free-text complaint describes, if any. */
 export function dangerSignFor(text: string): Symptom | null {
@@ -892,7 +1044,8 @@ export function addComplaints(
     if (!said && !en) continue;
     if (
       out.some(
-        (o) => (en && key(o.en) === key(en)) || (said && key(o.said) === key(said)),
+        (o) =>
+          (en && key(o.en) === key(en)) || (said && key(o.said) === key(said)),
       )
     )
       continue;
@@ -954,7 +1107,7 @@ export async function extractWithServer(
     const res = await fetch("/api/extract", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(14000),
       body: JSON.stringify({
         transcript: text,
         question: questionHint(context),
@@ -1080,7 +1233,8 @@ export function reconcileServerFields(
     for (const c of complaints) {
       const sign = dangerSignFor(`${c.en} ${c.said}`);
       if (sign) {
-        if (next.symptoms[sign] !== "present") next.symptoms[sign] = "uncertain";
+        if (next.symptoms[sign] !== "present")
+          next.symptoms[sign] = "uncertain";
       } else plain.push(c);
     }
     if (plain.length) next.complaints = addComplaints(next.complaints, plain);

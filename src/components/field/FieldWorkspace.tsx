@@ -36,6 +36,7 @@ import {
   X,
 } from "lucide-react";
 import { languages, translate, type MessageKey } from "@/lib/field/i18n";
+import { spokenCorrection, correctedDraft } from "@/lib/field/corrections";
 import { joinList, readbackSpeech } from "@/lib/field/speech";
 import {
   SYMPTOMS,
@@ -219,12 +220,15 @@ export default function FieldWorkspace() {
   const [correctValue, setCorrectValue] = useState("");
   const [correctionText, setCorrectionText] = useState("");
   const [voiceProvider, setVoiceProvider] = useState<
-    "sarvam" | "bhashini" | "browser" | "manual"
+    "sarvam" | "bhashini" | "prisma" | "browser" | "manual"
   >("manual");
   const [listening, setListening] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
   const [speechConsent, setSpeechConsent] = useState(false);
   const [audio, setAudio] = useState(false);
+  const [readbackProvider, setReadbackProvider] = useState<
+    "timbre" | "sarvam" | "browser" | "unavailable" | null
+  >(null);
   const [audioNotice, setAudioNotice] = useState("");
   const [phone, setPhone] = useState("");
   const [phoneDraft, setPhoneDraft] = useState("");
@@ -237,9 +241,9 @@ export default function FieldWorkspace() {
     skipped: Set<Field>;
   }>({ draftId: null, failures: {}, skipped: new Set() });
   const autoReview = useRef(false);
-  const voiceConfirmationRef = useRef<((consented?: boolean) => void) | null>(
-    null,
-  );
+  const voiceConfirmationRef = useRef<
+    ((consented?: boolean, replay?: boolean) => void) | null
+  >(null);
   const [voicePrompt, setVoicePrompt] = useState("");
   // The signed-in field worker (demo sign-in). Null offline or before it loads.
   const [me, setMe] = useState<SignedInAsha | null>(null);
@@ -294,12 +298,20 @@ export default function FieldWorkspace() {
     };
     const providerChanged = (event: Event) => {
       const value = (event as CustomEvent).detail;
-      if (["sarvam", "bhashini", "browser", "manual"].includes(value)) {
+      if (
+        ["sarvam", "bhashini", "prisma", "browser", "manual"].includes(value)
+      ) {
         setVoiceProvider(value);
         setTranscribing(false);
         setListening(value !== "manual");
       }
     };
+    const readbackChanged = (event: Event) => {
+      const p = (event as CustomEvent).detail?.provider;
+      if (["timbre", "sarvam", "browser", "unavailable"].includes(p))
+        setReadbackProvider(p);
+    };
+    window.addEventListener("asha-readback-provider", readbackChanged);
     window.addEventListener("asha-voice-provider", providerChanged);
     connection();
     const deliveryPoll = setInterval(() => {
@@ -326,6 +338,7 @@ export default function FieldWorkspace() {
       active = false;
       clearInterval(deliveryPoll);
       window.removeEventListener("asha-voice-provider", providerChanged);
+      window.removeEventListener("asha-readback-provider", readbackChanged);
       unsub();
       window.removeEventListener("online", connection);
       window.removeEventListener("offline", connection);
@@ -477,6 +490,7 @@ export default function FieldWorkspace() {
   };
   const readback = () => {
     if (!draft || !patient) return;
+    stopVoice();
     readAloud(
       `${readbackSpeech(locale, patientNameForSpeech(patient), draft.input, (k) => t(k as MessageKey), false)} ${t("confirmNumbers")}`,
     );
@@ -625,52 +639,59 @@ export default function FieldWorkspace() {
     };
     // Step 3: one open question about danger signs ("Any problem today, like …? If nothing, say no.").
     let symptomTries = 0;
+    let symptomsAdded = false;
+    const handleSymptoms = async (text: string) => {
+      if (epoch !== voiceEpoch.current) return;
+      if (confirmationReply(text) === "yes") {
+        setTranscribing(false);
+        ask(t("voice_describeSymptoms"), handleSymptoms);
+        return;
+      }
+
+      if (isNoneReply(text)) {
+        setTranscribing(false);
+        working = { ...working, symptomsReviewed: true };
+        appendTranscript(text);
+        commit();
+        return askDanger(uncertainDangerSymptoms(working));
+      }
+      const before = working;
+      const next = await extractWithServer(working, text, locale, "symptoms");
+      setTranscribing(false);
+      if (epoch !== voiceEpoch.current) return;
+      working = { ...next, symptomsReviewed: false };
+      commit();
+      setChecked(false);
+      const understood =
+        fields.some((f) => next[f] !== before[f]) ||
+        Object.keys(next.symptoms).some(
+          (k) => next.symptoms[k as Symptom] !== before.symptoms[k as Symptom],
+        ) ||
+        (next.complaints?.length ?? 0) > (before.complaints?.length ?? 0);
+      if (!understood) {
+        // A one-word mumble gets one more try. Anything longer is a problem she described:
+        // keep her words for the ANM instead of saying "not understood".
+        const words = text.trim().split(/\s+/).filter(Boolean).length;
+        if (words < 2 && symptomTries++ < 1) return askSymptoms(true);
+        if (words > 0) {
+          working = {
+            ...working,
+            complaints: addComplaints(working.complaints, [
+              { said: text.trim(), en: "" },
+            ]),
+          };
+          commit();
+        }
+      }
+      symptomsAdded = true;
+      askSymptoms();
+    };
     const askSymptoms = (retry = false) => {
       ask(
-        retry ? `${t("voice_retry")} ${t("voice_symptoms")}` : t("voice_symptoms"),
-        async (text) => {
-          if (isNoneReply(text)) {
-            setTranscribing(false);
-            appendTranscript(text);
-            commit();
-            return askDanger(uncertainDangerSymptoms(working));
-          }
-          const before = working;
-          const next = await extractWithServer(
-            working,
-            text,
-            locale,
-            "symptoms",
-          );
-          setTranscribing(false);
-          if (epoch !== voiceEpoch.current) return;
-          working = next;
-          commit();
-          setChecked(false);
-          const understood =
-            fields.some((f) => next[f] !== before[f]) ||
-            Object.keys(next.symptoms).some(
-              (k) =>
-                next.symptoms[k as Symptom] !== before.symptoms[k as Symptom],
-            ) ||
-            (next.complaints?.length ?? 0) > (before.complaints?.length ?? 0);
-          if (!understood) {
-            // A one-word mumble gets one more try. Anything longer is a problem she described:
-            // keep her words for the ANM instead of saying "not understood".
-            const words = text.trim().split(/\s+/).filter(Boolean).length;
-            if (words < 2 && symptomTries++ < 1) return askSymptoms(true);
-            if (words > 0) {
-              working = {
-                ...working,
-                complaints: addComplaints(working.complaints, [
-                  { said: text.trim(), en: "" },
-                ]),
-              };
-              commit();
-            }
-          }
-          askDanger(uncertainDangerSymptoms(working));
-        },
+        retry
+          ? `${t("voice_retry")} ${t("voice_symptoms")}`
+          : t(symptomsAdded ? "voice_moreSymptoms" : "voice_symptoms"),
+        handleSymptoms,
       );
     };
     // Steps 1–2: ask for every missing reading at once; then one follow-up for what is still missing.
@@ -796,14 +817,14 @@ export default function FieldWorkspace() {
     }
   };
 
-  const voiceConfirmation = (consented = false) => {
+  const voiceConfirmation = (consented = false, replay = false) => {
     if (!draft || !patient) return;
     if (uncertainDangerSymptoms(draft.input).length) {
       setError("dangerCheck");
       return;
     }
     if (!speechConsent && !consented) {
-      pendingSpeech.current = () => voiceConfirmation(true);
+      pendingSpeech.current = () => voiceConfirmation(true, replay);
       setModal("speech");
       return;
     }
@@ -813,6 +834,54 @@ export default function FieldWorkspace() {
     }
     stopVoice();
     const epoch = voiceEpoch.current;
+    const listenForReview = () => {
+      if (epoch !== voiceEpoch.current) return;
+      setListening(true);
+      stopMic.current = listen(
+        locale,
+        async (reply) => {
+          if (epoch !== voiceEpoch.current) return;
+          setTranscribing(false);
+          setListening(false);
+          stopMic.current = null;
+          setLastHeard(reply);
+          const answer = confirmationReply(reply);
+          if (answer === "yes") {
+            setChecked(true);
+            void save(true);
+            return;
+          }
+          if (answer === "no") {
+            setVoicePrompt(t("correctionHint"));
+            setError("correctionHint");
+            return;
+          }
+          // Corrections take effect immediately in this review; they never save the visit.
+          const parsed = spokenCorrection(reply);
+          if (parsed.unclear.length) {
+            setError("ambiguous");
+            return;
+          }
+          const next = correctedDraft(draft, parsed.patch, reply);
+          if (!next) {
+            setError("correctionHint");
+            return;
+          }
+          setDraft(next);
+          setChecked(false);
+          setError("");
+          setVoicePrompt(t("correctionApplied"));
+        },
+        () => setListening(false),
+        handleListenError,
+        () => setTranscribing(true),
+      );
+    };
+    // A mic tap always listens directly. Only first entry to review plays the full summary.
+    if (!replay) {
+      listenForReview();
+      return;
+    }
     const text = readbackSpeech(
       locale,
       patientNameForSpeech(patient),
@@ -820,59 +889,29 @@ export default function FieldWorkspace() {
       (k) => t(k as MessageKey),
     );
     const started = speak(text, locale, (played) => {
-      setAudio(false);
-      if (played === false) {
-        setAudioNotice("noVoice");
-        return;
-      }
       if (epoch !== voiceEpoch.current) return;
-      setListening(true);
-      stopMic.current = listen(
-        locale,
-        (reply) => {
-          setTranscribing(false);
-          if (epoch !== voiceEpoch.current) return;
-          setLastHeard(reply);
-          const answer = confirmationReply(reply);
-          if (answer === "yes") {
-            setChecked(true);
-            void save(true);
-          } else if (answer === "no") {
-            setCorrection("systolic");
-            setCorrectValue(draft.input.systolic?.toString() ?? "");
-            setCorrectionText(reply);
-            setError("correctionHint");
-          } else {
-            const parsed = extractReadings(reply);
-            if (
-              Object.keys(parsed.patch).some((f) => fields.includes(f as Field))
-            ) {
-              setCorrection("systolic");
-              setCorrectValue("");
-              setCorrectionText(reply);
-            } else setError("voiceRetry");
-          }
-        },
-        () => setListening(false),
-        handleListenError,
-        () => setTranscribing(true),
-      );
+      setAudio(false);
+      if (played === false) setAudioNotice("noVoice");
+      listenForReview();
     });
     setAudio(started);
-    if (!started) setAudioNotice("noVoice");
+    if (!started) {
+      setAudioNotice("noVoice");
+      listenForReview();
+    }
   };
   voiceConfirmationRef.current = voiceConfirmation;
   useEffect(() => {
     if (autoReview.current && draft?.stage === "review") {
       autoReview.current = false;
-      voiceConfirmationRef.current?.(true);
+      voiceConfirmationRef.current?.(true, true);
     }
   }, [draft?.stage]);
   const patientNameForSpeech = (p: Patient) => p.native[locale] ?? p.name;
   const applyCorrection = () => {
     if (!draft) return;
     const parsed = correctionText.trim()
-      ? extractReadings(correctionText)
+      ? spokenCorrection(correctionText, correction ?? undefined)
       : null;
     const changes: Partial<VisitInput> = parsed
       ? parsed.patch
@@ -1110,6 +1149,12 @@ export default function FieldWorkspace() {
           <span>{t("flagsOnly")}</span>
         </div>
         <main className="field-content">
+          {readbackProvider && (
+            <p className="field-provider-note" role="status">
+              {t(`readback_${readbackProvider}` as MessageKey)}
+              {readbackProvider === "browser" && ` · ${t("readbackFallback")}`}
+            </p>
+          )}
           {error && (
             <div className="field-error" role="alert">
               <AlertTriangle size={19} />
@@ -1531,9 +1576,22 @@ export default function FieldWorkspace() {
                         ))}
                       </div>
                       <button
+                        className="field-secondary field-wide"
+                        onClick={() => {
+                          patchInput({ symptomsReviewed: true });
+                        }}
+                      >
+                        {t("noOtherSymptoms")}
+                      </button>
+                      <button
                         className="field-primary field-wide"
                         onClick={() => {
+                          if (!draft.input.symptomsReviewed) {
+                            mic();
+                            return;
+                          }
                           stopVoice();
+                          autoReview.current = true;
                           setDraft({ ...draft, stage: "review" });
                           setChecked(false);
                         }}
@@ -1584,6 +1642,16 @@ export default function FieldWorkspace() {
                           {t(audioNotice as MessageKey)}
                         </p>
                       )}
+                      {lastHeard && (
+                        <p className="field-heard" aria-live="polite">
+                          {t("heard")}: “{lastHeard}”
+                        </p>
+                      )}
+                      {voicePrompt && (
+                        <p className="field-info" role="status">
+                          {voicePrompt}
+                        </p>
+                      )}
                       <div className="field-review-fields">
                         {fields.map((f) => (
                           <button
@@ -1619,7 +1687,9 @@ export default function FieldWorkspace() {
                       {(draft.input.complaints?.length ?? 0) > 0 && (
                         <div className="field-review-symptoms field-complaints">
                           <h2>{t("otherComplaints")}</h2>
-                          <p className="field-muted">{t("otherComplaintsHint")}</p>
+                          <p className="field-muted">
+                            {t("otherComplaintsHint")}
+                          </p>
                           {draft.input.complaints!.map((c, i) => (
                             <div key={`${c.said}-${i}`}>
                               <span>

@@ -26,6 +26,7 @@ export interface Patient {
   consent: boolean;
 }
 export interface VisitInput {
+  symptomsReviewed?: boolean;
   patientId: string;
   gestation: number | null;
   systolic: number | null;

@@ -30,7 +30,8 @@ Each one switches on only when its variables are set. Setup, checks and troubles
 
 | Service | What it adds | Without it |
 |---|---|---|
-| **Sarvam AI** (`SARVAM_API_KEY`) | Speech to text (`saaras:v4`), spoken read-back (`bulbul:v3`), field extraction, the ANM enquiry page, answers translated into the question's language (`mayura:v1`) | Browser speech recognition and voices, typing, and the built-in extractor |
+| **Gnani speech** (`GNANI_API_KEY`) | Prisma v3 transcription and Timbre v3 read-back, including a Kannada voice | Browser recognition/device voice or typing, explicitly labelled |
+| **Sarvam AI** (`SARVAM_API_KEY`) | Conversations field extraction, ANM enquiries and translated answers | Built-in extractor and query rules |
 | **Supabase** (4 variables) | Durable Postgres storage, audit log, live updates over Supabase Realtime | Server memory (reset on restart) and live updates over Server-Sent Events |
 | **Telegram** (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) | New Refer and Urgent alerts sent to the ANM's Telegram, with the delivery status saved on the alert | Alerts appear on the dashboard only |
 

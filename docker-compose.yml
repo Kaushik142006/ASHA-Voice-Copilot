@@ -3,26 +3,18 @@ services:
     build: .
     ports:
       - "3000:3000"
+    # Optional runtime files: a fresh checkout still starts with no keys.
+    # Local keys are never copied into the image. .env.local takes precedence.
+    env_file:
+      - path: ${ASHA_BASE_ENV_FILE:-.env}
+        required: false
+      - path: ${ASHA_ENV_FILE:-.env.local}
+        required: false
     environment:
       NODE_ENV: production
       HOSTNAME: 0.0.0.0
-      # Read .env when present; empty providers auto-select Sarvam only when a key exists.
-      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
-      BHASHINI_USER_ID: ${BHASHINI_USER_ID:-}
-      BHASHINI_ULCA_API_KEY: ${BHASHINI_ULCA_API_KEY:-}
-      BHASHINI_PIPELINE_ID: ${BHASHINI_PIPELINE_ID:-}
-      STT_PROVIDER: ${STT_PROVIDER:-}
-      LLM_PROVIDER: ${LLM_PROVIDER:-}
-      TTS_PROVIDER: ${TTS_PROVIDER:-}
-      NOTIFY_PROVIDER: ${NOTIFY_PROVIDER:-mock}
     healthcheck:
-      test:
-        [
-          "CMD",
-          "node",
-          "-e",
-          "fetch('http://127.0.0.1:3000/asha').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
-        ]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 15s
       timeout: 5s
       retries: 5

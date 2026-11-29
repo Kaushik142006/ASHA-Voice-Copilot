@@ -1,3 +1,4 @@
+import { PrismaSttAdapter } from "@/lib/gnani/speech";
 import { NextRequest, NextResponse } from "next/server";
 import { speechConfiguration } from "@/lib/stt/config";
 import { BhashiniSttAdapter } from "@/lib/stt/bhashini";
@@ -93,9 +94,11 @@ export async function POST(req: NextRequest) {
       );
     // Server configuration controls real audio. Mock fixtures are never an audio fallback.
     const adapter =
-      config.provider === "bhashini"
-        ? new BhashiniSttAdapter()
-        : new SarvamSttAdapter();
+      config.provider === "prisma"
+        ? new PrismaSttAdapter()
+        : config.provider === "bhashini"
+          ? new BhashiniSttAdapter()
+          : new SarvamSttAdapter();
     const result = await adapter.transcribe(audioBlob, language);
     console.info("[/api/stt]", {
       provider: result.provider,

@@ -362,7 +362,7 @@ export default function ArchitecturePage() {
                   Stage 2
                 </span>
                 <h3 className="text-xs font-extrabold text-slate-900 mt-0.5">
-                  Sarvam Saaras v4
+                  Gnani Prisma v3.0
                 </h3>
                 <p className="text-[11px] text-slate-500 mt-1">
                   Fallback: browser speech or typing
@@ -384,7 +384,7 @@ export default function ArchitecturePage() {
               </div>
               <div className="mt-4 pt-3 border-t border-slate-100">
                 <span className="text-[9px] font-bold bg-blue-50 text-blue-800 px-2 py-0.5 rounded-md block text-center">
-                  Sarvam (Live) · Browser (fallback)
+                  Prisma / Timbre (when configured) · Browser fallback
                 </span>
               </div>
             </motion.div>
@@ -782,14 +782,14 @@ const INTEGRATIONS: {
   note: string;
 }[] = [
   {
-    name: "Sarvam Saaras v4 speech-to-text",
-    status: "Live",
-    note: "Needs SARVAM_API_KEY; browser speech or typing otherwise",
+    name: "Gnani Prisma v3.0 speech-to-text",
+    status: "Demo",
+    note: "Needs GNANI_API_KEY; browser speech or typing otherwise",
   },
   {
-    name: "Sarvam Bulbul v3 read-back voice",
-    status: "Live",
-    note: "Needs key; browser voice otherwise",
+    name: "Gnani Timbre v3.0 read-back voice",
+    status: "Demo",
+    note: "Needs GNANI_API_KEY; Kannada voice Shruthi; live listening review pending",
   },
   {
     name: "Sarvam extraction and ANM questions",

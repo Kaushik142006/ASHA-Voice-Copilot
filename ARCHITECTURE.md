@@ -7,13 +7,14 @@
 ```mermaid
 flowchart LR
   A[ASHA speaks the visit] --> S{Speech to text}
-  S -->|Sarvam saaras:v4| T[Transcript]
+  S -->|Gnani Prisma v3.0| T[Transcript]
   S -->|fallback: browser speech| T
   S -->|fallback: typing| T
   T --> X[Extract fields<br/>built-in extractor + Sarvam]
   X -->|disagree or missing| Q[Ask that field again]
   Q --> X
-  X --> R[Read back<br/>Sarvam bulbul:v3 or browser voice]
+  X --> SY[Ask symptoms; yes describes; no finishes]
+  SY --> R[Read back<br/>Gnani Timbre v3.0 or browser voice]
   R -->|correct one value| X
   R -->|ASHA confirms| L[(IndexedDB<br/>saved on device)]
   L -->|online, same client_id| C["/api/visits/confirm"]
@@ -33,13 +34,13 @@ flowchart LR
 |---|---|---|
 | Field app | `src/components/field/FieldWorkspace.tsx`, `src/lib/field/` | Guided voice, read-back, correction, a yes/no gate for uncertain danger symptoms, offline queue (Dexie), 5 languages |
 | Rule engine | `src/lib/risk/` | Pure TypeScript, unit-tested. Thresholds in `thresholds.ts` need clinician verification. The server recomputes risk; it never trusts the client |
-| Speech | `src/lib/stt`, `src/lib/tts`, `/api/stt`, `/api/tts` | Sarvam when `SARVAM_API_KEY` is set (8 s timeout), otherwise the browser. The provider used is shown as a "via" chip |
+| Speech | `src/lib/stt`, `src/lib/tts`, `/api/stt`, `/api/tts` | Gnani Prisma/Timbre when `GNANI_API_KEY` is set, otherwise browser speech or manual entry. Kannada uses Timbre Shruthi. The active read-back provider is labelled; live Gnani validation is pending a key |
 | Extraction | `src/lib/llm`, `src/lib/field/numbers.ts` | Built-in extractor (labelled BP/Hb/months, native digits, number words, negation) cross-checked with Sarvam. A disagreement is asked again, never picked silently |
 | Repository | `src/lib/db/repository.ts` | `MemoryRepository` (keyless) or `SupabaseRepository` (service role, server only). Confirm and acknowledge are atomic RPCs with an audit row (migration 002) |
 | Live updates | `src/lib/realtime/` | Supabase broadcast `records-changed` (no patient data in it) or `/api/events` SSE. Clients re-fetch through the API, with a 30 s poll as backup |
 | Notifications | `src/lib/notify/telegram.ts` | Sent once, when an alert is created and the ANM's channel is Telegram. `sent` or `failed` (with reason) is stored on the alert |
 | Enquiry | `/api/query`, `src/lib/query/` | Sarvam turns the question into filters; the answer is computed from records, translated with `mayura:v1`, and shown in English instead if any number changed |
-| Sign-in and roles | `src/middleware.ts`, `src/lib/auth/` | Demo identity picker with HMAC-signed httpOnly cookies, one per side. APIs are checked by side and role. Sarvam routes are rate-limited |
+| Sign-in and roles | `src/middleware.ts`, `src/lib/auth/` | Demo identity picker with HMAC-signed httpOnly cookies, one per side. APIs are checked by side and role. Speech/model routes are rate-limited |
 
 ## Data
 
@@ -51,7 +52,8 @@ Each visit has a `client_id` from the device, so a retried upload never creates 
 
 | Integration | Status |
 |---|---|
-| Sarvam STT / TTS / extraction / translation | Live when keyed |
+| Gnani Prisma STT / Timbre TTS | Implemented and contract-tested; live voice validation pending a Gnani key |
+| Sarvam Conversations / translation | Live when keyed; legacy speech adapters available by explicit selection |
 | Browser speech fallback | Live (depends on the browser and its installed voices) |
 | Supabase storage + Realtime | Live when keyed |
 | Telegram alerts | Live when keyed and chosen in Settings |

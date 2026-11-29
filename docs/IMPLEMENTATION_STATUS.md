@@ -95,3 +95,22 @@ Hard acceptance: a public fresh checkout must run with `docker compose up --buil
 - Browser checks: recorder scripts/disabled controls; dashboard 7-day versus 30-day measures; rule-matrix source gaps, pending reviewer fields and successful JSON download. Team speech recording and live Bhashini are not covered by these checks.
 - Scanned 61 client assets: zero exact matches for configured server secret values. No secret values were printed.
 - Fresh keyless Docker rebuild/start passed; full smoke passed (44 ms delivery in this run). Container inspection confirmed no Sarvam, Bhashini or Supabase credentials and no `.env`/`.env.local`. These delivery times are local test observations, not pilot targets or service guarantees.
+
+
+## Gnani voice and Kannada review correction update — 2026-11-29
+
+- Started from latest GitHub main `7d32390` (eight upstream commits incorporated, including symptom collection, complaint capture and sync changes).
+- Default speech is now Prisma v3.0 REST + Timbre v3.0 REST, with server-only `GNANI_API_KEY`; Sarvam Conversations remains the extraction/enquiry layer. Kannada selects the model-compatible Shruthi voice. Audio requests use real WAV, explicit language hints and bounded timeouts. Truncated transcripts and invalid audio are refused. No live Gnani request is claimed: a key was not available locally.
+- Guided capture collects readings, asks about symptoms, asks for a description after an exact yes, retains each complaint, and waits for an explicit no before review. No does not erase previously stated symptoms. Uncertain danger signs retain their separate clarification step.
+- First review reads once. The review mic listens without re-reading; explicitly named corrections update the values immediately and clear the checkbox. Only the read-back button repeats the full summary. Tested Kannada month 3 → 4 and romanised “grabhaniya thingalu 5”, preserving BP and Hb, with no pre-confirmation save.
+- Kannada read-back separates upper/lower BP numbers, uses native-script numerical wording, and the checkbox says “ನಾನು ಈ ಮಹಿಳೆಯ ವೈಟಲ್ಸ್ ಪರಿಶೀಲಿಸಿದ್ದೇನೆ.” Device-voice fallback is visibly labelled, and cancelled audio callbacks cannot reopen the mic.
+- Local end-of-turn monitoring stops a recording after a spoken pause; silence is not sent as a fabricated transcript. Manual stop and the duration cap remain available.
+- Docker loads optional local environment files at runtime, without embedding them in the image; no-env startup remains supported. Configuration parsing verified the existing local Sarvam key loads without printing it; no Gnani key was present.
+
+### Verification for the Gnani and Kannada update
+
+- 256 tests across 27 files passed, including symptom yes → description → no, immediate Kannada/romanised month corrections, no replay on mic taps, no save before confirmation, provider contracts, silence handling and cancelled playback callbacks. Production build passed; lint passed with existing warnings.
+- Final keyless production and rebuilt Docker smoke both passed: scoped sign-in, explicit confirmation, deterministic Urgent alert, no duplicate visits/alerts, persisted ANM acknowledgement. Docker inspection confirmed Gnani, Sarvam and Supabase keys were absent for this run.
+- Browser verification: Kannada Lakshmi identity, all readings, explicit no-other-symptoms, review page with the new checkbox and visible device-voice fallback; manual month correction 3 → 4 preserved 120/80 and Hb 5.5. Spoken corrections were exercised by automated component tests, not a human microphone recording.
+- Client asset scan found no exact matches for configured server secrets. Updated pitch PDF text includes Prisma/Timbre; one-page rendering inspected.
+- Remaining external validation: live Gnani credentials/audio, native-speaker pronunciation review, realistic courtyard noise and clinician rule approval. No claim of completed live-provider or field validation.

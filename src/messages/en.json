@@ -176,7 +176,7 @@
     "extract": "Use these readings",
     "manual": "Enter readings by hand",
     "prepared": "Prepared demo transcript",
-    "speechConsent": "Speech may send audio to the configured Sarvam or Bhashini service, or your browser’s speech service. Continue only with permission.",
+    "speechConsent": "Speech may send audio to Gnani Prisma (or your configured speech service). Read-back uses Timbre when configured, otherwise a device voice. Continue only with consent.",
     "micUnavailable": "Speech is unavailable here. Use the keypad or a prepared demo.",
     "unclearAudio": "We couldn’t understand that. Keep the readings you have and enter the rest.",
     "gestation": "Pregnancy month",
@@ -309,7 +309,17 @@
     "no": "No",
     "heard": "Heard",
     "signOut": "Sign out",
-    "via_bhashini": "Via Bhashini speech"
+    "via_bhashini": "Via Bhashini speech",
+    "via_prisma": "Via Prisma speech",
+    "voice_moreSymptoms": "Any other symptoms? Tell me what you noticed. If there are no more symptoms, say no.",
+    "noOtherSymptoms": "No other symptoms; continue",
+    "correctionApplied": "Changes recorded. Check the updated readings, then say yes to save.",
+    "readback_timbre": "Read-back: Timbre",
+    "readback_sarvam": "Read-back: Sarvam",
+    "readback_browser": "Read-back: device voice",
+    "readback_unavailable": "Read-back voice unavailable",
+    "readbackFallback": "Cloud voice is unavailable; pronunciation depends on this device.",
+    "voice_describeSymptoms": "Please describe the symptoms you noticed."
   },
   "recordings": {
     "title": "Record fictional demo speech",
