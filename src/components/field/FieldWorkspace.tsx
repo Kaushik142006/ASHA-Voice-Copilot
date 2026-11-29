@@ -245,6 +245,18 @@ export default function FieldWorkspace() {
     ((consented?: boolean, replay?: boolean) => void) | null
   >(null);
   const [voicePrompt, setVoicePrompt] = useState("");
+  // Instructions already spoken for a visit stage ("<draft id>:readings"): a mic retry
+  // listens straight away instead of replaying them. "Repeat instructions" clears the key.
+  const spokenPrompts = useRef(new Set<string>());
+  // Latest draft for async voice callbacks, so a correction never applies to a stale copy.
+  const draftRef = useRef<Draft | null>(null);
+  draftRef.current = draft;
+  const [reviewStatus, setReviewStatus] = useState<{
+    kind: "listening" | "processing" | "updating" | "updated" | "failed";
+    text?: string;
+  } | null>(null);
+  const [flashed, setFlashed] = useState<string[]>([]);
+  const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // The signed-in field worker (demo sign-in). Null offline or before it loads.
   const [me, setMe] = useState<SignedInAsha | null>(null);
   useEffect(() => {
@@ -381,18 +393,22 @@ export default function FieldWorkspace() {
     setListening(false);
     setTranscribing(false);
     setAudio(false);
+    setReviewStatus(null);
   };
+  // A new visit or language cancels anything still recording, transcribing or speaking.
+  useEffect(() => {
+    stopVoice();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [locale, draft?.id]);
   const handleListenError = (reason?: ListenErrorReason) => {
     setListening(false);
     setTranscribing(false);
     if (reason === "permission") {
-      setError(
-        "Microphone permission was blocked by this browser. Allow mic access or open http://localhost:3000/asha in Chrome/Firefox.",
-      );
+      setError("micBlocked");
     } else if (reason === "empty") {
       setError("unclearAudio");
     } else if (reason === "network") {
-      setError("Speech recognition failed. Please try speaking again.");
+      setError("sttFailed");
     } else {
       setError("micUnavailable");
     }
@@ -534,6 +550,7 @@ export default function FieldWorkspace() {
     const failures = voiceMisses.current.failures;
     voiceMisses.current.skipped.forEach((f) => skipped.add(f));
     const name = patient ? patientNameForSpeech(patient) : "";
+    const draftId = draft.id;
     const commit = () =>
       setDraft((prev) => (prev ? { ...prev, input: working } : prev));
     /** Readings still needed: missing, unclear or impossible, and not given up on. */
@@ -575,7 +592,13 @@ export default function FieldWorkspace() {
       };
     };
     /** Speak one question, then listen for one answer. The question also stays on screen. */
-    const ask = (question: string, onAnswer: (text: string) => void) => {
+    // `spoken`: what to say aloud (default: the question). null = already said this visit,
+    // so a retry starts listening at once; the full question stays on screen.
+    const ask = (
+      question: string,
+      onAnswer: (text: string) => void,
+      spoken?: string | null,
+    ) => {
       if (epoch !== voiceEpoch.current) return;
       setVoicePrompt(question);
       const listenNow = () => {
@@ -595,7 +618,12 @@ export default function FieldWorkspace() {
           () => setTranscribing(true),
         );
       };
-      const started = speak(question, locale, (played) => {
+      if (spoken === null) {
+        listenNow();
+        return;
+      }
+      const started = speak(spoken ?? question, locale, (played) => {
+        if (epoch !== voiceEpoch.current) return;
         setAudio(false);
         // No voice for this language: the question is on screen, so still listen.
         if (played === false) setAudioNotice("noVoice");
@@ -687,11 +715,20 @@ export default function FieldWorkspace() {
       askSymptoms();
     };
     const askSymptoms = (retry = false) => {
+      const key = `${draftId}:symptoms`;
+      const first = !retry && !symptomsAdded;
+      const spoken = retry
+        ? t("voice_retryShort")
+        : first && spokenPrompts.current.has(key)
+          ? null
+          : undefined;
+      if (first) spokenPrompts.current.add(key);
       ask(
         retry
           ? `${t("voice_retry")} ${t("voice_symptoms")}`
           : t(symptomsAdded ? "voice_moreSymptoms" : "voice_symptoms"),
         handleSymptoms,
+        spoken,
       );
     };
     // Steps 1–2: ask for every missing reading at once; then one follow-up for what is still missing.
@@ -704,6 +741,16 @@ export default function FieldWorkspace() {
         .replace("{name}", name)
         .replace("{fields}", spokenFields(needed));
       const question = hint ? `${hint} ${body}` : body;
+      // The full "tell me everything together" instruction is spoken once per visit.
+      // A failed answer gets one short retry line; the full question stays on screen.
+      const key = `${draftId}:readings`;
+      let spoken: string | null | undefined;
+      if (mode === "open" && !hint) {
+        spoken = spokenPrompts.current.has(key) ? null : undefined;
+        spokenPrompts.current.add(key);
+      } else if (mode === "open" && hint === t("voice_retry"))
+        spoken = t("voice_retryShort");
+      // An impossible number ("I heard 279") keeps the full question: she must re-measure.
       ask(question, async (text) => {
         if (isNotMeasured(text)) {
           // "Not measured": leave these readings for later, move on.
@@ -749,9 +796,26 @@ export default function FieldWorkspace() {
         }
         if (heardSomething) askReadings("missing", nextHint);
         else askReadings("open", nextHint || t("voice_retry"));
-      });
+      }, spoken);
     };
     askReadings("open");
+  };
+  const repeatInstructions = () => {
+    if (!draft) return;
+    spokenPrompts.current.delete(`${draft.id}:readings`);
+    spokenPrompts.current.delete(`${draft.id}:symptoms`);
+    stopVoice();
+    if (!speechConsent) {
+      pendingSpeech.current = () => beginSpeech();
+      setModal("speech");
+      return;
+    }
+    beginSpeech();
+  };
+  const flash = (keys: string[]) => {
+    setFlashed(keys);
+    if (flashTimer.current) clearTimeout(flashTimer.current);
+    flashTimer.current = setTimeout(() => setFlashed([]), 2600);
   };
   const mic = (forCorrection = false) => {
     if (listening) {
@@ -837,44 +901,112 @@ export default function FieldWorkspace() {
     const listenForReview = () => {
       if (epoch !== voiceEpoch.current) return;
       setListening(true);
+      setReviewStatus({ kind: "listening" });
       stopMic.current = listen(
         locale,
-        async (reply) => {
+        (reply) => {
           if (epoch !== voiceEpoch.current) return;
           setTranscribing(false);
           setListening(false);
           stopMic.current = null;
           setLastHeard(reply);
+          setReviewStatus({ kind: "updating" });
           const answer = confirmationReply(reply);
           if (answer === "yes") {
+            setReviewStatus(null);
             setChecked(true);
             void save(true);
             return;
           }
           if (answer === "no") {
-            setVoicePrompt(t("correctionHint"));
-            setError("correctionHint");
+            setReviewStatus({ kind: "failed", text: t("correctionHint") });
             return;
           }
           // Corrections take effect immediately in this review; they never save the visit.
+          // Applied to the latest draft, so an earlier correction is never overwritten.
+          const current = draftRef.current;
+          if (!current) return;
           const parsed = spokenCorrection(reply);
           if (parsed.unclear.length) {
-            setError("ambiguous");
+            setReviewStatus({ kind: "failed", text: t("ambiguous") });
             return;
           }
-          const next = correctedDraft(draft, parsed.patch, reply);
+          const named = fields.filter((f) =>
+            Object.prototype.hasOwnProperty.call(parsed.patch, f),
+          );
+          const next = correctedDraft(current, parsed.patch, reply);
           if (!next) {
-            setError("correctionHint");
+            const same =
+              named.length > 0 &&
+              named.every((f) => current.input[f] === parsed.patch[f]);
+            setReviewStatus({
+              kind: "failed",
+              text: same
+                ? t("noChange")
+                : `${t("couldNotUnderstand")} ${t("correctionHint")}`,
+            });
             return;
           }
+          const changed = fields.filter(
+            (f) => next.input[f] !== current.input[f],
+          );
+          const changedSymptoms = (
+            Object.keys(next.input.symptoms) as Symptom[]
+          ).filter(
+            (s) => next.input.symptoms[s] !== current.input.symptoms[s],
+          );
+          const show = (v: number | null) => (v == null ? "—" : String(v));
+          const label = (s: string | undefined) =>
+            t((s ?? "notAsked") as MessageKey);
           setDraft(next);
           setChecked(false);
           setError("");
-          setVoicePrompt(t("correctionApplied"));
+          setReviewStatus({
+            kind: "updated",
+            text: [
+              ...changed.map(
+                (f) =>
+                  `${t(f)}: ${show(current.input[f])} → ${show(next.input[f])}`,
+              ),
+              ...changedSymptoms.map(
+                (s) =>
+                  `${t(s as MessageKey)}: ${label(current.input.symptoms[s])} → ${label(next.input.symptoms[s])}`,
+              ),
+            ].join(" · "),
+          });
+          flash([...changed, ...changedSymptoms]);
+          // A short spoken acknowledgement of what changed; she stays on review to confirm.
+          const ack = [
+            t("updatedSpoken"),
+            ...changed.map(
+              (f) => `${t(f)} ${next.input[f] ?? t("notMeasured")}.`,
+            ),
+            ...changedSymptoms.map(
+              (s) =>
+                `${t(s as MessageKey)}: ${label(next.input.symptoms[s])}.`,
+            ),
+          ].join(" ");
+          setAudio(speak(ack, locale, () => setAudio(false)));
         },
         () => setListening(false),
-        handleListenError,
-        () => setTranscribing(true),
+        (reason) => {
+          setListening(false);
+          setTranscribing(false);
+          setReviewStatus({
+            kind: "failed",
+            text: t(
+              reason === "permission"
+                ? "micBlocked"
+                : reason === "network"
+                  ? "sttFailed"
+                  : "couldNotUnderstand",
+            ),
+          });
+        },
+        () => {
+          setTranscribing(true);
+          setReviewStatus({ kind: "processing" });
+        },
       );
     };
     // A mic tap always listens directly. Only first entry to review plays the full summary.
@@ -1437,8 +1569,12 @@ export default function FieldWorkspace() {
                         </button>
                         <h2>
                           {transcribing
-                            ? "Processing speech…"
-                            : t(listening ? "listening" : "startMic")}
+                            ? t("processingSpeech")
+                            : listening
+                              ? t("listening")
+                              : audio
+                                ? t("speakingPrompt")
+                                : t("startMic")}
                         </h2>
                         <p>{t("speakNaturally")}</p>
                         <p className="field-provider-note" role="status">
@@ -1449,6 +1585,13 @@ export default function FieldWorkspace() {
                             {voicePrompt}
                           </p>
                         )}
+                        <button
+                          className="field-text-btn"
+                          onClick={repeatInstructions}
+                          disabled={transcribing}
+                        >
+                          <Volume2 size={16} /> {t("repeatInstructions")}
+                        </button>
                         {lastHeard && (
                           <p className="field-heard" aria-live="polite">
                             {t("heard")}: “{lastHeard}”
@@ -1578,7 +1721,23 @@ export default function FieldWorkspace() {
                       <button
                         className="field-secondary field-wide"
                         onClick={() => {
-                          patchInput({ symptomsReviewed: true });
+                          // Stops any question or recording, keeps every symptom already
+                          // recorded (unasked ones stay "not asked"), and opens the review.
+                          stopVoice();
+                          autoReview.current = true;
+                          setDraft((prev) =>
+                            prev
+                              ? {
+                                  ...prev,
+                                  input: {
+                                    ...prev.input,
+                                    symptomsReviewed: true,
+                                  },
+                                  stage: "review",
+                                }
+                              : prev,
+                          );
+                          setChecked(false);
                         }}
                       >
                         {t("noOtherSymptoms")}
@@ -1634,9 +1793,61 @@ export default function FieldWorkspace() {
                           }
                         }}
                       >
-                        {listening ? <Square size={18} /> : <Mic size={18} />}
-                        {t(listening ? "listening" : "voiceConfirm")}
+                        {transcribing ? (
+                          <Loader2 className="field-spin" size={18} />
+                        ) : listening ? (
+                          <Square size={18} />
+                        ) : (
+                          <Mic size={18} />
+                        )}
+                        {t(
+                          transcribing
+                            ? "processingSpeech"
+                            : listening
+                              ? "listening"
+                              : "voiceConfirm",
+                        )}
                       </button>
+                      <p
+                        className={`field-review-status ${reviewStatus?.kind ?? "idle"}`}
+                        role="status"
+                        aria-live="polite"
+                      >
+                        {reviewStatus && (
+                          <>
+                            {reviewStatus.kind === "listening" ? (
+                              <Mic size={17} />
+                            ) : reviewStatus.kind === "updated" ? (
+                              <Check size={17} />
+                            ) : reviewStatus.kind === "failed" ? (
+                              <AlertTriangle size={17} />
+                            ) : (
+                              <Loader2 className="field-spin" size={17} />
+                            )}
+                            <span>
+                              {reviewStatus.kind !== "failed" && (
+                                <strong>
+                                  {t(
+                                    reviewStatus.kind === "listening"
+                                      ? "listening"
+                                      : reviewStatus.kind === "processing"
+                                        ? "processingSpeech"
+                                        : reviewStatus.kind === "updating"
+                                          ? "updatingDetails"
+                                          : "updated",
+                                  )}
+                                </strong>
+                              )}
+                              {reviewStatus.text && (
+                                <>
+                                  {reviewStatus.kind !== "failed" && " "}
+                                  {reviewStatus.text}
+                                </>
+                              )}
+                            </span>
+                          </>
+                        )}
+                      </p>
                       {audioNotice && (
                         <p className="field-info" role="status">
                           {t(audioNotice as MessageKey)}
@@ -1656,6 +1867,7 @@ export default function FieldWorkspace() {
                         {fields.map((f) => (
                           <button
                             key={f}
+                            className={flashed.includes(f) ? "field-flash" : ""}
                             onClick={() => {
                               stopVoice();
                               setCorrection(f);
@@ -1678,7 +1890,10 @@ export default function FieldWorkspace() {
                       <div className="field-review-symptoms">
                         <h2>{t("symptoms")}</h2>
                         {Object.entries(draft.input.symptoms).map(([s, v]) => (
-                          <div key={s}>
+                          <div
+                            key={s}
+                            className={flashed.includes(s) ? "field-flash" : ""}
+                          >
                             <span>{t(s as MessageKey)}</span>
                             <strong>{t(v!)}</strong>
                           </div>

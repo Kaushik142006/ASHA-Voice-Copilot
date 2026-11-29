@@ -2191,3 +2191,50 @@
   cursor: pointer;
   font: inherit;
 }
+
+/* Review: what the voice correction is doing right now */
+.field-review-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 1.6em;
+  margin: 10px 0 4px;
+  font-size: 0.98rem;
+  color: var(--field-muted, #52666a);
+}
+.field-review-status.idle {
+  margin: 0;
+  min-height: 0;
+}
+.field-review-status svg {
+  flex: none;
+  margin-top: 2px;
+}
+.field-review-status.listening,
+.field-review-status.processing,
+.field-review-status.updating {
+  color: #0f6668;
+}
+.field-review-status.updated {
+  color: #1d6b3a;
+}
+.field-review-status.failed {
+  color: #a8321f;
+}
+@keyframes field-flash {
+  from {
+    background: #fff1b8;
+  }
+  to {
+    background: transparent;
+  }
+}
+.field-flash {
+  animation: field-flash 2.6s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .field-flash {
+    animation: none;
+    outline: 2px solid #e0b500;
+  }
+}

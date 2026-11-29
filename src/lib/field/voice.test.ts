@@ -12,6 +12,7 @@ import {
   questionHint,
 } from "./voice";
 import { wordsToDigits } from "./numbers";
+import { spokenCorrection } from "./corrections";
 import { scenarios } from "./demo";
 import { emptyInput } from "./types";
 import { evaluateVisit, toStructured } from "./risk";
@@ -428,4 +429,50 @@ it("reads Hindi 90s in both spellings and ड़ in either encoding", () => {
   expect(extractReadings("बीपी एक सौ अड़तालीस बाय चौरानवे").patch).toMatchObject({ systolic: 148, diastolic: 94 });
   expect(extractReadings("बीपी एक सौ अड़तालीस बाय चौरानबे").patch).toMatchObject({ systolic: 148, diastolic: 94 });
   expect(extractReadings("बीपी एक सौ अड़तालीस बाय नब्बे").patch).toMatchObject({ systolic: 148, diastolic: 90 });
+});
+
+describe("combined readings and spoken corrections", () => {
+  const all = { gestation: 4, systolic: 120, diastolic: 80, hb: 10.2 };
+  it.each([
+    "Four months pregnant, BP 120 by 80, haemoglobin 10.2.",
+    "ಗರ್ಭಿಣಿಗೆ ನಾಲ್ಕು ತಿಂಗಳು, ಬಿಪಿ ನೂರ ಇಪ್ಪತ್ತು ಬೈ ಎಂಬತ್ತು, ಹಿಮೋಗ್ಲೋಬಿನ್ ಹತ್ತು ಪಾಯಿಂಟ್ ಎರಡು.",
+    // Real Prisma output for a Timbre-spoken read-back (labelled numbers, "level", full stops).
+    "ಗೀತಾ ರಾವ್, ಗರ್ಭಧಾರಣೆಗೆ 4 ತಿಂಗಳು. BP ಮೇಲಿನ ಸಂಖ್ಯೆ 120. ಕೆಳಗಿನ ಸಂಖ್ಯೆ 80, ಹಿಮೋಗ್ಲೋಬಿನ್ ಮಟ್ಟ 10.2.",
+    "4 months pregnant BP 120 upon 80 HB 10 point 2",
+    "चार महीने, बीपी 120 बटा 80, हीमोग्लोबिन 10.2",
+    "BP upper number 120, lower number 80, Hb 10.2, 4 months",
+  ])("reads every field from %s", (text) => {
+    expect(extractReadings(text)).toEqual({ patch: all, unclear: [] });
+  });
+  it("keeps the fields it understood when one is missing", () => {
+    expect(extractReadings("ನಾಲ್ಕು ತಿಂಗಳು, ಬಿಪಿ 120 ಬೈ 80").patch).toEqual({
+      gestation: 4,
+      systolic: 120,
+      diastolic: 80,
+    });
+  });
+  it.each([
+    "Change pregnancy month from three to four.",
+    "ಗರ್ಭಿಣಿಯ ತಿಂಗಳು ನಾಲ್ಕು.",
+    "garbhiniya thingalu 4.",
+    "ತಿಂಗಳು 3 ರಿಂದ 4",
+  ])("corrects only the month from %s", (text) => {
+    expect(spokenCorrection(text)).toEqual({
+      patch: { gestation: 4 },
+      unclear: [],
+    });
+  });
+  it("never cuts a BP pair said with 'to'", () => {
+    expect(spokenCorrection("BP 130 to 85").patch).toEqual({
+      systolic: 130,
+      diastolic: 85,
+    });
+  });
+  it("corrects Hb and BP without touching other fields", () => {
+    expect(spokenCorrection("ಹಿಮೋಗ್ಲೋಬಿನ್ ಹನ್ನೊಂದು").patch).toEqual({ hb: 11 });
+    expect(spokenCorrection("BP from 120 by 80 to 130 by 85").patch).toEqual({
+      systolic: 130,
+      diastolic: 85,
+    });
+  });
 });

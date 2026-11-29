@@ -319,7 +319,18 @@
     "readback_browser": "Read-back: device voice",
     "readback_unavailable": "Read-back voice unavailable",
     "readbackFallback": "Cloud voice is unavailable; pronunciation depends on this device.",
-    "voice_describeSymptoms": "Please describe the symptoms you noticed."
+    "voice_describeSymptoms": "Please describe the symptoms you noticed.",
+    "repeatInstructions": "Repeat instructions",
+    "voice_retryShort": "Sorry, I didn't catch that. Please say it again.",
+    "speakingPrompt": "Speaking…",
+    "processingSpeech": "Processing speech…",
+    "updatingDetails": "Updating details…",
+    "updated": "Updated",
+    "couldNotUnderstand": "Could not understand. Try again.",
+    "noChange": "Nothing changed. That reading already has this value.",
+    "sttFailed": "Gnani speech did not respond. Tap the mic and say it again.",
+    "micBlocked": "Microphone permission is blocked. Allow mic access in the browser and try again.",
+    "updatedSpoken": "Updated."
   },
   "recordings": {
     "title": "Record fictional demo speech",

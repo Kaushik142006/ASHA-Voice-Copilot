@@ -106,7 +106,14 @@ export async function POST(req: NextRequest) {
       bytes: audioBlob.size,
       transcriptLen: result.transcript.length,
     });
-    return NextResponse.json(result);
+    // The raw vendor body stays on the server (benchmark diagnostics only).
+    return NextResponse.json({
+      transcript: result.transcript,
+      language: result.language,
+      provider: result.provider,
+      model: result.provider === "prisma" ? "prisma-v3.0" : undefined,
+      latencyMs: result.latencyMs,
+    });
   } catch {
     // Provider bodies can contain credentials or echoed audio; never expose/log them.
     return NextResponse.json(

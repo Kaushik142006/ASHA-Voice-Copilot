@@ -5,6 +5,7 @@ import "fake-indexeddb/auto";
 import { beforeEach, afterEach, it, expect, vi } from "vitest";
 import FieldWorkspace from "./FieldWorkspace";
 import { readDatabase, resetDatabase } from "@/lib/field/storage";
+import { translate } from "@/lib/field/i18n";
 
 let root: Root;
 let host: HTMLDivElement;
@@ -281,23 +282,32 @@ it("corrects Kannada month immediately and never replays the summary on review m
     host.querySelector(".field-review-fields button")?.textContent,
   ).toContain("4");
   expect(host.querySelector("dialog[open]")).toBeNull();
-  expect(spoken).toHaveLength(summaryCount);
+  // Only a short acknowledgement of the change is spoken, never the summary.
+  await vi.waitFor(() => expect(spoken).toHaveLength(summaryCount + 1));
+  expect(spoken.at(-1)?.text).toContain("ಬದಲಾಯಿಸಲಾಗಿದೆ");
+  expect(spoken.at(-1)?.text).not.toContain("ಸರಿಯಾಗಿವೆಯೇ");
+  expect(host.querySelector(".field-review-status")?.textContent).toMatch(
+    /3 → 4/,
+  );
   await act(async () => click(".field-voice-confirm"));
   await flush();
-  expect(spoken).toHaveLength(summaryCount);
+  expect(spoken).toHaveLength(summaryCount + 1);
   await reply("grabhaniya thingalu 5");
   expect(
     host.querySelector(".field-review-fields button")?.textContent,
   ).toContain("5");
-  expect(spoken).toHaveLength(summaryCount);
+  await vi.waitFor(() => expect(spoken).toHaveLength(summaryCount + 2));
   expect(
     host.querySelector<HTMLInputElement>(".field-confirm-check input")?.checked,
   ).toBe(false);
   expect((await readDatabase()).visits).toHaveLength(0);
   // Only the read-back button explicitly plays the updated full record again.
+  await act(async () =>
+    spoken.at(-1)?.onend?.(new Event("end") as SpeechSynthesisEvent),
+  );
   await act(async () => click(".field-readback-header button"));
   await flush();
-  expect(spoken).toHaveLength(summaryCount + 1);
+  await vi.waitFor(() => expect(spoken).toHaveLength(summaryCount + 3));
   await act(async () =>
     spoken.at(-1)?.onend?.(new Event("end") as SpeechSynthesisEvent),
   );
@@ -327,6 +337,86 @@ it("asks for symptoms after yes, preserves them, and waits for no before review"
   await answer("नाही");
   expect(host.querySelector(".field-review-symptoms")?.textContent).toContain(
     "डोकेदुखी",
+  );
+  expect((await readDatabase()).visits).toHaveLength(0);
+});
+
+const button = (label: string) =>
+  [...host.querySelectorAll<HTMLButtonElement>("button")].find((b) =>
+    b.textContent?.includes(label),
+  )!;
+const timesSpoken = (fragment: string) =>
+  spoken.filter((u) => u.text.includes(fragment)).length;
+
+it("speaks the combined instruction once; mic retries listen without replaying it", async () => {
+  await startVoiceVisit();
+  expect(timesSpoken("एकत्र सांगा")).toBe(1);
+  await act(async () =>
+    spoken.at(-1)?.onend?.(new Event("end") as SpeechSynthesisEvent),
+  );
+  // Stop, then tap the mic again: it listens at once, without the long instruction.
+  await act(async () => click(".field-mic"));
+  const before = spoken.length;
+  await act(async () => click(".field-mic"));
+  await flush();
+  expect(spoken).toHaveLength(before);
+  expect(host.querySelector(".field-mic.listening")).not.toBeNull();
+  // Nothing understood: one short retry line, not the full instruction.
+  await reply("हम्म");
+  expect(spoken.at(-1)?.text).toBe(translate("mr", "voice_retryShort"));
+  expect(timesSpoken("एकत्र सांगा")).toBe(1);
+  // The full instruction again only on an explicit request.
+  await act(async () => button(translate("mr", "repeatInstructions")).click());
+  await flush();
+  expect(timesSpoken("एकत्र सांगा")).toBe(2);
+});
+
+it("fills all four readings from one combined answer", async () => {
+  await startVoiceVisit();
+  await answer("आठवा महिना, BP 120 बाय 80, हिमोग्लोबिन 10.2");
+  const values = [
+    ...host.querySelectorAll<HTMLInputElement>(".field-form-grid input"),
+  ].map((i) => i.value);
+  expect(values).toEqual(["8", "120", "80", "10.2"]);
+  // Straight on to the symptom question: no reading is asked for again.
+  expect(spoken.at(-1)?.text).toContain("काही त्रास आहे का");
+});
+
+it("'No other symptoms' opens review at once and keeps the danger sign already reported", async () => {
+  await startVoiceVisit();
+  await answer("सातवा महिना, BP 118 बाय 76, हिमोग्लोबिन 11.5");
+  await answer("तीव्र डोकेदुखी आहे");
+  expect(host.querySelector(".field-review-fields")).toBeNull();
+  await act(async () => button(translate("mr", "noOtherSymptoms")).click());
+  await flush();
+  expect(host.querySelector(".field-review-fields")).not.toBeNull();
+  const symptoms = host.querySelector(".field-review-symptoms")!.textContent!;
+  expect(symptoms).toContain(translate("mr", "severe_headache"));
+  expect(symptoms).toContain(translate("mr", "present"));
+  // Unasked danger signs are not marked absent.
+  expect(symptoms).not.toContain(translate("mr", "bleeding"));
+  // A late answer from the cancelled question cannot pull her back to capture.
+  await reply("नाही");
+  expect(host.querySelector(".field-review-fields")).not.toBeNull();
+  expect((await readDatabase()).visits).toHaveLength(0);
+});
+
+it("an unclear review correction changes nothing and says so", async () => {
+  await startVoiceVisit();
+  await answer("सातवा महिना, BP 118 बाय 76, हिमोग्लोबिन 11.5");
+  await answer("नाही");
+  const fieldsBefore = host.querySelector(".field-review-fields")!.textContent;
+  await answer("हम्म काहीतरी");
+  const status = host.querySelector(".field-review-status")!;
+  expect(status.className).toContain("failed");
+  expect(status.textContent).toContain(translate("mr", "couldNotUnderstand"));
+  expect(host.querySelector(".field-review-fields")!.textContent).toBe(
+    fieldsBefore,
+  );
+  expect(host.querySelector(".field-flash")).toBeNull();
+  // Not busy: the mic is ready again.
+  expect(host.querySelector(".field-voice-confirm")?.textContent).toContain(
+    translate("mr", "voiceConfirm"),
   );
   expect((await readDatabase()).visits).toHaveLength(0);
 });

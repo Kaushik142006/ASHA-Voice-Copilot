@@ -113,7 +113,7 @@ export function extractReadings(text: string): {
   const BP_LABEL =
     "(?:\\bbp\\b|b\\.p\\.?|blood pressure|बीपी|बी\\.पी\\.?|रक्तदाब|रक्तचाप|ಬಿಪಿ|இரத்த அழுத்தம்|பிபி)";
   const BP_SEP =
-    "(?:by|upon|over|on|बाय|ಬೈ|பை|ಮತ್ತು|மற்றும்|\\/|पर|aur|और|आणि|ani|and|to|-|,)";
+    "(?:by|upon|over|on|बाय|बटा|बटे|batta|bata|ಬೈ|ಬಾಯ್|பை|ಮತ್ತು|மற்றும்|\\/|पर|aur|और|आणि|ani|and|to|-|,)";
   const FILLER =
     "(?:\\s*(?:is|was|hai|है|था|थी|होता|आहे|ahe|aahe|कितना|reading))*";
   const pairs: [number, number][] = [];
@@ -138,16 +138,38 @@ export function extractReadings(text: string): {
       const dia = Number(m[2]);
       if (plausibleBp(sys, dia)) pairs.push([sys, dia]);
     }
-  assign("systolic", [...pairs.map((p) => p[0]), ...singles]);
-  assign(
-    "diastolic",
-    pairs.map((p) => p[1]),
+  // Each BP number named on its own: "BP upper number 120, lower number 80" (this is also how
+  // the Kannada read-back says it, so a worker repeating it is understood: "ಮೇಲಿನ ಸಂಖ್ಯೆ 120").
+  const NOT_LETTER = "(?<![\\p{L}\\p{M}])";
+  const NUMBER_WORD =
+    "(?:\\s*(?:number|reading|value|संख्या|आंकड़ा|अंक|ಸಂಖ್ಯೆ|ಅಂಕಿ|எண்))?";
+  const ENDS = "(?!\\d|\\.\\d)";
+  const labelled = (label: string, field: Field) =>
+    [
+      ...input.matchAll(
+        new RegExp(
+          `${NOT_LETTER}${label}${NUMBER_WORD}${FILLER}\\s*[:=]?\\s*(\\d{2,3})${ENDS}`,
+          "gu",
+        ),
+      ),
+    ]
+      .map((m) => Number(m[1]))
+      .filter((v) => inRange(field, v));
+  const upper = labelled(
+    "(?:upper|top|systolic|ऊपर(?:\\s*(?:वाला|वाली|का|की))?|ऊपरी|वरचा|वरची|वरील|ಮೇಲಿನ|ಮೇಲ್ಭಾಗದ|மேல்)",
+    "systolic",
   );
+  const lower = labelled(
+    "(?:lower|bottom|diastolic|नीचे(?:\\s*(?:वाला|वाली|का|की))?|निचला|खालचा|खालची|खालील|ಕೆಳಗಿನ|ಕೆಳಭಾಗದ|கீழ்)",
+    "diastolic",
+  );
+  assign("systolic", [...pairs.map((p) => p[0]), ...singles, ...upper]);
+  assign("diastolic", [...pairs.map((p) => p[1]), ...lower]);
   assign(
     "hb",
     [
       ...input.matchAll(
-        /(?:\bhb\b|ha?emoglobin|हिमोग्लोबिन|हीमोग्लोबिन|एचबी|ಹಿಮೋಗ್ಲೋಬಿನ್|ஹீமோகுளோபின்)(?:\s*(?:is|was|hai|है|था|आहे|ahe|level))*\s*[:=]?\s*(\d+(?:\.\d+)?)/gu,
+        /(?:\bhb\b|ha?emoglobin|हिमोग्लोबिन|हीमोग्लोबिन|एचबी|ಹಿಮೋಗ್ಲೋಬಿನ್|ஹீமோகுளோபின்)(?:\s*(?:is|was|hai|है|था|आहे|ahe|level|ಮಟ್ಟ|ಮಟ್ಟವು|ಇದೆ|स्तर|लेवल|पातळी|அளவு))*\s*[:=]?\s*(\d+(?:\.\d+)?)/gu,
       ),
     ].map((m) => Number(m[1])),
   );
@@ -159,7 +181,7 @@ export function extractReadings(text: string): {
     ].map((m) => Number(m[1])),
     ...[
       ...input.matchAll(
-        /(?:pregnancy\s+months?|gestation(?:\s+months?)?|month(?:s)?(?:\s+of\s+pregnancy)?|ಗರ್ಭಾವಸ್ಥೆಯ\s*ತಿಂಗಳು|ತಿಂಗಳು|ತಿಂಗಳ(?:ು)?|thingal[uai]*|tingal[uai]*|mahina|महिना|महीना|மாதம்)(?:\s*(?:is|to|ಇದೆ|ಅನ್ನು|ಗೆ|ಹಾಗೆ|hai|है|आहे|change|ಮಾಡಿ|ಬದಲಿಸಿ|=|:))*\s*(\d+)(?![\d.])/gu,
+        /(?:pregnancy\s+months?|gestation(?:\s+months?)?|month(?:s)?(?:\s+of\s+pregnancy)?|(?:ಗರ್ಭಾವಸ್ಥೆಯ|ಗರ್ಭಿಣಿಯ|ಗರ್ಭಧಾರಣೆಯ)\s*ತಿಂಗಳು|ತಿಂಗಳು|ತಿಂಗಳ(?:ು)?|thingal[uai]*|tingal[uai]*|mahina|महिना|महीना|மாதம்)(?:\s*(?:is|to|ಇದೆ|ಅನ್ನು|ಗೆ|ಹಾಗೆ|hai|है|आहे|change|ಮಾಡಿ|ಬದಲಿಸಿ|=|:))*\s*(\d+)(?!\d|\.\d)/gu,
       ),
     ].map((m) => Number(m[1])),
   ];
@@ -331,6 +353,27 @@ export function speechSupported() {
 }
 
 let activeAudio: HTMLAudioElement | null = null;
+
+/** One speech request, as shown in development diagnostics. Never holds keys, audio or transcripts. */
+export interface VoiceDiagnostic {
+  kind: "stt" | "tts";
+  requested: string;
+  actual: string;
+  model?: string;
+  voice?: string;
+  locale: Locale;
+  status: number | "error" | "timeout";
+  latencyMs: number;
+  fallbackReason?: string;
+}
+/** Development-only: last requests on window.__ashaVoice and in the console. */
+export function recordVoiceDiagnostic(entry: VoiceDiagnostic) {
+  if (typeof window === "undefined" || process.env.NODE_ENV === "production")
+    return;
+  const w = window as unknown as { __ashaVoice?: VoiceDiagnostic[] };
+  w.__ashaVoice = [...(w.__ashaVoice ?? []).slice(-19), entry];
+  console.info("[voice]", entry);
+}
 let ttsGeneration = 0;
 
 export function stopPlayback() {
@@ -459,6 +502,7 @@ function listenServer(
             );
             formData.append("language", locale);
             formData.append("provider", provider);
+            const sttStart = performance.now();
             const res = await fetch("/api/stt", {
               method: "POST",
               body: formData,
@@ -468,6 +512,19 @@ function listenServer(
               ]),
             });
             if (aborted) return;
+            const meta = (await res
+              .clone()
+              .json()
+              .catch(() => ({}))) as { provider?: string; model?: string };
+            recordVoiceDiagnostic({
+              kind: "stt",
+              requested: provider,
+              actual: res.ok ? (meta.provider ?? provider) : "failed",
+              model: meta.model,
+              locale,
+              status: res.status,
+              latencyMs: Math.round(performance.now() - sttStart),
+            });
             if (!res.ok) {
               const errData = await res.json().catch(() => ({}));
               throw new Error(errData.error || `STT failed (${res.status})`);
@@ -610,6 +667,28 @@ function announceVoiceProvider(
     new CustomEvent("asha-voice-provider", { detail: provider }),
   );
 }
+type SttConfig = { configured: boolean; provider?: string };
+let sttConfigCache: { at: number; value: Promise<SttConfig> } | null = null;
+/** Which speech service the server uses. Cached for a minute so a mic tap records at once. */
+function sttConfig(): Promise<SttConfig> {
+  if (sttConfigCache && Date.now() - sttConfigCache.at < 60_000)
+    return sttConfigCache.value;
+  const value = fetch("/api/stt", {
+    cache: "no-store",
+    signal: AbortSignal.timeout(4000),
+  }).then((response) =>
+    response.ok ? (response.json() as Promise<SttConfig>) : { configured: false },
+  );
+  sttConfigCache = { at: Date.now(), value };
+  value.catch(() => {
+    sttConfigCache = null;
+  });
+  return value;
+}
+/** Test hook: forget the cached speech configuration. */
+export function resetSttConfigCache() {
+  sttConfigCache = null;
+}
 export function listen(
   ...args: [
     Locale,
@@ -634,11 +713,7 @@ export function listen(
   const fallback = () => {
     if (!canceled) active = browser();
   };
-  void fetch("/api/stt", {
-    cache: "no-store",
-    signal: AbortSignal.any([controller.signal, AbortSignal.timeout(2000)]),
-  })
-    .then((response) => (response.ok ? response.json() : { configured: false }))
+  void sttConfig()
     .then((config) => {
       if (canceled) return;
       if (!config.configured) {
@@ -658,7 +733,9 @@ export function listen(
         onEnd,
         (reason) => {
           if (canceled) return;
-          if (reason === "network" || reason === "unsupported") fallback();
+          // The configured service failed after she spoke: say so and let her retry.
+          // Switching to browser recognition here would silently drop what she just said.
+          if (reason === "unsupported") fallback();
           else onError(reason);
         },
         onProcessing,
@@ -743,10 +820,20 @@ export function speak(
     void (async () => {
       let reason = "provider_failed",
         fellBack = false;
+      const ttsStart = performance.now();
       const fallback = () => {
         if (gen !== ttsGeneration || fellBack) return;
         fellBack = true;
         activeAudio = null;
+        recordVoiceDiagnostic({
+          kind: "tts",
+          requested: "cloud",
+          actual: "browser",
+          locale,
+          status: "error",
+          latencyMs: Math.round(performance.now() - ttsStart),
+          fallbackReason: reason,
+        });
         if (!browserSpeak(text, locale, onEnd, gen, reason)) onEnd(false);
       };
       try {
@@ -754,10 +841,22 @@ export function speak(
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ text, language: locale }),
-          signal: AbortSignal.timeout(14000),
+          // Timbre takes 7–11 s for a full Kannada read-back; a shorter limit fell back to the device voice.
+          signal: AbortSignal.timeout(30000),
         });
         if (gen !== ttsGeneration) return;
         const data = await res.json().catch(() => ({}));
+        if (res.ok)
+          recordVoiceDiagnostic({
+            kind: "tts",
+            requested: "cloud",
+            actual: data.provider ?? "unknown",
+            model: data.model,
+            voice: data.voice,
+            locale,
+            status: res.status,
+            latencyMs: Math.round(performance.now() - ttsStart),
+          });
         if (!res.ok) {
           reason =
             data.reason === "not_configured"
@@ -775,7 +874,13 @@ export function speak(
           if (gen === ttsGeneration && !fellBack) onEnd(true);
         };
         player.onerror = fallback;
-        await player.play();
+        await player.play().catch((err: unknown) => {
+          reason =
+            err instanceof Error && err.name === "NotAllowedError"
+              ? "autoplay_blocked"
+              : "playback_failed";
+          throw err;
+        });
         if (gen !== ttsGeneration) {
           player.pause();
           return;

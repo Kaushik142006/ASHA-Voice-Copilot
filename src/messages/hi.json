@@ -319,7 +319,18 @@
     "readback_browser": "पढ़ने की आवाज़: उपकरण",
     "readback_unavailable": "पढ़ने की आवाज़ उपलब्ध नहीं",
     "readbackFallback": "क्लाउड आवाज़ उपलब्ध नहीं; उच्चारण इस उपकरण पर निर्भर है।",
-    "voice_describeSymptoms": "आपने जो लक्षण देखे, वे बताइए।"
+    "voice_describeSymptoms": "आपने जो लक्षण देखे, वे बताइए।",
+    "repeatInstructions": "निर्देश फिर से सुनें",
+    "voice_retryShort": "माफ़ कीजिए, समझ नहीं आया। कृपया फिर से बोलिए।",
+    "speakingPrompt": "बोल रहा है…",
+    "processingSpeech": "आवाज़ समझी जा रही है…",
+    "updatingDetails": "जानकारी बदली जा रही है…",
+    "updated": "बदल दिया गया",
+    "couldNotUnderstand": "समझ नहीं आया। फिर से बोलिए।",
+    "noChange": "कुछ नहीं बदला। इस रीडिंग का यही मान पहले से है।",
+    "sttFailed": "Gnani आवाज़ सेवा ने जवाब नहीं दिया। माइक दबाकर फिर से बोलिए।",
+    "micBlocked": "माइक की अनुमति बंद है। ब्राउज़र में माइक की अनुमति दें और फिर कोशिश करें।",
+    "updatedSpoken": "बदल दिया।"
   },
   "recordings": {
     "title": "काल्पनिक डेमो की आवाज़ रिकॉर्ड करें",

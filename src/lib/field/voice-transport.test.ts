@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { listen, type ListenHandle } from "./voice";
+import { listen, resetSttConfigCache, type ListenHandle } from "./voice";
 let started = 0;
 let stops = 0;
 let recorded = 0;
@@ -46,6 +46,7 @@ class Recorder {
   }
 }
 beforeEach(() => {
+  resetSttConfigCache();
   started = 0;
   stops = 0;
   recorded = 0;
@@ -86,8 +87,9 @@ it("uses real browser recognition without opening MediaRecorder when no server k
   await vi.waitFor(() => expect(started).toBe(1));
   expect(recorded).toBe(0);
 });
-it("switches to browser recognition after Sarvam fails rather than returning a prepared transcript", async () => {
+it("reports a configured speech-service failure instead of silently switching to browser recognition", async () => {
   const onText = vi.fn();
+  const onError = vi.fn();
   vi.stubGlobal(
     "fetch",
     vi
@@ -102,10 +104,12 @@ it("switches to browser recognition after Sarvam fails rather than returning a p
         json: async () => ({ error: "quota" }),
       }),
   );
-  handle = listen("mr", onText, vi.fn(), vi.fn());
+  handle = listen("mr", onText, vi.fn(), onError);
   await vi.waitFor(() => expect(recorded).toBe(1));
   handle();
-  await vi.waitFor(() => expect(started).toBe(1));
+  await vi.waitFor(() => expect(onError).toHaveBeenCalledWith("network"));
+  // What she said is not silently re-listened for by another engine.
+  expect(started).toBe(0);
   expect(onText).not.toHaveBeenCalled();
   expect(stops).toBe(1);
 });

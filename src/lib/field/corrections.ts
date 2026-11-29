@@ -1,8 +1,24 @@
-import { extractReadings, PLAUSIBLE, answerForField } from "./voice";
+import {
+  extractReadings,
+  PLAUSIBLE,
+  answerForField,
+  normalizeNumbers,
+} from "./voice";
 import type { Draft, Field, VisitInput } from "./types";
 const fields: Field[] = ["gestation", "systolic", "diastolic", "hb"];
 /** Explicitly named fields only. A bare "four" needs a selected field, never a guess. */
-export function spokenCorrection(text: string, context?: Field) {
+export function spokenCorrection(raw: string, context?: Field) {
+  // "month from 3 to 4" / "ತಿಂಗಳು 3 ರಿಂದ 4" / "3 से 4": keep only the new value.
+  // Only with an explicit "from" word, so a BP pair like "120 to 80" is never cut.
+  const text = normalizeNumbers(raw)
+    .replace(
+      /\bfrom\s+\d+(?:\.\d+)?(?:\s*(?:by|upon|over|\/)\s*\d+)?\s+to\s+/gu,
+      "",
+    )
+    .replace(
+      /\d+(?:\.\d+)?\s*(?:ರಿಂದ|ಇಂದ|से|पासून|वरून|இலிருந்து|இருந்து)\s+/gu,
+      "",
+    );
   const parsed = extractReadings(text);
   if (context) {
     const contextual = answerForField(text, context);

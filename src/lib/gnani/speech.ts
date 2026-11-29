@@ -118,7 +118,7 @@ export async function timbreSynthesize(text: string, locale: Locale) {
   const response = await fetch("https://api.vachana.ai/api/v1/tts/inference", {
     method: "POST",
     headers: { "X-API-Key-ID": apiKey, "Content-Type": "application/json" },
-    signal: AbortSignal.timeout(12000),
+    signal: AbortSignal.timeout(25000),
     redirect: "error",
     body: JSON.stringify({
       text,

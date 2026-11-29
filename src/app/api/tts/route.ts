@@ -12,6 +12,9 @@ const LANG_CODE_MAP: Record<string, string> = {
   en: "en-IN",
 };
 
+// A full Kannada read-back takes Timbre 7–11 s; allow for it on Vercel.
+export const maxDuration = 30;
+
 export async function POST(req: NextRequest) {
   const limited = await rateLimited(req, "sarvam");
   if (limited) return limited;
