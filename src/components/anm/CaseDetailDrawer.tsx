@@ -408,6 +408,12 @@ export function CaseDetailDrawer({
               </button>
             )}
 
+            {alert.status === "closed" && (
+              <p className="flex-1 h-12 flex items-center justify-center text-sm font-bold text-gray-500">
+                Case closed. No further action.
+              </p>
+            )}
+            {(alert.status === "new" || alert.status === "acknowledged") && (
             <button
               disabled={busy}
               onClick={() => onRefer(alert.id)}
@@ -416,14 +422,17 @@ export function CaseDetailDrawer({
               <ArrowRight className="w-4 h-4" />
               <span>Mark Referred to MO</span>
             </button>
+            )}
 
-            <button
-              disabled={busy}
-              onClick={() => onCloseCase(alert.id)}
-              className="px-4 h-12 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-xl text-xs font-bold"
-            >
-              Close
-            </button>
+            {alert.status !== "closed" && (
+              <button
+                disabled={busy}
+                onClick={() => onCloseCase(alert.id)}
+                className="px-4 h-12 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-xl text-xs font-bold"
+              >
+                Close case
+              </button>
+            )}
           </div>
 
           <div className="flex items-center justify-center gap-1 text-[11px] text-gray-400 font-medium">

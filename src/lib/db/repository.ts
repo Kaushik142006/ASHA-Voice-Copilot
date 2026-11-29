@@ -321,7 +321,13 @@ export class SupabaseRepository implements Repository {
       p_action: action,
       p_actor_id: actor,
     });
-    if (error) throw new RepositoryError("Database could not update alert");
+    if (error) {
+      if (/closed alerts cannot be reopened/i.test(error.message))
+        throw new RepositoryError("This case is already closed.", 409);
+      if (/scope|role required/i.test(error.message))
+        throw new RepositoryError("You are not allowed to act on this case.", 403);
+      throw new RepositoryError("Database could not update alert");
+    }
     return AlertSchema.parse(data);
   }
   async saveSettings(input: Settings): Promise<Settings> {
