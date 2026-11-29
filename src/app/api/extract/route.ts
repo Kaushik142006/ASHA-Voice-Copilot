@@ -7,7 +7,7 @@ import {
 } from "@/lib/llm";
 
 export async function POST(req: NextRequest) {
-  const limited = await rateLimited(req, "sarvam");
+  const limited = await rateLimited(req, "extract");
   if (limited) return limited;
   try {
     const body = await req.json();

@@ -330,7 +330,9 @@
     "noChange": "Nothing changed. That reading already has this value.",
     "sttFailed": "Gnani speech did not respond. Tap the mic and say it again.",
     "micBlocked": "Microphone permission is blocked. Allow mic access in the browser and try again.",
-    "updatedSpoken": "Updated."
+    "updatedSpoken": "Updated.",
+    "rateLimited": "Too many speech requests in a minute. Wait a few seconds, then tap the mic again.",
+    "signedOut": "Your sign-in has expired. Sign in again to use speech."
   },
   "recordings": {
     "title": "Record fictional demo speech",

@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sessionFrom } from "./session";
 
-// Limits the routes that spend Sarvam credits. In-memory per server instance: exact in
+// Limits the routes that spend speech and LLM credits, one bucket per route (a guided
+// visit turn calls speech-to-text, extraction and read-back, so a shared bucket ran out). In-memory per server instance: exact in
 // Docker/`next start`; on serverless each warm instance counts separately, so the real
 // ceiling is (limit × instances). Good enough to stop a leaked demo link draining credits.
 const WINDOW_MS = 60_000;
-export const LIMIT_PER_MINUTE = Number(process.env.RATE_LIMIT_PER_MINUTE || 30);
+export const LIMIT_PER_MINUTE = Number(process.env.RATE_LIMIT_PER_MINUTE || 60);
 
 const g = globalThis as typeof globalThis & {
   __ashaRate?: Map<string, number[]>;

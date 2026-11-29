@@ -12,7 +12,7 @@ export async function GET() {
   });
 }
 export async function POST(req: NextRequest) {
-  const limited = await rateLimited(req, "sarvam");
+  const limited = await rateLimited(req, "stt");
   if (limited) return limited;
   try {
     const contentType = req.headers.get("content-type") || "";

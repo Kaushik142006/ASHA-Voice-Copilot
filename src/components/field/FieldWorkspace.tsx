@@ -409,6 +409,10 @@ export default function FieldWorkspace() {
       setError("unclearAudio");
     } else if (reason === "network") {
       setError("sttFailed");
+    } else if (reason === "limited") {
+      setError("rateLimited");
+    } else if (reason === "signedOut") {
+      setError("signedOut");
     } else {
       setError("micUnavailable");
     }
@@ -999,7 +1003,11 @@ export default function FieldWorkspace() {
                 ? "micBlocked"
                 : reason === "network"
                   ? "sttFailed"
-                  : "couldNotUnderstand",
+                  : reason === "limited"
+                    ? "rateLimited"
+                    : reason === "signedOut"
+                      ? "signedOut"
+                      : "couldNotUnderstand",
             ),
           });
         },

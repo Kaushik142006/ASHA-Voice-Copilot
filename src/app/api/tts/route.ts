@@ -16,7 +16,7 @@ const LANG_CODE_MAP: Record<string, string> = {
 export const maxDuration = 30;
 
 export async function POST(req: NextRequest) {
-  const limited = await rateLimited(req, "sarvam");
+  const limited = await rateLimited(req, "tts");
   if (limited) return limited;
   try {
     const provider = (process.env.TTS_PROVIDER || "timbre").toLowerCase();

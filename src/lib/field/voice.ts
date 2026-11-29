@@ -389,7 +389,12 @@ export function stopPlayback() {
 }
 
 export type ListenErrorReason =
-  "permission" | "empty" | "network" | "unsupported";
+  | "permission"
+  | "empty"
+  | "network"
+  | "unsupported"
+  | "limited"
+  | "signedOut";
 
 function listenServer(
   locale: Locale,
@@ -525,6 +530,11 @@ function listenServer(
               status: res.status,
               latencyMs: Math.round(performance.now() - sttStart),
             });
+            if (res.status === 429 || res.status === 401) {
+              onEnd();
+              onError(res.status === 429 ? "limited" : "signedOut");
+              return;
+            }
             if (!res.ok) {
               const errData = await res.json().catch(() => ({}));
               throw new Error(errData.error || `STT failed (${res.status})`);
@@ -859,9 +869,13 @@ export function speak(
           });
         if (!res.ok) {
           reason =
-            data.reason === "not_configured"
-              ? "not_configured"
-              : "provider_failed";
+            res.status === 429
+              ? "rate_limited"
+              : res.status === 401
+                ? "signed_out"
+                : data.reason === "not_configured"
+                  ? "not_configured"
+                  : "provider_failed";
           throw new Error("Read-back unavailable");
         }
         if (!data.audioBase64) throw new Error("Missing audio");

@@ -131,3 +131,28 @@ it("does not start a microphone after the worker cancels a pending configuration
   expect(started).toBe(0);
   expect(recorded).toBe(0);
 });
+it("reports a rate limit as such, not as a speech-service failure", async () => {
+  const onError = vi.fn();
+  vi.stubGlobal(
+    "fetch",
+    vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ configured: true }),
+      })
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 429,
+        clone() {
+          return this;
+        },
+        json: async () => ({ error: "Too many requests" }),
+      }),
+  );
+  handle = listen("hi", vi.fn(), vi.fn(), onError);
+  await vi.waitFor(() => expect(recorded).toBe(1));
+  handle();
+  await vi.waitFor(() => expect(onError).toHaveBeenCalledWith("limited"));
+  expect(started).toBe(0);
+});
