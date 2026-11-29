@@ -5,6 +5,8 @@ import { BhashiniSttAdapter } from "@/lib/stt/bhashini";
 import { rateLimited } from "@/lib/auth/rateLimit";
 import { MockSttAdapter, SarvamSttAdapter } from "@/lib/stt";
 
+// Speech and extraction calls can take several seconds; allow for them on Vercel.
+export const maxDuration = 30;
 export const dynamic = "force-dynamic";
 export async function GET() {
   return NextResponse.json(speechConfiguration(), {

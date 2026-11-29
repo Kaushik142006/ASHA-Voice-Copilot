@@ -164,7 +164,8 @@ assert.equal(alert.status, "acknowledged");
 assert.ok(alert.acknowledged_at);
 // Credit-spending routes are rate limited per user.
 let limited = 0;
-for (let i = 0; i < 35; i++) {
+// One more than the per-route limit (60 a minute by default) must be refused.
+for (let i = 0; i < 65; i++) {
   const r = await request("/api/query", { question: "Open alerts" });
   if (r.response.status === 429) limited++;
 }

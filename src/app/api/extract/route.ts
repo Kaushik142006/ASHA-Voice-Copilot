@@ -6,6 +6,8 @@ import {
   SarvamExtractAdapter,
 } from "@/lib/llm";
 
+// Speech and extraction calls can take several seconds; allow for them on Vercel.
+export const maxDuration = 30;
 export async function POST(req: NextRequest) {
   const limited = await rateLimited(req, "extract");
   if (limited) return limited;
