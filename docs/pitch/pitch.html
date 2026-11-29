@@ -1,27 +1,303 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><title>ASHA Voice Copilot - pitch</title>
-<style>@page{size:A4;margin:13mm}body{font-family:Arial,sans-serif;font-size:10pt;line-height:1.3;color:#183536}h1{font-size:24pt;color:#0f6668;margin:0}h2{font-size:12pt;color:#0f6668;margin:10pt 0 3pt}p{margin:3pt 0}ul{padding-left:16pt;margin:3pt 0}li{margin:3pt 0}.small{font-size:8pt;color:#52666a}</style>
+<html lang="en"><head><meta charset="utf-8"><title>ASHA Voice Copilot – pitch</title>
+<style>
+@page{size:A4 landscape;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+:root{--teal:#0f6668;--ink:#183536;--mut:#52666a;--tint:#e8f2f2;--line:#cfe0e0;--amber:#9a4a00;--amberbg:#fff3e3;--red:#a8321f}
+body{font-family:Arial,sans-serif;font-size:16pt;line-height:1.35;color:var(--ink);background:#dfe7e7;-webkit-print-color-adjust:exact;print-color-adjust:exact;counter-reset:pg}
+.slide{width:297mm;height:210mm;padding:14mm 18mm 18mm;background:#fff;margin:0 auto 6mm;position:relative;overflow:hidden;break-after:page;page-break-after:always;display:flex;flex-direction:column;counter-increment:pg}
+.slide:last-child{break-after:auto;page-break-after:auto}
+@media print{body{background:#fff}.slide{margin:0}}
+h1{font-size:54pt;color:#fff;margin:0 0 4mm;line-height:1.02}
+h2{font-size:28pt;color:var(--teal);margin:0 0 6mm;line-height:1.12}
+h3{font-size:15pt;color:var(--teal);margin:0 0 2.5mm}
+p{margin:0 0 3mm}
+ul{padding-left:19pt;margin:0}
+li{margin:0 0 3.5mm}
+b{color:var(--teal)}
+.small{font-size:10pt;color:var(--mut)}
+.foot{position:absolute;left:18mm;right:18mm;bottom:7mm;font-size:8.5pt;color:var(--mut);display:flex;justify-content:space-between}
+.foot i{font-style:normal;font-weight:bold;color:var(--teal);min-width:6mm;text-align:right}
+.foot i::after{content:counter(pg)}
+h2,.callout,.lead{text-wrap:balance}
+td,th{font-variant-numeric:tabular-nums}
+.lead{font-size:20pt;font-weight:bold;line-height:1.25;margin:0 0 5mm}
+.cols{display:flex;gap:12mm;flex:1;min-height:0}
+.s2 .cols{flex:none}
+.cols>div{flex:1;min-width:0}
+.tag{display:inline-block;background:var(--amberbg);color:var(--amber);border:1pt solid #e3a15a;font-size:11pt;font-weight:bold;padding:1mm 3.5mm;border-radius:2mm}
+.flow{display:flex;align-items:stretch}
+.step{flex:1;background:var(--tint);border:1pt solid #9cc4c5;border-radius:2mm;padding:6mm 3mm;text-align:center;display:flex;flex-direction:column;justify-content:center;font-size:12pt}
+.step b{display:block;font-size:14pt;margin-bottom:1mm}
+.step small{font-size:10pt;color:var(--mut)}
+.step.rule{background:var(--teal);border-color:var(--teal);color:#fff}.step.rule b,.step.rule small{color:#fff}
+.arrow{width:7mm;flex:none;align-self:center;text-align:center;color:var(--teal);font-size:20pt;font-weight:bold}
+.hero{background:var(--teal);color:#fff}
+.hero .flow .step{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.45);color:#fff}
+.hero .flow .step b,.hero .flow .step small{color:#fff}
+.hero .flow .step.rule{background:#fff;border-color:#fff}.hero .flow .step.rule b,.hero .flow .step.rule small{color:var(--teal)}
+.hero .arrow{color:#fff}
+.hero .foot{color:#cfe6e6}
+table{border-collapse:collapse;width:100%;font-size:11pt}
+th,td{padding:3.2mm 3mm;border-bottom:1pt solid var(--line);text-align:left;vertical-align:middle}
+th{background:var(--teal);color:#fff;font-size:10pt;font-weight:bold}
+td.w{background:var(--tint)}
+.charts{display:flex;gap:8mm}
+.charts figure{margin:0;flex:1;min-width:0;display:flex;flex-direction:column}
+.charts img{width:100%;height:70mm;object-fit:contain;object-position:center;border:1pt solid var(--line);background:#fff}
+.charts figcaption{font-size:10pt;color:var(--mut);margin-top:1.5mm}
+.big{font-size:60pt;font-weight:bold;color:var(--teal);line-height:1}
+.bigr{font-size:54pt;font-weight:bold;color:var(--red);line-height:1}
+.blk{border-top:3pt solid var(--teal);padding-top:3mm}
+.blk h3{font-size:17pt}
+.nw td,.nw th{white-space:nowrap;padding:2.4mm 2mm}
+.callout{background:var(--teal);color:#fff;padding:6mm 8mm;border-radius:2mm;font-size:20pt;font-weight:bold;line-height:1.25;margin-top:auto}
+.scale{display:flex;height:22mm;border-radius:2mm;overflow:hidden;color:#fff;font-weight:bold;font-size:20pt}
+.scale span{display:flex;align-items:center;justify-content:center}
+.layer{border-radius:2mm;padding:6mm 7mm;margin-bottom:3mm;font-size:15pt}
+.layer b{display:block;font-size:19pt;margin-bottom:1mm}
+</style>
 </head><body>
+
+<!-- 1. Title -->
+<section class="slide hero" style="justify-content:space-between;padding-top:30mm">
+<div>
 <h1>ASHA Voice Copilot</h1>
-<p><b>Speak the visit. Confirm the readings. Help the ANM act sooner.</b></p>
-<p class="small">Working prototype · Fictional data only · Flags only. Does not diagnose.</p>
+<p style="font-size:24pt;font-weight:bold;line-height:1.25;max-width:215mm">Speak the visit. Confirm the readings. Help the ANM act sooner.</p>
+<p style="font-size:13pt;color:#cfe6e6">Working prototype · Fictional data only · Flags only. Does not diagnose.</p>
+</div>
+<div class="flow" style="margin-bottom:6mm">
+<div class="step"><b>Speak</b><small>hi · mr · kn · ta · en</small></div><div class="arrow">›</div>
+<div class="step"><b>Transcribe + extract</b><small>numbers and symptoms</small></div><div class="arrow">›</div>
+<div class="step"><b>Read back</b><small>she confirms</small></div><div class="arrow">›</div>
+<div class="step rule"><b>Rules flag it</b><small>Normal · Refer · Urgent</small></div><div class="arrow">›</div>
+<div class="step"><b>ANM alerted</b><small>dashboard + Telegram</small></div>
+</div>
+<div class="foot"><span>Hackathon pitch</span><span>Updated 29 Nov 2026 · github.com/Kaushik142006/ASHA-Voice-Copilot</span></div>
+</section>
+
+<!-- 2. Problem and solution -->
+<section class="slide s2">
 <h2>Problem and solution</h2>
-<p>ASHA workers often document pregnancy visits with busy hands, regional speech and unreliable connectivity. Entries made later can delay a supervisor's review of concerning readings. Voice Copilot captures the visit during the conversation, reads numbers back for explicit confirmation, and flags confirmed readings through deterministic rules.</p>
+<div class="cols">
+<div class="blk">
+<h3>The problem</h3>
+<p class="lead">Concerning readings reach a supervisor late.</p>
+<p style="font-size:18pt">ASHA workers document pregnancy visits with busy hands, regional speech and unreliable connectivity. Entries made later delay the supervisor’s review.</p>
+</div>
+<div class="blk">
+<h3>Our solution</h3>
+<p class="lead">Capture the visit as it happens, then check it.</p>
+<p style="font-size:18pt">Voice Copilot captures the visit during the conversation, reads numbers back for explicit confirmation, and flags confirmed readings through deterministic rules.</p>
+<p style="font-size:18pt"><b>Rules, not AI, decide the flag.</b></p>
+</div>
+</div>
+<div class="flow" style="margin-top:auto;margin-bottom:3mm">
+<div class="step"><b>ASHA speaks</b><small>hi · mr · kn · ta · en</small></div><div class="arrow">›</div>
+<div class="step"><b>Speech-to-text + extraction</b><small>Gnani Prisma · Sarvam</small></div><div class="arrow">›</div>
+<div class="step"><b>Read-back</b><small>she confirms every number</small></div><div class="arrow">›</div>
+<div class="step rule"><b>Deterministic rules</b><small>Normal · Refer · Urgent</small></div><div class="arrow">›</div>
+<div class="step"><b>ANM dashboard</b><small>real time + Telegram</small></div>
+</div>
+<p class="small" style="margin:0 0 4mm">Speech providers switch by config (STT_PROVIDER / TTS_PROVIDER). Runs with no keys: <code>docker compose up --build</code>.</p>
+<div class="foot"><span>ASHA Voice Copilot</span><span>Fictional data only · Flags only. Does not diagnose.</span><i></i></div>
+</section>
+
+<!-- 3. Who it is for -->
+<section class="slide">
 <h2>Who it is for and potential reach</h2>
-<p>Primary users are village ASHA workers speaking Marathi, Hindi, Kannada or Tamil, often mixing English measurement terms. Pregnant women and supervising ANMs benefit from earlier, clearer records. Our proposed first pilot targets <b>50 ASHAs and their supervisors at one PHC over eight weeks</b>; partner agreement and recruitment are still pending.</p>
+<div class="cols" style="flex:none;gap:8mm">
+<div class="blk"><h3>ASHA worker</h3><p style="font-size:19pt">Village health worker speaking Marathi, Hindi, Kannada or Tamil, often mixing English measurement terms. <b>Primary user.</b></p></div>
+<div class="blk"><h3>Supervising ANM</h3><p style="font-size:19pt">Gets earlier, clearer records and alerts on concerning readings.</p></div>
+<div class="blk"><h3>Pregnant woman</h3><p style="font-size:19pt">Benefits when concerning readings are reviewed sooner.</p></div>
+</div>
+<div style="margin-top:auto;margin-bottom:6mm;background:var(--tint);border-left:4pt solid var(--teal);border-radius:2mm;padding:6mm 8mm">
+<h3>Proposed first pilot</h3>
+<div style="display:flex;align-items:flex-end;gap:12mm">
+<div><div class="big" style="font-size:72pt">50</div><p class="small" style="font-size:13pt;margin:0">ASHAs and their supervisors</p></div>
+<div><div class="big" style="font-size:72pt">1</div><p class="small" style="font-size:13pt;margin:0">PHC</p></div>
+<div><div class="big" style="font-size:72pt">8</div><p class="small" style="font-size:13pt;margin:0">weeks</p></div>
+<p style="font-size:13pt;margin:0 0 2mm auto;max-width:80mm" class="small">Partner agreement and recruitment are still pending.</p>
+</div></div>
+<div class="foot"><span>ASHA Voice Copilot</span><span>Fictional data only · Flags only. Does not diagnose.</span><i></i></div>
+</section>
+
+<!-- 4. What it does today -->
+<section class="slide">
 <h2>What the prototype does today</h2>
-<ul>
-<li>Voice capture, correction and spoken read-back; missing or conflicting readings are asked again. An uncertain danger symptom that could raise the flag must be clarified before confirmation.</li>
-<li>Confirmed visits run local rules, enter the ANM dashboard and can send a Telegram alert when configured. Offline confirmed entries queue on the phone and sync without duplicate visits.</li>
-<li>Dashboard measures recorded-visit-to-acknowledgement time, urgent acknowledgement within ten minutes and unique women visited. Reports export CSV or printable PDF from stored records.</li>
-<li>A rule matrix links implemented thresholds to source sections and executable tests, explicitly showing source gaps and pending clinician review. A local recorder lets the team create fictional speech samples with publication permission.</li>
-</ul>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8mm 12mm;flex:1;align-content:space-evenly;margin-bottom:6mm">
+<div class="blk"><h3>Capture</h3><p style="font-size:17pt">Voice capture, correction and spoken read-back. Missing or conflicting readings are asked again. An uncertain danger symptom that could raise the flag must be clarified before confirmation.</p></div>
+<div class="blk"><h3>Act</h3><p style="font-size:17pt">Confirmed visits run local rules, enter the ANM dashboard and can send a Telegram alert. Offline confirmed entries queue on the phone and sync without duplicate visits.</p></div>
+<div class="blk"><h3>Measure</h3><p style="font-size:17pt">Dashboard shows visit-to-acknowledgement time, urgent acknowledgement within ten minutes and unique women visited. Reports export CSV or printable PDF.</p></div>
+<div class="blk"><h3>Trace</h3><p style="font-size:17pt">A rule matrix links each threshold to its source section and executable tests, showing gaps and pending clinician review. 314 automated tests pass.</p></div>
+</div>
+<div class="foot"><span>ASHA Voice Copilot</span><span>Fictional data only · Flags only. Does not diagnose.</span><i></i></div>
+</section>
+
+<!-- 5. Dependencies -->
+<section class="slide">
 <h2>Dependencies, cost and failure plan</h2>
-<p><b>Gnani:</b> Prisma transcription and Timbre spoken read-back when a server key is set. <b>Sarvam Conversations:</b> field extraction and translated enquiries. Calls consume provider credits; cost depends on usage and current rates. <b>Bhashini:</b> optional ASR adapter implemented; approved credentials and live verification are pending. If cloud speech fails, use browser speech or typing. Browser recognition itself may require connectivity.</p>
-<p><b>Supabase</b> provides optional durable storage and realtime updates; <b>Vercel</b> hosts the app; <b>Telegram</b> is an optional notification channel. Free tiers have limits. Track cost per confirmed visit during the pilot. The keyless Docker demo uses temporary server memory; hosted persistence requires Supabase. No fallback turns a provider failure into invented readings.</p>
+<table style="font-size:14pt">
+<tr><th style="width:40mm">Provider</th><th>Role</th><th>Status and limits</th></tr>
+<tr><td><b>Gnani</b></td><td>Prisma transcription; Timbre spoken read-back</td><td>Production choice. Server key; calls consume credits. Price not public.</td></tr>
+<tr><td><b>Sarvam</b></td><td>Field extraction and translated enquiries; Saaras/Bulbul as alternates</td><td>Pay-as-you-go: Saaras ₹0.49/min, Bulbul ₹3 per 1,000 chars.</td></tr>
+<tr><td><b>Bhashini</b></td><td>Optional speech-to-text adapter</td><td>Implemented; approved credentials and live verification pending.</td></tr>
+<tr><td><b>Supabase</b></td><td>Optional durable storage and realtime updates</td><td>Free tier limits. Keyless demo uses temporary server memory.</td></tr>
+<tr><td><b>Vercel · Telegram</b></td><td>App hosting · optional notification channel</td><td>Free tiers have limits.</td></tr>
+</table>
+<div style="display:flex;gap:10mm;margin-top:auto;margin-bottom:6mm">
+<div class="blk" style="flex:1"><h3>If cloud speech fails</h3><p style="font-size:15pt">Fall back to browser speech or typing. No fallback turns a provider failure into invented readings.</p></div>
+<div class="blk" style="flex:1"><h3>Cost control</h3><p style="font-size:15pt">Known speech cost about ₹0.52 per visit (Saaras + Bulbul). Track cost per confirmed visit during the pilot.</p></div>
+</div>
+<div class="foot"><span>ASHA Voice Copilot</span><span>Fictional data only · Flags only. Does not diagnose.</span><i></i></div>
+</section>
+
+<!-- 6. How we test -->
+<section class="slide">
+<h2>How we test: a safety-first speech benchmark</h2>
+<div class="flow">
+<div class="step"><b>Script</b><small>160 fictional visits</small></div><div class="arrow">›</div>
+<div class="step"><b>TTS</b><small>Timbre → 16 kHz</small></div><div class="arrow">›</div>
+<div class="step"><b>STT</b><small>Prisma · Saaras</small></div><div class="arrow">›</div>
+<div class="step"><b>Same extractor</b><small>deterministic, for all</small></div><div class="arrow">›</div>
+<div class="step rule"><b>Same risk rules</b><small>the app’s own</small></div><div class="arrow">›</div>
+<div class="step"><b>Score</b><small>gate + scorecard</small></div>
+</div>
+<p class="small" style="font-size:12pt;margin-top:3mm">Only the speech-to-text engine changes between runs. 95% CIs from 10,000 paired bootstrap resamples.</p>
+<div class="cols" style="margin-top:auto;margin-bottom:8mm;flex:none">
+<div class="blk" style="flex:.8"><h3>Test set</h3><div class="big" style="font-size:54pt">160</div><p style="font-size:13pt;margin:0">fictional visit scripts: 40 each in Hindi, Marathi, Kannada, Tamil. BP pairs, Hb decimals, negations, self-corrections, code-mixing.</p></div>
+<div class="blk">
+<h3>Metrics that matter clinically</h3>
+<ul style="font-size:20pt;font-weight:bold;color:var(--teal)">
+<li>Danger-sign recall</li>
+<li>Urgent-flag recall</li>
+<li>Field exact match</li>
+</ul>
+<p class="small" style="font-size:13pt">Word error rate (WER) is secondary.</p>
+</div>
+<div class="blk" style="flex:1.25">
+<h3>Safety gate, then weighted scorecard</h3>
+<p style="font-size:13pt">Gate: danger-sign recall ≥95% overall, no language below 90%, no missed critical negation.</p>
+<div class="scale"><span style="width:40%;background:#0f6668">40</span><span style="width:25%;background:#2f8284">25</span><span style="width:15%;background:#5ea5a7">15</span><span style="width:10%;background:#85bcbd;color:#183536">10</span><span style="width:10%;background:#b3d6d6;color:#183536">10</span></div>
+<p class="small" style="font-size:12pt;margin:2mm 0 0">Safety 40 · Fields 25 · Latency 15 · Cost 10 · Coverage 10</p>
+</div>
+</div>
+<div class="foot"><span>ASHA Voice Copilot · Benchmark</span><span>Synthetic, not field evidence</span><i></i></div>
+</section>
+
+<!-- 7. Results -->
+<section class="slide" style="padding-top:12mm">
+<h2 style="font-size:23pt;margin-bottom:2mm">On synthetic audio, Saaras led Prisma on accuracy. Kannada was comparable. Both are fast: p95 under 1 s.</h2>
+<p style="margin-bottom:3mm"><span class="tag">Synthetic, not field evidence</span> <span class="small">&nbsp;160 fictional visits, 40 per language · 16 kHz · same extractor · same risk rules</span></p>
+<div class="charts">
+<figure><img src="../../evaluation/pitch/wer_by_language.png" alt="Word error rate by language for each speech-to-text engine"><figcaption>WER by language, lower is better. Kannada: paired gap’s CI spans zero (comparable).</figcaption></figure>
+<figure><img src="../../evaluation/pitch/danger_sign_recall.png" alt="Danger-sign recall for each speech-to-text engine"><figcaption>Danger-sign recall, higher is better</figcaption></figure>
+</div>
+<table class="nw" style="margin-top:3mm;font-size:11.5pt">
+<tr><th>STT</th><th>WER (95% CI)</th><th>CER</th><th>Field exact</th><th>Danger recall / prec.</th><th>Urgent recall / false alarm</th><th>p50 / p95</th><th>Failures</th></tr>
+<tr><td><b>Gnani Prisma</b></td><td>0.583 (0.546–0.621)</td><td>0.510</td><td>56.9%</td><td>47.9% / 95.8%</td><td>32.3% / 20.0%</td><td>598 / 859 ms</td><td>0/160</td></tr>
+<tr><td class="w"><b>Sarvam Saaras v4</b></td><td class="w"><b>0.412 (0.374–0.450)</b></td><td class="w"><b>0.333</b></td><td class="w"><b>62.0%</b></td><td class="w"><b>70.8% / 100%</b></td><td class="w"><b>50.0% / 17.9%</b></td><td class="w">440 / 909 ms</td><td class="w">0/160</td></tr>
+</table>
+<p style="font-size:12pt;margin:3mm 0 0"><b style="color:var(--red)">Every pairing failed the safety gate.</b> Paired WER gap favours Saaras (0.171, CI 0.146–0.196). An early Prisma failure was a harness bug (24 kHz streaming WAV); after normalizing, 160/160. No winner is claimed for real use.</p>
+<div class="foot"><span>ASHA Voice Copilot · Benchmark</span><span>Synthetic, not field evidence · Not clinical validation</span><i></i></div>
+</section>
+
+<!-- 8. More results -->
+<section class="slide">
+<h2>Speed and cost</h2>
+<div class="charts" style="flex-wrap:wrap;gap:6mm 8mm">
+<figure style="flex:0 0 calc(50% - 4mm)"><img style="height:92mm" src="../../evaluation/pitch/latency_p50_p95.png" alt="Speech-to-text latency p50 and p95"><figcaption>Speech-to-text latency p50 / p95</figcaption></figure>
+<figure style="flex:0 0 calc(50% - 4mm)"><img style="height:92mm" src="../../evaluation/pitch/cost_per_visit.png" alt="Known cost per visit"><figcaption>Known cost per visit. Gnani price not public.</figcaption></figure>
+</div>
+<div class="callout" style="font-size:17pt;margin-top:6mm;margin-bottom:6mm">Fast enough for a live visit (p95 under 1 s) and cheap enough for scale (about ₹0.52 per visit where prices are known).</div>
+<div class="foot"><span>ASHA Voice Copilot · Benchmark</span><span>Synthetic, not field evidence</span><i></i></div>
+</section>
+
+<!-- 9. Why this proves our design -->
+<section class="slide">
+<h2>Why this proves our design</h2>
+<div class="cols">
+<div style="flex:1.15">
+<p class="lead" style="font-size:18pt">No speech engine passed the safety gate alone, so the app never trusts raw speech.</p>
+<div class="layer" style="background:#fbe9e5;border-left:4pt solid var(--red)"><b style="color:var(--red)">Speech engine output: not trusted</b>Used only as a draft of the visit.</div>
+<div class="layer" style="background:var(--tint);border-left:4pt solid var(--teal)"><b>ASHA confirms every number</b>Read-back aloud, correct, confirm.</div>
+<div class="layer" style="background:var(--teal);color:#fff"><b style="color:#fff">Deterministic rules flag the visit</b>Risk comes only from rules, never from AI.</div>
+</div>
+<div style="flex:.85">
+<div class="blk" style="margin-bottom:6mm">
+<p class="small" style="font-size:11pt;margin-bottom:1mm">Best engine in this test (Saaras) still missed</p>
+<div style="display:flex;gap:14mm"><div><div class="bigr" style="font-size:44pt">29.2%</div><p class="small" style="font-size:11pt">of danger signs</p></div><div><div class="bigr" style="font-size:44pt">50.0%</div><p class="small" style="font-size:11pt">of urgent visits</p></div></div>
+<p class="small" style="font-size:9pt">Before read-back confirmation. From recall 70.8% and 50.0%. Synthetic audio.</p>
+</div>
+<ul style="font-size:15pt">
+<li>Providers are <b>swappable per language</b> by config: best engine per language as evidence comes in.</li>
+<li>Gnani is the <b>current production choice</b> (Kannada voice, Timbre read-back), switchable on evidence.</li>
+</ul>
+</div>
+</div>
+<div class="callout" style="margin-top:5mm;margin-bottom:6mm;font-size:17pt">The weak result is the core argument: confirm by read-back, decide by rules.</div>
+<div class="foot"><span>ASHA Voice Copilot · Benchmark</span><span>Fictional data only · Flags only. Does not diagnose.</span><i></i></div>
+</section>
+
+<!-- 10. Limitations and next steps -->
+<section class="slide">
+<h2>Limitations and next steps</h2>
+<div class="cols">
+<div>
+<h3 style="color:var(--red)">What this test cannot show</h3>
+<ul style="font-size:17pt">
+<li>Synthetic TTS audio, not real field speech: no accents, noise, disfluency or real devices.</li>
+<li>Not clinical validation.</li>
+<li>Bulbul audio covered Hindi only (32 clips) before credits ran out. Bhashini was not run (no credentials).</li>
+<li>Gnani pricing is not public.</li>
+</ul>
+</div>
+<div style="background:var(--tint);border-left:4pt solid var(--teal);padding:7mm 8mm;border-radius:2mm;align-self:flex-start">
+<h3>Next steps</h3>
+<ul style="font-size:17pt">
+<li>Real consented recordings: 2–3 speakers per language, with field noise.</li>
+<li>Run Bhashini.</li>
+<li>Listener ratings for read-back voices.</li>
+<li>Prisma keyword boosting for clinical terms and numbers.</li>
+<li>Choose a provider per language on real data.</li>
+</ul>
+</div>
+</div>
+<div class="callout" style="font-size:17pt;margin-bottom:6mm">Until real recordings exist, we claim no winner for field use and no clinical accuracy.</div>
+<div class="foot"><span>ASHA Voice Copilot · Benchmark</span><span>Synthetic, not field evidence</span><i></i></div>
+</section>
+
+<!-- 11. Launch plan -->
+<section class="slide">
 <h2>Launch plan and measures</h2>
-<p>Weeks 1–2: agree a PHC partner, obtain clinician sign-off, review local wording and record consenting speakers. Weeks 3–6: supervised use alongside existing records; measure field accuracy, total documentation time and acknowledgement delay. Weeks 7–8: audit discrepancies and workload with ASHAs and ANMs. Expand to one block only after agreed safety, usability and referral-response targets are met.</p>
-<h2>Honest limits and next steps</h2>
-<p>The app has <b>automated regression tests</b> and a verified keyless Docker core flow. These checks do not establish clinical efficacy or dialect accuracy. Human demo recordings, live Gnani/Bhashini testing, current-guideline/clinician approval and field evaluation remain pending. Demo identity selection is not production authentication. Medical-officer auto-escalation, production consent records, ABDM/FHIR and SMS/IVR remain future work.</p>
-<p class="small">Updated 29 Nov 2026 · github.com/Kaushik142006/ASHA-Voice-Copilot</p>
+<div style="display:flex;gap:1.5mm;margin-bottom:5mm;font-weight:bold;color:#fff;font-size:12pt;text-align:center">
+<div style="flex:2;background:#5ea5a7;padding:2.5mm;border-radius:2mm">W1–2 · Set up</div><div style="flex:4;background:var(--teal);padding:2.5mm;border-radius:2mm">W3–6 · Supervised use</div><div style="flex:2;background:#2f8284;padding:2.5mm;border-radius:2mm">W7–8 · Audit</div></div>
+<div style="display:flex;gap:6mm;margin-bottom:8mm">
+<div class="blk" style="flex:2"><h3>Weeks 1–2</h3><p style="font-size:14pt">Agree a PHC partner, obtain clinician sign-off, review local wording and record consenting speakers for the real benchmark.</p></div>
+<div class="blk" style="flex:4"><h3>Weeks 3–6</h3><p style="font-size:14pt">Supervised use alongside existing records. Measure field accuracy, total documentation time and acknowledgement delay.</p></div>
+<div class="blk" style="flex:2"><h3>Weeks 7–8</h3><p style="font-size:14pt">Audit discrepancies and workload with ASHAs and ANMs.</p></div>
+</div>
+<p class="small" style="font-size:12pt;margin:0 0 2mm">Measured in weeks 3–6</p>
+<div style="display:flex;gap:6mm;margin:0 0 6mm">
+<div style="flex:1;border:1.5pt solid var(--teal);border-radius:2mm;padding:5mm;text-align:center;font-size:17pt;font-weight:bold;color:var(--teal)">Field accuracy</div>
+<div style="flex:1;border:1.5pt solid var(--teal);border-radius:2mm;padding:5mm;text-align:center;font-size:17pt;font-weight:bold;color:var(--teal)">Total documentation time</div>
+<div style="flex:1;border:1.5pt solid var(--teal);border-radius:2mm;padding:5mm;text-align:center;font-size:17pt;font-weight:bold;color:var(--teal)">Acknowledgement delay</div></div>
+<div class="callout" style="margin-top:auto;margin-bottom:6mm;font-size:19pt;background:var(--tint);color:var(--ink);border-left:4pt solid var(--teal)">Expand to one block only after agreed safety, usability and referral-response targets are met.</div>
+<div class="foot"><span>ASHA Voice Copilot</span><span>Fictional data only · Flags only. Does not diagnose.</span><i></i></div>
+</section>
+
+<!-- 12. Close -->
+<section class="slide">
+<h2>Honest limits, and where we stand</h2>
+<div class="callout" style="margin-top:0;font-size:19pt">Benchmarked 2 STT engines × 4 languages × 160 visits; safety gate built in.</div>
+<div class="cols" style="flex:1;margin:8mm 0 4mm;align-items:flex-start">
+<div class="blk"><h3>Built</h3><p style="font-size:18pt">Working voice-to-alert flow, 314 automated tests, a keyless Docker demo and a reproducible speech benchmark.</p></div>
+<div class="blk"><h3>Not established</h3><p style="font-size:18pt">Clinical efficacy or accuracy on real speech. Real-speech recordings, Bhashini testing, clinician approval and field evaluation are pending.</p></div>
+<div class="blk"><h3>Future work</h3><p style="font-size:18pt">Production authentication, medical-officer auto-escalation, consent records, ABDM/FHIR, SMS/IVR.</p></div>
+</div>
+<p class="small" style="margin:0 0 6mm">Updated 29 Nov 2026 · github.com/Kaushik142006/ASHA-Voice-Copilot</p>
+<div class="foot"><span>ASHA Voice Copilot</span><span>Fictional data only · Flags only. Does not diagnose.</span><i></i></div>
+</section>
+
 </body></html>
