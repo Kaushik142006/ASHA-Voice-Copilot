@@ -41,7 +41,9 @@ export async function POST(req: NextRequest) {
         { error: "Read-back is too long; shorten it and retry" },
         { status: 400 },
       );
-    if (provider === "timbre" && gnaniConfigured())
+    // Gnani Timbre is the production read-back: used whenever its key is present,
+    // even if an older deployment still says TTS_PROVIDER=sarvam.
+    if (gnaniConfigured())
       return NextResponse.json(await timbreSynthesize(spoken, language));
     const apiKey = process.env.SARVAM_API_KEY || "";
     if (provider !== "sarvam" || !apiKey)
