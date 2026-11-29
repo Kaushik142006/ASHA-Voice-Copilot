@@ -5,6 +5,8 @@ import type { SttAdapter, SttResult } from "../adapters";
 export interface SttExecutionResult extends SttResult {
   provider: "mock" | "wispr" | "sarvam" | "whisper" | "bhashini" | "prisma";
   latencyMs: number;
+  /** Raw vendor body is exposed only for benchmark diagnostics and is scrubbed before saving. */
+  raw?: unknown;
   attempts?: Array<{ provider: string; error?: string; latencyMs: number }>;
 }
 
@@ -234,6 +236,7 @@ export class SarvamSttAdapter implements SttAdapter {
     const data = await res.json();
     return {
       transcript: data.transcript || "",
+      raw: data,
       language,
       confidence:
         typeof data.confidence === "number" ? data.confidence : undefined,

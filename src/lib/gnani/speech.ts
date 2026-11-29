@@ -68,17 +68,19 @@ export class PrismaSttAdapter implements SttAdapter {
     });
     if (!response.ok)
       throw new Error(`Prisma request failed (${response.status})`);
+    const responseBody: unknown = await response.json();
     const parsed = z
       .object({
         success: z.literal(true),
         transcript: z.string(),
         truncated: z.boolean().optional(),
       })
-      .safeParse(await response.json());
+      .safeParse(responseBody);
     if (!parsed.success || parsed.data.truncated)
       throw new Error("Incomplete Prisma transcript; repeat a shorter answer");
     return {
       transcript: parsed.data.transcript.trim(),
+      raw: responseBody,
       language,
       provider: "prisma",
       latencyMs: Date.now() - start,
