@@ -2,10 +2,18 @@
 
 import React, { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { HeartPulse, Smartphone, Stethoscope, Loader2 } from "lucide-react";
+import { Mic, Smartphone, Stethoscope, Loader2 } from "lucide-react";
 
 type Asha = { id: string; name: string; language: string; village: string };
 type Supervisor = { id: string; name: string; role: "anm" | "mo" | "admin" };
+const LANGUAGE_LABEL: Record<string, string> = {
+  en: "English",
+  hi: "हिन्दी",
+  mr: "मराठी",
+  kn: "ಕನ್ನಡ",
+  ta: "தமிழ்",
+};
+
 const ROLE_LABEL = {
   anm: "ANM",
   mo: "Medical officer",
@@ -63,7 +71,7 @@ function LoginInner() {
     children: React.ReactNode;
   }) => (
     <section
-      className={`bg-white rounded-3xl border p-6 shadow-sm ${
+      className={`polish-login-column bg-white rounded-3xl border p-6 shadow-sm ${
         wanted === side
           ? "border-teal-600 ring-2 ring-teal-600/20"
           : "border-gray-100"
@@ -72,6 +80,11 @@ function LoginInner() {
       <h2 className="flex items-center gap-2 text-lg font-black text-teal-950 mb-4">
         {icon} {title}
       </h2>
+      <p className="polish-role-hint">
+        {side === "asha"
+          ? "Record home visits in your language."
+          : "Review alerts and follow up on care."}
+      </p>
       <div className="space-y-2">{children}</div>
     </section>
   );
@@ -80,21 +93,36 @@ function LoginInner() {
     id,
     title,
     sub,
+    language,
   }: {
     side: "asha" | "anm";
     id: string;
     title: string;
     sub: string;
+    language?: string;
   }) => (
     <button
       onClick={() => signIn(side, id)}
       disabled={!!busy}
-      className="w-full text-left flex items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-gray-50 hover:bg-teal-50 px-4 py-3 disabled:opacity-60"
+      aria-busy={busy === id}
+      className={`polish-login-person ${busy === id ? "polish-selected" : ""} w-full text-left flex items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-gray-50 hover:bg-teal-50 px-4 py-3 disabled:opacity-60`}
     >
-      <span>
+      <span className="polish-login-avatar" aria-hidden="true">
+        {title
+          .split(" ")
+          .map((part) => part[0])
+          .slice(0, 2)
+          .join("")}
+      </span>
+      <span className="polish-login-person-copy">
         <span className="block font-bold text-gray-900">{title}</span>
         <span className="block text-xs text-gray-500">{sub}</span>
       </span>
+      {language && (
+        <span className="polish-language-badge" lang={language}>
+          {LANGUAGE_LABEL[language] ?? language}
+        </span>
+      )}
       {busy === id && (
         <Loader2 className="w-4 h-4 animate-spin text-teal-700" />
       )}
@@ -102,14 +130,19 @@ function LoginInner() {
   );
 
   return (
-    <main className="min-h-screen bg-[#F3F7F7] px-4 py-10">
+    <main className="polish-login min-h-screen bg-[#F3F7F7] px-4 py-10">
       <div className="max-w-4xl mx-auto space-y-6">
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 rounded-2xl bg-teal-800 text-white flex items-center justify-center">
-            <HeartPulse className="w-6 h-6" />
+            <Mic className="w-6 h-6" aria-hidden="true" />
           </div>
           <div>
-            <h1 className="text-2xl font-black text-teal-950">Sign in as…</h1>
+            <h1 className="text-2xl font-black text-teal-950">
+              ASHA Voice Copilot
+            </h1>
+            <p className="polish-login-purpose">
+              Speak the visit. Confirm the readings. Help the ANM act sooner.
+            </p>
             <p className="text-xs text-gray-500">
               Demo sign-in with fictional identities. This is not production
               authentication. Do not enter real patient information.
@@ -121,19 +154,28 @@ function LoginInner() {
             {error}
           </p>
         )}
+        <h2 className="polish-login-heading">Choose your demo identity</h2>
         <div className="grid md:grid-cols-2 gap-6">
           <Column
             side="asha"
             title="Field worker (ASHA)"
             icon={<Smartphone className="w-5 h-5 text-teal-700" />}
           >
+            {ashas.length === 0 && (
+              <p className="polish-profile-placeholder" role="status">
+                {error
+                  ? "Field profiles could not be loaded."
+                  : "Field profiles will appear here. If the list stays empty, reload the page."}
+              </p>
+            )}
             {ashas.map((a) => (
               <Row
                 key={a.id}
                 side="asha"
                 id={a.id}
                 title={a.name}
-                sub={`${a.village} · ${a.language.toUpperCase()}`}
+                sub={a.village}
+                language={a.language}
               />
             ))}
           </Column>
@@ -142,6 +184,13 @@ function LoginInner() {
             title="Supervisor"
             icon={<Stethoscope className="w-5 h-5 text-teal-700" />}
           >
+            {supervisors.length === 0 && (
+              <p className="polish-profile-placeholder" role="status">
+                {error
+                  ? "Supervisor profiles could not be loaded."
+                  : "Supervisor profiles will appear here. If the list stays empty, reload the page."}
+              </p>
+            )}
             {supervisors.map((s) => (
               <Row
                 key={s.id}

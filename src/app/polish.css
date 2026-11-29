@@ -1,0 +1,331 @@
+/* Presentation-only demo polish. Scoped to the existing login and supervisor surfaces. */
+.polish-login {
+  color: #183e35;
+  background: #f6f8f4;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.polish-login > div {
+  max-width: 1024px;
+}
+.polish-login h1 {
+  font-size: clamp(26px, 4vw, 36px);
+  line-height: 1.2;
+}
+.polish-login > div > div:first-child {
+  align-items: flex-start;
+  gap: 18px;
+}
+.polish-login > div > div:first-child > div:first-child {
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  border-radius: 50%;
+  background: #155641;
+  box-shadow: 0 0 0 7px #e0ece4;
+}
+.polish-login > div > div:first-child svg {
+  width: 32px;
+  height: 32px;
+}
+.polish-login-purpose {
+  margin: 10px 0;
+  max-width: 660px;
+  font-size: 18px;
+  color: #344f44;
+}
+.polish-login p.text-xs {
+  font-size: 16px;
+  color: #526257;
+  max-width: 720px;
+}
+.polish-login-heading {
+  font-size: 22px;
+  font-weight: 700;
+  padding-top: 12px;
+}
+.polish-login-column {
+  border-radius: 16px;
+  border-color: #cbd8ce;
+  box-shadow: 0 4px 18px #183e3509;
+}
+.polish-login-column h2 {
+  margin-bottom: 4px;
+  font-size: 21px;
+}
+.polish-role-hint {
+  color: #526257;
+  margin-bottom: 22px;
+  font-size: 16px;
+}
+.polish-login-person {
+  min-height: 90px;
+  padding: 16px 12px;
+  border-color: #d5dfd7;
+  background: #fff;
+  border-radius: 12px;
+}
+.polish-login-person:hover {
+  background: #edf5ef;
+  border-color: #267557;
+}
+.polish-login-person-copy {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.polish-login-person-copy .text-xs {
+  color: #526257;
+  font-size: 16px;
+}
+.polish-login-avatar {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  border-radius: 50%;
+  color: #155641;
+  background: #e9f0e9;
+  font-weight: 700;
+}
+.polish-language-badge {
+  color: #155641;
+  background: #e9f0e9;
+  border: 1px solid #cfdfd3;
+  border-radius: 7px;
+  padding: 4px 7px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.polish-selected {
+  border-color: #155641;
+  background: #edf5ef;
+  box-shadow: inset 0 0 0 1px #155641;
+}
+.polish-profile-placeholder {
+  padding: 24px 12px;
+  min-height: 90px;
+  color: #526257;
+}
+.polish-login button:focus-visible,
+.polish-supervisor :is(button, a, input, select):focus-visible,
+.polish-case-drawer button:focus-visible {
+  outline: 3px solid #087f83;
+  outline-offset: 4px;
+}
+.polish-login button:disabled {
+  opacity: 0.65;
+}
+.polish-login-person[aria-busy="true"] {
+  opacity: 1;
+}
+.polish-supervisor {
+  font-size: 16px;
+  color: #203d35;
+}
+.polish-supervisor :is(button, a, select, input) {
+  min-height: 48px;
+}
+.polish-supervisor button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.polish-supervisor .text-xs {
+  font-size: 16px;
+  line-height: 1.5;
+}
+.polish-supervisor .text-sm {
+  font-size: 16px;
+  line-height: 1.5;
+}
+.polish-supervisor :is(.text-gray-400, .text-gray-500) {
+  color: #59675f;
+}
+.polish-supervisor > div,
+.polish-supervisor main,
+.polish-supervisor main .grid > * {
+  min-width: 0;
+}
+.polish-supervisor main {
+  overscroll-behavior: contain;
+}
+.polish-supervisor :is(.rounded-3xl, .rounded-2xl) {
+  border-radius: 16px;
+}
+.polish-supervisor .shadow-card {
+  box-shadow: 0 4px 18px #183e3509;
+}
+.polish-supervisor table {
+  min-width: 800px;
+}
+.polish-supervisor .overflow-x-auto {
+  max-width: 100%;
+  overscroll-behavior-inline: contain;
+}
+.polish-supervisor nav a {
+  font-size: 16px;
+}
+.polish-risk-badge {
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 5px 10px;
+  white-space: normal;
+}
+.polish-risk-badge.bg-risk-urgent-bg {
+  color: #8b2d23;
+  background: #ffebe7;
+  border-color: #c7796d;
+}
+.polish-risk-badge.bg-risk-refer-bg {
+  color: #80500b;
+  background: #fff2cf;
+  border-color: #c69b42;
+}
+.polish-risk-badge.bg-risk-normal-bg {
+  color: #155641;
+  background: #e9f3eb;
+  border-color: #9cbea5;
+}
+.polish-case-drawer {
+  font-size: 16px;
+  max-width: 100vw;
+}
+.polish-case-drawer .text-xs {
+  font-size: 16px;
+}
+.polish-case-drawer .text-sm {
+  font-size: 16px;
+}
+.polish-case-drawer :is(button, a) {
+  min-height: 48px;
+}
+.polish-case-drawer button {
+  height: auto;
+  padding-block: 12px;
+  white-space: normal;
+}
+.polish-case-drawer .text-gray-400 {
+  color: #59675f;
+}
+@media (max-width: 760px) {
+  .polish-login {
+    padding: 28px 16px;
+  }
+  .polish-login > div > div:first-child {
+    flex-direction: column;
+  }
+  .polish-login-column {
+    padding: 20px 16px;
+  }
+  .polish-login-person {
+    gap: 10px;
+  }
+  .polish-language-badge {
+    padding: 3px 5px;
+  }
+  .polish-supervisor {
+    flex-direction: column;
+    height: 100dvh;
+  }
+  .polish-supervisor > aside {
+    width: 100%;
+    flex: 0 0 auto;
+    max-height: 230px;
+    padding: 0;
+  }
+  .polish-supervisor > aside > div:first-child {
+    padding: 10px 16px;
+  }
+  .polish-supervisor > aside > div:first-child > div {
+    gap: 10px;
+  }
+  .polish-supervisor > aside > .absolute {
+    display: none;
+  }
+  .polish-supervisor > aside nav {
+    display: flex;
+    gap: 8px;
+    flex: 0 0 auto;
+    overflow-x: auto;
+    padding: 0 12px 10px;
+  }
+  .polish-supervisor > aside nav a {
+    flex: 0 0 auto;
+    min-height: 48px;
+  }
+  .polish-supervisor > aside nav a span {
+    font-size: 16px;
+  }
+  .polish-supervisor > div {
+    min-height: 0;
+  }
+  .polish-supervisor header {
+    padding: 12px 16px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .polish-supervisor header > div:last-child {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .polish-supervisor main {
+    padding: 20px 16px;
+  }
+  .polish-supervisor main > div {
+    min-width: 0;
+  }
+  .polish-supervisor main .grid {
+    gap: 16px;
+  }
+  .polish-supervisor main .p-6 {
+    padding: 18px;
+  }
+  .polish-case-drawer {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+  }
+  .polish-case-drawer .p-6 {
+    padding: 18px;
+  }
+  .polish-case-drawer .flex.gap-2 {
+    flex-wrap: wrap;
+  }
+  .polish-case-drawer .flex.gap-2 > button {
+    flex-basis: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .polish-login *,
+  .polish-supervisor *,
+  .polish-case-drawer * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (max-width: 760px) {
+  .polish-supervisor > aside > div.mx-6 {
+    display: none;
+  }
+  .polish-supervisor > aside > div.border-t {
+    display: flex;
+    gap: 8px;
+    padding: 6px 12px;
+  }
+  .polish-supervisor > aside > div.border-t > button {
+    margin: 0;
+    min-height: 48px;
+    font-size: 14px;
+    padding: 8px;
+  }
+}
+.polish-supervisor button,
+.polish-case-drawer button {
+  min-width: 48px;
+}

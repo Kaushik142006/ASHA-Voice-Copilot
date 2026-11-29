@@ -1404,7 +1404,7 @@ export default function FieldWorkspace() {
               </div>
             </section>
           ) : hydrated && editing && draft ? (
-            <section className="field-flow">
+            <section className={`field-flow polish-stage-${draft.stage}`}>
               <div className="field-flow-top">
                 <button
                   className="field-text-btn"
@@ -1561,29 +1561,33 @@ export default function FieldWorkspace() {
                   {draft.stage === "capture" ? (
                     <>
                       <div className="field-capture-card">
-                        <button
-                          className={`field-mic ${listening ? "listening" : ""}`}
-                          disabled={transcribing}
-                          onClick={() => mic()}
-                          aria-label={t(listening ? "stopMic" : "startMic")}
-                        >
-                          {transcribing ? (
-                            <Loader2 className="field-spin" size={29} />
-                          ) : listening ? (
-                            <Square size={29} />
-                          ) : (
-                            <Mic size={32} />
-                          )}
-                        </button>
-                        <h2>
-                          {transcribing
-                            ? t("processingSpeech")
-                            : listening
-                              ? t("listening")
-                              : audio
-                                ? t("speakingPrompt")
-                                : t("startMic")}
-                        </h2>
+                        <div className="polish-mic-dock">
+                          <button
+                            className={`field-mic ${listening ? "listening" : ""} polish-voice-control ${transcribing ? "polish-processing" : listening ? "polish-listening" : audio ? "polish-speaking" : error ? "polish-error" : "polish-idle"}`}
+                            disabled={transcribing}
+                            onClick={() => mic()}
+                            aria-label={t(listening ? "stopMic" : "startMic")}
+                          >
+                            {transcribing ? (
+                              <Loader2 className="field-spin" size={29} />
+                            ) : listening ? (
+                              <Square size={29} />
+                            ) : audio ? (
+                              <Volume2 size={32} />
+                            ) : (
+                              <Mic size={32} />
+                            )}
+                          </button>
+                          <h2>
+                            {transcribing
+                              ? t("processingSpeech")
+                              : listening
+                                ? t("listening")
+                                : audio
+                                  ? t("speakingPrompt")
+                                  : t("tapAndSpeak")}
+                          </h2>
+                        </div>
                         <p>{t("speakNaturally")}</p>
                         <p className="field-provider-note" role="status">
                           {t(`via_${voiceProvider}` as MessageKey)}
@@ -1727,7 +1731,7 @@ export default function FieldWorkspace() {
                         ))}
                       </div>
                       <button
-                        className="field-secondary field-wide"
+                        className="field-secondary field-wide polish-symptom-continue"
                         onClick={() => {
                           // Stops any question or recording, keeps every symptom already
                           // recorded (unasked ones stay "not asked"), and opens the review.
@@ -1748,6 +1752,7 @@ export default function FieldWorkspace() {
                           setChecked(false);
                         }}
                       >
+                        <CheckCircle2 size={20} aria-hidden="true" />
                         {t("noOtherSymptoms")}
                       </button>
                       <button
@@ -1789,7 +1794,7 @@ export default function FieldWorkspace() {
                         </button>
                       </div>
                       <button
-                        className="field-secondary field-wide field-voice-confirm"
+                        className={`field-secondary field-wide field-voice-confirm polish-voice-control ${transcribing ? "polish-processing" : listening ? "polish-listening" : audio ? "polish-speaking" : error ? "polish-error" : "polish-idle"}`}
                         disabled={saving}
                         onClick={() => {
                           if (listening) {
@@ -1805,6 +1810,8 @@ export default function FieldWorkspace() {
                           <Loader2 className="field-spin" size={18} />
                         ) : listening ? (
                           <Square size={18} />
+                        ) : audio ? (
+                          <Volume2 size={18} />
                         ) : (
                           <Mic size={18} />
                         )}
@@ -1813,7 +1820,9 @@ export default function FieldWorkspace() {
                             ? "processingSpeech"
                             : listening
                               ? "listening"
-                              : "voiceConfirm",
+                              : audio
+                                ? "speakingPrompt"
+                                : "voiceConfirm",
                         )}
                       </button>
                       <p

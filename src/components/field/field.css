@@ -2238,3 +2238,619 @@
     outline: 2px solid #e0b500;
   }
 }
+
+/* Demo presentation polish: retain every existing selector and interaction. */
+.field-app {
+  --f-muted: #52665b;
+  --f-green: #155641;
+  --f-line: #cedbd2;
+  --polish-radius: 14px;
+  --polish-shadow: 0 4px 18px #173c3409;
+  overflow-wrap: anywhere;
+}
+.field-app :is(button, a, input, select, textarea) {
+  touch-action: manipulation;
+}
+.field-app :is(button, a, select) {
+  min-height: 48px;
+}
+.field-app :is(button, a):focus-visible,
+.field-app :is(input, textarea, select):focus-visible {
+  outline: 3px solid #087f83;
+  outline-offset: 3px;
+}
+.field-app button {
+  white-space: normal;
+  line-height: 1.5;
+}
+.field-app button:disabled {
+  opacity: 0.65;
+}
+.field-app svg {
+  flex-shrink: 0;
+}
+.field-app
+  :is(.field-primary, .field-secondary, .field-text-btn, .field-hero-button) {
+  font-size: 16px !important;
+  border-radius: 12px;
+}
+.field-app :is(.field-primary, .field-secondary) {
+  padding: 12px 18px;
+}
+.field-app .field-primary {
+  font-weight: 700;
+  background: #155641;
+}
+.field-app .field-secondary {
+  color: #155641;
+  border-color: #a2b7a9;
+  background: #fff;
+}
+.field-app
+  :is(
+    .field-content,
+    .field-flow,
+    .field-home-grid,
+    .field-form-grid > *,
+    .field-topbar-actions
+  ) {
+  min-width: 0;
+}
+.field-app
+  :is(
+    .field-hero,
+    .field-input-card,
+    .field-identity,
+    .field-capture-card,
+    .field-review-fields,
+    .field-result-status,
+    .field-readback-header
+  ) {
+  border-radius: var(--polish-radius);
+}
+.field-app :is(.field-card, .field-input-card, .field-identity) {
+  box-shadow: var(--polish-shadow);
+}
+.field-app
+  :is(
+    .field-lede,
+    .field-greeting p,
+    .field-hero p,
+    .field-person small,
+    .field-identity small,
+    .field-identity-confirm p,
+    .field-active-patient strong,
+    .field-label,
+    .field-input-card > label:first-child,
+    .field-source-select,
+    .field-source-select select,
+    .field-symptoms label,
+    .field-symptoms select,
+    .field-provider-note,
+    .field-review-fields > button > span,
+    .field-review-fields small,
+    .field-local-status p,
+    .field-result > p,
+    .field-reading-grid span,
+    .field-readback-header p,
+    .field-settings p
+  ) {
+  font-size: 16px;
+  line-height: 1.6;
+}
+.field-app .field-eyebrow {
+  font-size: 13px;
+  color: #52665b;
+  letter-spacing: 0.08em;
+}
+.field-app .field-hero {
+  background: #155641;
+}
+.field-app .field-hero-copy {
+  min-width: 0;
+}
+.field-app .field-hero p {
+  color: #e0ede3;
+}
+.field-app .field-hero-label {
+  color: #deeee2;
+  font-size: 14px;
+}
+.field-app .field-hero-button {
+  color: #155641;
+  min-height: 52px;
+}
+.field-app .field-voice-core {
+  color: #fff;
+  background: #267557;
+  box-shadow: 0 0 0 8px #ffffff16;
+}
+.field-app .field-stats {
+  gap: 16px;
+}
+.field-app .field-stats strong {
+  font-size: 30px;
+  color: #183e35;
+  font-variant-numeric: tabular-nums;
+}
+.field-app .field-stats div > div > span {
+  font-size: 16px;
+  color: #52665b;
+}
+.field-app .field-identity.selected {
+  border: 2px solid #155641;
+  background: #eaf4ec;
+}
+.field-app .field-identity-confirm {
+  color: #183e35;
+  background: #edf5ef;
+}
+.field-app .field-active-patient {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.field-app .field-active-patient > span:not(.field-avatar) {
+  font-size: 16px;
+}
+.field-app .field-capture-card {
+  padding: 28px;
+  border-color: #bfd1c3;
+  background: #edf4ed;
+}
+.field-app .polish-mic-dock {
+  padding: 12px 8px;
+  margin-bottom: 12px;
+  border-radius: 16px;
+  background: #edf4ed;
+}
+.field-app .field-mic {
+  width: 112px;
+  height: 112px;
+  min-height: 112px;
+  margin: 0 auto 20px;
+  border: 6px solid #d9eadc;
+  background: #155641;
+  color: #fff;
+  box-shadow: 0 0 0 6px #15564114;
+  position: relative;
+}
+.field-app .field-mic svg {
+  width: 42px;
+  height: 42px;
+}
+.field-app .field-capture-card h2 {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.field-app .field-capture-card > p {
+  font-size: 16px;
+  color: #52665b;
+  margin: 10px 0 16px;
+}
+.field-app .polish-voice-control.polish-listening {
+  color: #fff;
+  background: #a33e30;
+  border-color: #f0c9bf;
+  animation: polish-voice-pulse 1.6s ease-out infinite;
+}
+.field-app .polish-voice-control.polish-processing {
+  color: #fff;
+  background: #344f67;
+  border-color: #dce6ed;
+  opacity: 1;
+}
+.field-app .polish-voice-control.polish-speaking {
+  color: #fff;
+  background: #5e497c;
+  border-color: #ded5ec;
+}
+.field-app .field-voice-confirm {
+  min-height: 68px;
+  justify-content: flex-start;
+  text-align: left;
+  border: 2px solid #155641;
+  background: #edf5ef;
+  color: #155641;
+  box-shadow: var(--polish-shadow);
+  padding: 14px 20px;
+  font-weight: 700;
+}
+.field-app .field-voice-confirm svg {
+  width: 32px;
+  height: 32px;
+  padding: 5px;
+  box-sizing: content-box;
+  border-radius: 50%;
+  background: #155641;
+  color: #fff;
+}
+.field-app
+  .field-voice-confirm:is(
+    .polish-listening,
+    .polish-speaking,
+    .polish-processing
+  )
+  svg {
+  background: #ffffff20;
+}
+.field-app .field-review-status {
+  min-height: 68px;
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 16px;
+  align-items: flex-start;
+}
+.field-app .field-review-status.listening {
+  color: #8c3024;
+  background: #fcebe6;
+}
+.field-app .field-review-status:is(.processing, .updating) {
+  color: #28495f;
+  background: #e9f0f5;
+}
+.field-app .field-review-status.updated {
+  color: #155641;
+  background: #e4f2e7;
+  border: 1px solid #85af91;
+}
+.field-app .field-review-status.failed {
+  color: #8c3024;
+  background: #fcebe6;
+}
+.field-app .field-review-fields strong {
+  font-size: 34px;
+  line-height: 1.3;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  color: #173c34;
+}
+.field-app .field-review-fields > button {
+  gap: 16px;
+  padding: 22px;
+}
+.field-app .field-review-symptoms > div {
+  font-size: 16px;
+  padding: 16px 0;
+}
+.field-app .field-number-input input {
+  font-size: 34px;
+  font-weight: 700;
+}
+.field-app .field-number-input > span {
+  font-size: 14px;
+  color: #52665b;
+}
+.field-app .field-source-select {
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.field-app .field-source-select select {
+  max-width: 100%;
+  padding: 8px;
+}
+.field-app .field-symptoms label {
+  align-items: flex-start;
+}
+.field-app .field-symptoms select {
+  min-width: 110px;
+  max-width: 48%;
+  font-size: 16px;
+}
+.field-app .field-info {
+  border: 1px solid #bad0c0;
+  background: #e8f1eb;
+  color: #244d3a;
+  padding: 14px;
+  border-radius: 10px;
+  text-align: left;
+}
+.field-app .field-heard {
+  background: #fff;
+  color: #183e35;
+  border-left: 4px solid #087f83;
+  padding: 14px;
+  border-radius: 8px;
+  text-align: left;
+  font-size: 16px;
+}
+.field-app .field-capture-card textarea {
+  font-size: 16px;
+  background: #fff;
+}
+.field-app .field-flash {
+  background: #dff0e3;
+  outline: 2px solid #267557;
+  outline-offset: -2px;
+}
+.field-app .field-urgent {
+  color: #8c3024;
+  border-color: #bb776b;
+  background: #fff0eb;
+  font-size: 16px;
+  position: relative;
+  z-index: 12;
+}
+.field-app .field-urgent button,
+.field-app .field-urgent a {
+  min-height: 52px;
+  font-size: 16px;
+}
+.field-app .field-badge {
+  font-size: 16px;
+  line-height: 1.5;
+  padding: 6px 12px;
+}
+.field-app .field-badge.red {
+  color: #8c3024;
+  background: #ffebe7;
+  border-color: #c7796d;
+}
+.field-app .field-badge.amber {
+  color: #80500b;
+  background: #fff2cf;
+  border-color: #c69b42;
+}
+.field-app .field-network {
+  color: #315a42;
+  font-size: 16px;
+}
+.field-app .field-network.offline {
+  color: #80500b;
+}
+.field-app .field-language select {
+  font-size: 16px;
+  min-height: 48px;
+  max-width: 145px;
+}
+.field-app .field-profile {
+  width: 48px;
+  height: 48px;
+}
+.field-app .field-mobile-nav button {
+  font-size: 12px;
+  min-height: 56px;
+}
+.field-app .field-result .field-reading-grid strong {
+  font-size: 28px;
+}
+@keyframes polish-voice-pulse {
+  50% {
+    box-shadow: 0 0 0 12px #a33e301c;
+  }
+}
+@media (max-width: 760px) {
+  .field-app .field-topbar {
+    height: auto;
+    min-height: 64px;
+    padding: 8px 16px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .field-app .field-mobile-brand {
+    font-size: 19px;
+  }
+  .field-app .field-topbar-actions {
+    gap: 8px;
+    margin-left: auto;
+  }
+  .field-app .field-network > span {
+    display: inline;
+    font-size: 13px;
+  }
+  .field-app .field-language {
+    gap: 4px;
+  }
+  .field-app .field-language > svg {
+    display: none;
+  }
+  .field-app .field-language select {
+    max-width: 106px;
+  }
+  .field-app .field-content {
+    padding: 20px 16px 28px;
+  }
+  .field-app h1 {
+    font-size: 28px;
+    letter-spacing: -0.5px;
+  }
+  .field-app .field-greeting p {
+    font-size: 16px;
+  }
+  .field-app .field-hero {
+    padding: 24px;
+    gap: 12px;
+    min-height: 280px;
+  }
+  .field-app .field-hero-copy {
+    max-width: 100%;
+  }
+  .field-app .field-hero h2 {
+    font-size: 30px;
+    max-width: 230px;
+  }
+  .field-app .field-hero p {
+    max-width: 240px;
+  }
+  .field-app .field-voice-art {
+    opacity: 0.2;
+    right: -28px;
+    pointer-events: none;
+  }
+  .field-app .field-stats {
+    gap: 8px;
+  }
+  .field-app .field-stats > div {
+    padding: 14px 10px;
+  }
+  .field-app .field-stats div > div > span {
+    font-size: 14px;
+  }
+  .field-app .field-stats strong {
+    font-size: 28px;
+  }
+  .field-app .field-stat-icon {
+    display: none;
+  }
+  .field-app .field-flow-top {
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 14px;
+  }
+  .field-app .field-stepper {
+    margin-top: 8px;
+    margin-bottom: 14px;
+  }
+  .field-app .polish-stage-capture > h1 {
+    font-size: 24px;
+  }
+  .field-app .polish-stage-capture > .field-lede {
+    font-size: 16px;
+    margin-bottom: 12px;
+  }
+  .field-app .field-active-patient {
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+  }
+  .field-app .field-active-patient strong {
+    flex: 1;
+  }
+  .field-app .field-active-patient > span:not(.field-avatar) {
+    font-size: 14px;
+  }
+  /* display:contents lets the existing mic dock stick inside the whole visit,
+     including the manual form, without a duplicate button or new handlers. */
+  .field-app .polish-stage-capture .field-capture-card {
+    display: contents;
+  }
+  .field-app .polish-mic-dock {
+    position: sticky;
+    top: 8px;
+    z-index: 6;
+    margin-block: 12px 18px;
+    padding: 14px 12px 10px;
+    box-shadow: var(--polish-shadow);
+    border: 1px solid #bfd1c3;
+  }
+  .field-app .field-mic {
+    width: 104px;
+    height: 104px;
+    min-height: 104px;
+    margin-bottom: 12px;
+  }
+  .field-app .field-capture-card h2 {
+    font-size: 22px;
+  }
+  .field-app .field-form-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .field-app .field-symptoms {
+    grid-template-columns: 1fr;
+  }
+  .field-app .field-review-fields > button {
+    padding: 18px 14px;
+    gap: 12px;
+  }
+  .field-app .field-review-fields > button > span {
+    min-width: 0;
+    flex: 1;
+  }
+  .field-app .field-review-fields strong {
+    font-size: 30px;
+    max-width: 48%;
+  }
+  .field-app .field-readback-header {
+    flex-wrap: wrap;
+    padding: 18px;
+  }
+  .field-app .field-readback-header > div {
+    min-width: 0;
+    flex: 1;
+  }
+  .field-app .field-readback-header .field-secondary {
+    width: 100%;
+  }
+  .field-app .field-actions {
+    flex-wrap: wrap;
+  }
+  .field-app .field-actions > button {
+    flex: 1 1 100%;
+  }
+  .field-app .field-urgent {
+    flex-wrap: wrap;
+    padding: 16px;
+  }
+  .field-app .field-urgent > div {
+    min-width: 0;
+    flex: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .field-app *,
+  .field-app *::before,
+  .field-app *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+.field-app .polish-symptom-continue {
+  margin-top: 20px;
+  min-height: 56px;
+  background: #e6f1e8;
+  border: 2px solid #a2b7a9;
+  color: #155641;
+  font-weight: 700;
+}
+@media (max-width: 760px) {
+  .field-app .field-hero h2 {
+    padding-right: 26px;
+  }
+  .field-app .field-voice-art {
+    position: absolute;
+    opacity: 1;
+    width: 56px;
+    height: 56px;
+    right: 20px;
+    top: 24px;
+    margin: 0;
+  }
+  .field-app .field-voice-core {
+    width: 48px;
+    height: 48px;
+    box-shadow: 0 0 0 6px #ffffff16;
+  }
+  .field-app .field-voice-core svg {
+    width: 28px;
+    height: 28px;
+  }
+  .field-app .field-orbit {
+    width: 64px;
+    height: 64px;
+  }
+  .field-app .field-orbit.two {
+    width: 76px;
+    height: 76px;
+  }
+  .field-app .field-sound-bars {
+    display: none;
+  }
+  .field-app .field-mobile-brand {
+    font-size: 16px;
+  }
+}
+.field-app .field-icon {
+  min-width: 48px;
+}
+.field-app .field-check {
+  min-height: 48px;
+}
+.field-app .polish-voice-control.polish-error {
+  background: #5c6660;
+  color: #fff;
+  border-color: #dce2dc;
+  box-shadow: 0 0 0 6px #5c666014;
+}
+.field-app p { font-size: 16px; line-height: 1.6; }

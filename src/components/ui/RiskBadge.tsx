@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import { AlertTriangle, CheckCircle2, Clock } from "lucide-react";
 
 const riskBadgeVariants = cva(
-  "inline-flex items-center gap-1.5 font-semibold rounded-full border select-none",
+  "polish-risk-badge inline-flex items-center gap-1.5 font-semibold rounded-full border select-none",
   {
     variants: {
       level: {

@@ -164,7 +164,7 @@ export function CaseDetailDrawer({
         event.preventDefault();
         onClose();
       }}
-      className="fixed inset-0 m-0 p-0 border-0 max-w-none max-h-none w-full h-dvh z-50 bg-black/50 backdrop-blur-xs flex justify-end"
+      className="polish-case-drawer fixed inset-0 m-0 p-0 border-0 max-w-none max-h-none w-full h-dvh z-50 bg-black/50 backdrop-blur-xs flex justify-end"
     >
       <div className="bg-white w-full max-w-xl h-full shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-250">
         {/* Header */}

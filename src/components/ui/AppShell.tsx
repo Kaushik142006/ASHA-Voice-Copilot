@@ -85,7 +85,7 @@ export function AppShell({
   useLiveRecords(loadCount, mode === "anm");
 
   return (
-    <div className="flex h-screen bg-page-bg overflow-hidden font-sans">
+    <div className="polish-supervisor flex h-screen bg-page-bg overflow-hidden font-sans">
       {/* ——— Deep Teal Sidebar (Visual Reference Match) ——— */}
       <aside className="w-60 flex-shrink-0 bg-sidebar-gradient flex flex-col relative overflow-hidden select-none">
         {/* Logo Top */}
