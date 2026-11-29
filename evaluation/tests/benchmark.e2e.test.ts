@@ -1,6 +1,19 @@
 import { it, expect } from "vitest";
 import fs from "node:fs/promises";
-import { runBenchmark } from "../../scripts/benchmark/run";
+import { runBenchmark, safeFailureReason } from "../../scripts/benchmark/run";
+it("keeps useful Prisma validation failures in the result", () => {
+  expect(
+    safeFailureReason(new Error("Prisma expects the app’s mono 16 kHz WAV")),
+  ).toBe("Prisma expects the app’s mono 16 kHz WAV");
+});
+it("preserves Prisma HTTP status without exposing arbitrary error bodies", () => {
+  expect(safeFailureReason(new Error("Prisma request failed (401)"))).toBe(
+    "Prisma request failed (401)",
+  );
+  expect(safeFailureReason(new Error("Bearer secret-provider-response"))).toBe(
+    "provider request failed",
+  );
+});
 it("full four-language dry run executes all six mock adapters and writes every deliverable", async () => {
   const r = await runBenchmark({
     dry: true,

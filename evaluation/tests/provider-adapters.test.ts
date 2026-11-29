@@ -5,7 +5,11 @@ import { bhashiniAsr } from "../../scripts/benchmark/providers/bhashini-asr";
 import { timbre } from "../../scripts/benchmark/providers/timbre";
 import { bulbul } from "../../scripts/benchmark/providers/bulbul";
 import { bhashiniTts } from "../../scripts/benchmark/providers/bhashini-tts";
-import { missing, secretSafe } from "../../scripts/benchmark/providers/shared";
+import {
+  missing,
+  secretSafe,
+  normalizeWavBuffer,
+} from "../../scripts/benchmark/providers/shared";
 const saved = new Map<string, string | undefined>();
 function unset(k: string) {
   if (!saved.has(k)) saved.set(k, process.env[k]);
@@ -17,6 +21,35 @@ afterEach(() => {
   saved.clear();
 });
 describe("benchmark adapters", () => {
+  it("normalizes a streaming Timbre WAV sentinel header to Prisma-compatible 16 kHz PCM", () => {
+    const frames = 2400;
+    const input = Buffer.alloc(44 + frames * 2);
+    input.write("RIFF", 0);
+    input.writeUInt32LE(0xffffffff, 4);
+    input.write("WAVEfmt ", 8);
+    input.writeUInt32LE(16, 16);
+    input.writeUInt16LE(1, 20);
+    input.writeUInt16LE(1, 22);
+    input.writeUInt32LE(24000, 24);
+    input.writeUInt32LE(48000, 28);
+    input.writeUInt16LE(2, 32);
+    input.writeUInt16LE(16, 34);
+    input.write("data", 36);
+    input.writeUInt32LE(0xffffffff, 40);
+    for (let i = 0; i < frames; i++) input.writeInt16LE(1200, 44 + i * 2);
+
+    const output = normalizeWavBuffer(input);
+    expect(output.toString("ascii", 0, 4)).toBe("RIFF");
+    expect(output.readUInt32LE(24)).toBe(16000);
+    expect(output.readUInt16LE(22)).toBe(1);
+    expect(output.readUInt32LE(40)).toBe(output.length - 44);
+    expect(output.length).toBe(44 + 1600 * 2);
+  });
+  it("rejects non-WAV synthetic audio when ffmpeg is unavailable", () => {
+    expect(() => normalizeWavBuffer(Buffer.from("not-audio"))).toThrow(
+      "Audio must be WAV or convertible by ffmpeg",
+    );
+  });
   it("Prisma mock echoes the fictional reference", async () =>
     expect(
       (

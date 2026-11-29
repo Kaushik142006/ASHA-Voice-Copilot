@@ -25,7 +25,12 @@ import type {
   ClipInput,
   ProviderResult,
 } from "./providers/types";
-import { secretSafe, textToWav, missing } from "./providers/shared";
+import {
+  secretSafe,
+  textToWav,
+  missing,
+  normalizeWavBuffer,
+} from "./providers/shared";
 import { prisma } from "./providers/prisma";
 import { saaras } from "./providers/saaras";
 import { bhashiniAsr } from "./providers/bhashini-asr";
@@ -117,14 +122,7 @@ function normalizeAudio(file: string) {
   );
   if (out.status === 0 && out.stdout.length) return out.stdout;
   const raw = require("node:fs").readFileSync(file) as Buffer;
-  if (
-    raw.toString("ascii", 0, 4) === "RIFF" &&
-    raw.toString("ascii", 8, 12) === "WAVE" &&
-    raw.readUInt32LE(24) === 16000 &&
-    raw.readUInt16LE(22) === 1
-  )
-    return raw;
-  throw new Error("Audio must be convertible by ffmpeg to mono 16 kHz WAV");
+  return normalizeWavBuffer(raw);
 }
 function summaryExpected(e: Expected) {
   return {
@@ -235,6 +233,23 @@ function csv(rows: any[]) {
     ].join("\n") + "\n"
   );
 }
+export function safeFailureReason(error: unknown) {
+  const message = error instanceof Error ? error.message : "";
+  if ((error as { timeout?: boolean } | null)?.timeout) return "timeout";
+  if (/^Prisma request failed \(\d{3}\)$/.test(message)) return message;
+  if (
+    message === "Prisma expects the app’s mono 16 kHz WAV" ||
+    message === "Incomplete Prisma transcript; repeat a shorter answer" ||
+    message === "Audio must be WAV or convertible by ffmpeg" ||
+    message ===
+      "Unsupported WAV; expected 16-bit PCM with one or two channels" ||
+    message === "Prisma accepts audio clips up to 30 seconds"
+  )
+    return message;
+  if (/^HTTP \d{3}$/.test(message)) return message;
+  if (/fetch failed/i.test(message)) return "network failure (fetch failed)";
+  return "provider request failed";
+}
 function signName(s: string) {
   const map: Record<string, string> = {
     severe_headache: "severe_headache",
@@ -333,7 +348,15 @@ export async function runBenchmark(o: RunOptions = args()) {
         });
         if (!spoken.wav?.length)
           throw new Error("synthetic voice returned no audio");
-        audio = spoken.wav;
+        await fs.writeFile(
+          path.join(dir, "audio", `synthetic-${c.id}-source.wav`),
+          spoken.wav,
+        );
+        audio = normalizeWavBuffer(spoken.wav);
+        await fs.writeFile(
+          path.join(dir, "audio", `synthetic-${c.id}-prisma-input.wav`),
+          audio,
+        );
         syntheticVoice = synthesizer.id;
         await fs.writeFile(
           path.join(dir, "audio", `synthetic-${c.id}.wav`),
@@ -412,6 +435,11 @@ export async function runBenchmark(o: RunOptions = args()) {
           JSON.stringify(secretSafe(res.raw), null, 2),
         );
       } catch (e: any) {
+        if (e?.raw !== undefined)
+          await fs.writeFile(
+            path.join(dir, "raw", `${a.id}-${c.id}-error.json`),
+            JSON.stringify(secretSafe(e.raw), null, 2),
+          );
         sttRows.push({
           clip: c.id,
           lang: c.lang,
@@ -419,7 +447,7 @@ export async function runBenchmark(o: RunOptions = args()) {
           provider: a.id,
           failed: true,
           timeout: !!e?.timeout,
-          error: e?.timeout ? "timeout" : "provider request failed",
+          error: safeFailureReason(e),
           latency_ms: e?.latencyMs ?? null,
         });
       }
@@ -460,7 +488,7 @@ export async function runBenchmark(o: RunOptions = args()) {
           provider: a.id,
           failed: true,
           timeout: !!e?.timeout,
-          error: e?.timeout ? "timeout" : "provider request failed",
+          error: safeFailureReason(e),
         });
       }
     }

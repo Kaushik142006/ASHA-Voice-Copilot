@@ -1,7 +1,7 @@
 import { PrismaSttAdapter } from "../../../src/lib/gnani/speech";
 import { performance } from "node:perf_hooks";
 import type { Adapter } from "./types";
-import { audioBuffer, missing } from "./shared";
+import { audioBuffer, missing, captureFetchResponse } from "./shared";
 export const prisma: Adapter = {
   id: "gnani-prisma-v3",
   kind: "stt",
@@ -15,14 +15,13 @@ export const prisma: Adapter = {
         raw: { mock: true, provider: this.id, transcript: c.text },
         latencyMs: 0,
       };
-    const r = await new PrismaSttAdapter().transcribe(
-      audioBuffer(c.audio),
-      c.lang,
+    const { value: r, raw } = await captureFetchResponse(() =>
+      new PrismaSttAdapter().transcribe(audioBuffer(c.audio), c.lang),
     );
     return {
       text: r.transcript,
       raw: {
-        response: r.raw,
+        response: raw,
         provider: r.provider,
         language: r.language,
         transcript: r.transcript,
