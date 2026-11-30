@@ -147,13 +147,13 @@ and is marked as fictional demo data. Production would use SMS/IVR (needs TRAI D
 
 The in-memory rate limit is kept per serverless instance, so it is approximate on Vercel.
 
-## Optional Bhashini speech-to-text (task 3.8)
+## Optional Bhashini speech-to-text
 
 Set `STT_PROVIDER=bhashini`, `BHASHINI_USER_ID`, `BHASHINI_ULCA_API_KEY` and `BHASHINI_PIPELINE_ID` in server environment settings. Obtain an approved pipeline from your Bhashini account; never paste keys into chat or use `NEXT_PUBLIC_` for them. Leave them blank for the keyless browser/manual flow. In Docker use the same environment variables (Compose forwards them).
 
 The server performs the documented ASR config call, selects the matching language service ID, and sends the WAV to the returned, validated Dhruva endpoint. Config credentials are cached briefly; audio/transcripts are not cached. Requests have a 7.5 s combined config/inference deadline. Returned errors do not expose upstream bodies or credentials. Without credentials, with an unsupported pipeline, on timeout or on empty speech, the worker falls back to browser recognition or typing; no canned transcript is substituted.
 
-**Vercel compatibility:** the browser converts its MediaRecorder clip to mono 16 kHz PCM WAV before uploading to Bhashini. The server validates the WAV bytes. No FFmpeg executable or server transcoder is required. This is a deliberate replacement for the roadmap's proposed server-side WebM conversion. Sarvam continues to accept the original MediaRecorder format.
+**Vercel compatibility:** the browser converts its MediaRecorder clip to mono 16 kHz PCM WAV before uploading to Bhashini. The server validates the WAV bytes. No FFmpeg executable or server transcoder is required. Sarvam continues to accept the original MediaRecorder format.
 
 Contract tests cover language/service selection, request bytes, missing credentials, empty output and untrusted callback rejection. A real Bhashini account and human speech test are still required before describing this integration as live or claiming dialect accuracy.
 
