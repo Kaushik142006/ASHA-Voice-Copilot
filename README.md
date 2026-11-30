@@ -4,6 +4,8 @@ A voice-first assistant for ASHA workers recording pregnancy home visits. The AS
 
 > **Flags only. Does not diagnose.** Hackathon prototype. Use **fictional information only**. The sign-in is a demo identity picker, not production authentication.
 
+![ASHA Voice Copilot system architecture](docs/architecture.webp)
+
 ## Start with one command (no keys needed)
 
 ```sh

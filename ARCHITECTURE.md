@@ -1,5 +1,7 @@
 # ASHA Voice Copilot: architecture
 
+![System architecture](docs/architecture.webp)
+
 > **Flags only. Does not diagnose.** The AI services never decide risk.
 
 ## Flow
