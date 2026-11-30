@@ -277,7 +277,7 @@ export default function ArchitecturePage() {
           </div>
         </div>
 
-        {/* 7-Stage Architectural Pipeline (Faithful to /reference/architecture.png) */}
+        {/* 7-Stage Architectural Pipeline */}
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm relative overflow-hidden">
           <div className="text-center mb-8">
             <h2 className="text-2xl font-extrabold text-[#0B3B3F] tracking-tight">

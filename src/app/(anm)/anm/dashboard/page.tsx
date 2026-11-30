@@ -193,7 +193,7 @@ export default function AnmDashboardPage() {
             </button>
           </div>
         )}
-        {/* ——— Four Pastel Tinted KPI Cards (Matching /reference/dashboard.png) ——— */}
+        {/* ——— Four Pastel Tinted KPI Cards ——— */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           <KpiCard
             variant="blue"

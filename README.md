@@ -64,25 +64,16 @@ pnpm typecheck && pnpm test && pnpm lint && pnpm build
 SMOKE_BASE_URL=http://127.0.0.1:8080 node scripts/smoke-core.mjs  # against running keyless Docker
 ```
 
-Over 160 unit and route tests cover the risk rules, extraction, negation, numbers in each language, guided voice, offline saving, idempotent confirmation, sign-in and scoping, stats, translation checks and Telegram messages. CI runs these, plus a keyless Docker smoke test (`.github/workflows/prototype-check.yml`).
+334 automated tests cover the risk rules, extraction, negation, numbers in each language, guided voice, offline saving, idempotent confirmation, sign-in and scoping, stats, translation checks and Telegram messages. CI runs these, plus a keyless Docker smoke test (`.github/workflows/prototype-check.yml`).
 
 ## More
 
 - [ARCHITECTURE.md](ARCHITECTURE.md): how it fits together.
 - [KNOWN_LIMITS.md](KNOWN_LIMITS.md): what is not done or not verified.
-- [docs/PROTOTYPE_ROADMAP.md](docs/PROTOTYPE_ROADMAP.md) and [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md): roadmap and per-task notes.
+- [docs/CONFIGURATION.md](docs/CONFIGURATION.md): API keys, Supabase, Telegram and Bhashini setup.
+- [evaluation/README.md](evaluation/README.md): the synthetic speech benchmark harness.
+- `/anm/rules` in the app lists each rule with its source and test IDs; clinician review is still pending.
 
-
-### Additional prototype checks
-
-- Open `/dev/recordings` to record the four fictional speech scenarios locally. Download the WAV and permission JSON for each; see `public/demo-audio/README.md`. Run `pnpm recordings:check` after team review. Until then it intentionally reports missing recordings.
-- Optional Bhashini speech-to-text: server settings and live-verification limits are in `docs/CONFIGURATION.md`.
-- `/anm/rules` contains source/page references and test IDs with clinician review clearly pending.
-- The dashboard response/coverage panel uses confirmed visits and first acknowledgements, with explicit date windows and denominators. These fictional process metrics are not measured health impact.
-
-
-### Pitch PDF
+## Pitch deck
 
 [Read the 13-page submission pitch (PDF)](docs/pitch/ASHA-Voice-Copilot-submission.pdf). It covers the home-visit workflow, users, speech services, evaluation and launch plan.
-
-Reports have a separate **Print / PDF** action using the selected stored-record date range.

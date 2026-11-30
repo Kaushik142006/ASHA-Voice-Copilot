@@ -68,7 +68,6 @@ curl -s -F audio=@check.wav -F language=hi localhost:3000/api/stt
 
 Expect a transcript such as `BP 152/104`.
 
-Optional Python check (needs `pip install sarvamai`): `python3 scripts/sarvam_check.py`.
 
 ## 4. Test voice in the browser
 
