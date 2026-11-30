@@ -61,7 +61,7 @@ Risk levels **always** come from the rule engine in `src/lib/risk/`. AI services
 
 ```sh
 pnpm typecheck && pnpm test && pnpm lint && pnpm build
-node scripts/smoke-core.mjs     # against a running keyless server
+SMOKE_BASE_URL=http://127.0.0.1:8080 node scripts/smoke-core.mjs  # against running keyless Docker
 ```
 
 Over 160 unit and route tests cover the risk rules, extraction, negation, numbers in each language, guided voice, offline saving, idempotent confirmation, sign-in and scoping, stats, translation checks and Telegram messages. CI runs these, plus a keyless Docker smoke test (`.github/workflows/prototype-check.yml`).

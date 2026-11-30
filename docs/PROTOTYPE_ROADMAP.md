@@ -134,7 +134,7 @@ Severity: 🔴 critical (breaks the demo or loses credibility), 🟠 high, 🟡 
 ### Phase 0: Stabilise and merge (≈1–2 h) 🔴
 - [ ] **0.1** Commit the B25 fix. Open a PR from `feat/sarvam-api` into `main`, review it, merge it, and continue all work from `main` on short-lived feature branches (B20).
 - [ ] **0.2** Delete or move to `src/legacy/` the 7 unused `src/components/asha/*` components and anything only they import (B11). *Done when:* `grep` finds no imports of them and the build passes.
-- [ ] **0.3** Activate CI: copy `docs/ci/prototype-check.yml.example` to `.github/workflows/`. Run typecheck, test, lint and build on every push (B22).
+- [x] **0.3** CI is active in `.github/workflows/prototype-check.yml`. Run typecheck, test, lint and build on every push (B22).
 - [ ] **0.4** Run `pnpm build && pnpm start` and `docker compose up --build`, and fix anything that breaks. *Done when:* both start and `/asha`, `/anm/dashboard` and `/anm/enquiry` load.
 
 ### Phase 1: A real backend (≈4–6 h) 🔴 (fixes B1, B2, B3, B10, B16, B26)
