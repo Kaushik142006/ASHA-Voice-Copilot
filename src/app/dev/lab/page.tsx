@@ -3,13 +3,11 @@
 import React, { useState } from "react";
 import {
   Play,
-  Mic,
   Download,
   ArrowLeft,
   CheckCircle2,
   XCircle,
   RefreshCw,
-  BarChart2,
   ShieldCheck,
 } from "lucide-react";
 import { LAB_TEST_CASES, LabTestCase } from "@/lib/voice/labTestCases";
@@ -38,7 +36,7 @@ export default function DevLabPage() {
   const [activeRunningId, setActiveRunningId] = useState<string | null>(null);
   const [results, setResults] = useState<Record<string, TestRunResult>>({});
 
-  const recorder = useAudioRecorder();
+  useAudioRecorder();
 
   const filteredTests = LAB_TEST_CASES.filter(
     (t) => selectedLanguage === "all" || t.language === selectedLanguage,

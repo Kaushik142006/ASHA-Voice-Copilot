@@ -13,7 +13,6 @@ import {
   MOCK_ANM_ID,
   MOCK_FACILITY_ID,
   type Alert,
-  type AuditLog,
   type Profile,
   type Visit,
 } from "./schema";

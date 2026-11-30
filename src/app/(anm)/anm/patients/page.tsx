@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { AppShell } from "@/components/ui/AppShell";
-import { Users, Search, MapPin, ChevronRight, Phone } from "lucide-react";
+import { Search } from "lucide-react";
 import { EnrichedVisit } from "@/lib/db/mockStore";
 import { RiskBadge } from "@/components/ui/RiskBadge";
 

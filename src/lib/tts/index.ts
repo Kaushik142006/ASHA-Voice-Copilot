@@ -22,7 +22,7 @@ export const CLINICAL_TTS_TEMPLATES: Record<
   mr: {
     readback: (sys, dia, hb) =>
       `रक्तदाब ${sys} बाय ${dia}, हिमोग्लोबिन ${hb}, बरोबर आहे का?`,
-    clarifyField: (field) =>
+    clarifyField: (_field) =>
       `गर्भावस्थेचा कितवा महिना आहे? कृपया सांगा.`,
     referral: {
       Normal:
@@ -36,7 +36,7 @@ export const CLINICAL_TTS_TEMPLATES: Record<
   hi: {
     readback: (sys, dia, hb) =>
       `ब्लड प्रेशर ${sys} बटा ${dia}, हीमोग्लोबिन ${hb}, क्या यह सही है?`,
-    clarifyField: (field) =>
+    clarifyField: (_field) =>
       `गर्भावस्था का कौन सा महीना है? कृपया बताएं।`,
     referral: {
       Normal:
@@ -50,7 +50,7 @@ export const CLINICAL_TTS_TEMPLATES: Record<
   kn: {
     readback: (sys, dia, hb) =>
       `ರಕ್ತದೊತ್ತಡ ${sys}/${dia}, ಹಿಮೋಗ್ಲೋಬಿನ್ ${hb}, ಸರಿಯಾಗಿದೆಯೇ?`,
-    clarifyField: (field) =>
+    clarifyField: (_field) =>
       `ಗರ್ಭಾವಸ್ಥೆಯ ಯಾವ ತಿಂಗಳು? ದಯವಿಟ್ಟು ತಿಳಿಸಿ.`,
     referral: {
       Normal:
@@ -64,7 +64,7 @@ export const CLINICAL_TTS_TEMPLATES: Record<
   ta: {
     readback: (sys, dia, hb) =>
       `இரத்த அழுத்தம் ${sys}/${dia}, ஹீமோகுளோபின் ${hb}, சரியாக உள்ளதா?`,
-    clarifyField: (field) =>
+    clarifyField: (_field) =>
       `கர்ப்பத்தின் எந்த மாதம்? தயவுசெய்து சொல்லுங்கள்.`,
     referral: {
       Normal:
@@ -78,7 +78,7 @@ export const CLINICAL_TTS_TEMPLATES: Record<
   en: {
     readback: (sys, dia, hb) =>
       `Blood pressure ${sys} by ${dia}, haemoglobin ${hb}, is this correct?`,
-    clarifyField: (field) =>
+    clarifyField: (_field) =>
       `Which month of pregnancy is it? Please confirm.`,
     referral: {
       Normal:

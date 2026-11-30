@@ -10,14 +10,10 @@ import {
   WifiOff,
   Mic,
   Volume2,
-  FileText,
   Layers,
   Sparkles,
   Smartphone,
   Monitor,
-  CheckCircle2,
-  AlertTriangle,
-  ArrowRight,
   ExternalLink,
 } from "lucide-react";
 

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   Mic,
   Cpu,
@@ -20,10 +20,8 @@ import {
   AlertTriangle,
   Play,
   RotateCcw,
-  ArrowRight,
   ShieldCheck,
   Check,
-  Info,
   ExternalLink,
 } from "lucide-react";
 

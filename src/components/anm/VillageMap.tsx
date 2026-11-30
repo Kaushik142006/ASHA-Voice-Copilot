@@ -115,11 +115,12 @@ export function VillageMap({
     map.current = m;
     const ro = new ResizeObserver(() => m.invalidateSize());
     ro.observe(el.current);
+    const placed = markers.current;
     return () => {
       ro.disconnect();
       m.remove();
       map.current = null;
-      markers.current.clear();
+      placed.clear();
       links.current = null;
       fitted.current = false;
     };

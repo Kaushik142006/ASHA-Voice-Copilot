@@ -8,11 +8,7 @@ import { CaseDetailDrawer } from "@/components/anm/CaseDetailDrawer";
 import { EnrichedAlert } from "@/lib/db/mockStore";
 import { useLiveRecords } from "@/lib/realtime/useLiveRecords";
 import {
-  Search,
-  Filter,
-  Clock,
   ChevronRight,
-  AlertTriangle,
 } from "lucide-react";
 
 export default function AlertsInboxPage() {

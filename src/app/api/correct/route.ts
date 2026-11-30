@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
   if (limited) return limited;
   try {
     const body = await req.json();
-    const { phrase, language = "mr", current_record = {} } = body;
+    const { phrase, language = "mr" } = body;
 
     if (!phrase || typeof phrase !== "string") {
       return NextResponse.json(
