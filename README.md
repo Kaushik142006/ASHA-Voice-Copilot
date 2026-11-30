@@ -70,7 +70,6 @@ Over 160 unit and route tests cover the risk rules, extraction, negation, number
 
 - [ARCHITECTURE.md](ARCHITECTURE.md): how it fits together.
 - [KNOWN_LIMITS.md](KNOWN_LIMITS.md): what is not done or not verified.
-- [DEMO_CHECKLIST.md](DEMO_CHECKLIST.md): the 3-minute demo script and backup plan.
 - [docs/PROTOTYPE_ROADMAP.md](docs/PROTOTYPE_ROADMAP.md) and [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md): roadmap and per-task notes.
 
 
