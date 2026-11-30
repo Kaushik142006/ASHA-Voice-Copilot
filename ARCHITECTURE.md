@@ -36,7 +36,7 @@ flowchart LR
 |---|---|---|
 | Field app | `src/components/field/FieldWorkspace.tsx`, `src/lib/field/` | Guided voice, read-back, correction, a yes/no gate for uncertain danger symptoms, offline queue (Dexie), 5 languages |
 | Rule engine | `src/lib/risk/` | Pure TypeScript, unit-tested. Thresholds in `thresholds.ts` need clinician verification. The server recomputes risk; it never trusts the client |
-| Speech | `src/lib/stt`, `src/lib/tts`, `/api/stt`, `/api/tts` | Gnani Prisma/Timbre when `GNANI_API_KEY` is set, otherwise browser speech or manual entry. Kannada uses Timbre Shruthi. The active read-back provider is labelled; live Gnani validation is pending a key |
+| Speech | `src/lib/stt`, `src/lib/tts`, `/api/stt`, `/api/tts` | Gnani Prisma/Timbre when `GNANI_API_KEY` is set, otherwise browser speech or manual entry. The active read-back provider is labelled on screen |
 | Extraction | `src/lib/llm`, `src/lib/field/numbers.ts` | Built-in extractor (labelled BP/Hb/months, native digits, number words, negation) cross-checked with Sarvam. A disagreement is asked again, never picked silently |
 | Repository | `src/lib/db/repository.ts` | `MemoryRepository` (keyless) or `SupabaseRepository` (service role, server only). Confirm and acknowledge are atomic RPCs with an audit row (migration 002) |
 | Live updates | `src/lib/realtime/` | Supabase broadcast `records-changed` (no patient data in it) or `/api/events` SSE. Clients re-fetch through the API, with a 30 s poll as backup |
@@ -54,7 +54,7 @@ Each visit has a `client_id` from the device, so a retried upload never creates 
 
 | Integration | Status |
 |---|---|
-| Gnani Prisma STT / Timbre TTS | Implemented and contract-tested; live voice validation pending a Gnani key |
+| Gnani Prisma STT / Timbre TTS | Live when keyed (used in the deployed app) |
 | Sarvam Conversations / translation | Live when keyed; legacy speech adapters available by explicit selection |
 | Browser speech fallback | Live (depends on the browser and its installed voices) |
 | Supabase storage + Realtime | Live when keyed |

@@ -57,7 +57,7 @@ Risk levels **always** come from the rule engine in `src/lib/risk/`. AI services
 - Settings per supervisor: escalation minutes and notification channel.
 
 **Safety and roles**
-- Demo sign-in with signed cookies. APIs check the side and role. Only an administrator can reset the demo. Sarvam calls are rate-limited (30 per minute per user).
+- Demo sign-in with signed cookies. APIs check the side and role. Only an administrator can reset the demo. Speech and AI routes are rate-limited per user (60 per minute each).
 
 ## Checks
 

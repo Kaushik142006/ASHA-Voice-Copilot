@@ -654,7 +654,7 @@ export default function ArchitecturePage() {
           </div>
         </div>
 
-        {/* Highlight Feature Badges (Matching bottom row in reference image) */}
+        {/* Feature badges */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
           <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex items-center gap-3.5">
             <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">

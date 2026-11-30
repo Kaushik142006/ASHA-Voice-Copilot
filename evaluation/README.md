@@ -72,4 +72,4 @@ npm test
 npx tsc --noEmit
 ```
 
-See [PROVIDER_RESEARCH.md](./PROVIDER_RESEARCH.md) for language/API facts, pricing, metric definitions, limitations and licence notes. The app risk engine is the only source of urgent rules; no benchmark “winner” is declared without adequate real, speaker-diverse evidence.
+The app risk engine is the only source of urgent rules; benchmark results never change them.

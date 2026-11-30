@@ -193,7 +193,7 @@ export default function AnmDashboardPage() {
             </button>
           </div>
         )}
-        {/* ——— Four Pastel Tinted KPI Cards ——— */}
+        {/* KPI cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           <KpiCard
             variant="blue"
@@ -227,9 +227,9 @@ export default function AnmDashboardPage() {
           stale={loadError}
         />
 
-        {/* ——— Row 2: High Risk Alerts Panel & Visit Coverage / Recorded readings ——— */}
+        {/* High-risk alerts and visit coverage */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Left: Red-Tinted "High Risk Alerts" Panel (Matches Visual Reference) */}
+          {/* High-risk alerts */}
           <div className="lg:col-span-5 bg-[#FFF5F5] rounded-3xl p-6 border border-rose-100 shadow-card flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between pb-4 mb-3 border-b border-rose-100/80">
@@ -403,7 +403,7 @@ export default function AnmDashboardPage() {
           </div>
         </div>
 
-        {/* ——— Row 3: Clean Recent Visits Table & Language Distribution Donut ——— */}
+        {/* Recent visits and language mix */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Recent Visits Table */}
           <div className="lg:col-span-8 bg-white rounded-3xl p-6 border border-gray-100 shadow-card">

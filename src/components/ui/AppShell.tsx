@@ -86,7 +86,7 @@ export function AppShell({
 
   return (
     <div className="polish-supervisor flex h-screen bg-page-bg overflow-hidden font-sans">
-      {/* ——— Deep Teal Sidebar (Visual Reference Match) ——— */}
+      {/* Sidebar */}
       <aside className="w-60 flex-shrink-0 bg-sidebar-gradient flex flex-col relative overflow-hidden select-none">
         {/* Logo Top */}
         <div className="px-6 pt-7 pb-5">
@@ -171,7 +171,7 @@ export function AppShell({
           </button>
         </div>
 
-        {/* Illustrated ASHA-and-Child Silhouette Fading into the bottom (from reference image) */}
+        {/* ASHA and child illustration */}
         <div
           className="absolute bottom-0 left-0 right-0 pointer-events-none opacity-25"
           aria-hidden="true"
@@ -216,9 +216,9 @@ export function AppShell({
         </div>
       </aside>
 
-      {/* ——— Main Content Area ——— */}
+      {/* Main content */}
       <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Top Header Bar matching reference image */}
+        {/* Header */}
         <header className="bg-white/90 backdrop-blur-md border-b border-gray-100 px-8 py-3.5 flex items-center justify-between flex-shrink-0 z-10">
           <div>
             <h1 className="text-xl font-black text-teal-950 leading-tight">
