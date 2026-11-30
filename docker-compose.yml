@@ -2,7 +2,7 @@ services:
   app:
     build: .
     ports:
-      - "3000:3000"
+      - "8080:3000"
     # Optional runtime files: a fresh checkout still starts with no keys.
     # Local keys are never copied into the image. .env.local takes precedence.
     env_file:

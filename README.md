@@ -10,7 +10,7 @@ A voice-first assistant for ASHA workers recording pregnancy home visits. The AS
 docker compose up --build
 ```
 
-Open [http://localhost:3000](http://localhost:3000). You are asked to **sign in as** a fictional ASHA or supervisor. The field and supervisor sides are signed in separately, so one browser can show both. With no `.env` file, records are kept in server memory, and speech uses the browser or typing.
+Open [http://localhost:8080](http://localhost:8080). You are asked to **sign in as** a fictional ASHA or supervisor. The field and supervisor sides are signed in separately, so one browser can show both. With no `.env` file, records are kept in server memory, and speech uses the browser or typing.
 
 ## Run without Docker
 
