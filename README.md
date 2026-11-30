@@ -84,4 +84,6 @@ Over 160 unit and route tests cover the risk rules, extraction, negation, number
 
 ### Pitch PDF
 
-The current one-page submission pitch is `docs/pitch/ASHA-Voice-Copilot-pitch.pdf`; its editable text source is `docs/pitch/pitch.html`. Rebuild with `python3 scripts/build-pitch-pdf.py` (requires ReportLab and Arial fonts; `--font-dir` selects their directory). It covers the problem, users, dependencies/failure plans and proposed launch. Reports have a separate **Print / PDF** action using the selected stored-record date range.
+[Read the 13-page submission pitch (PDF)](docs/pitch/ASHA-Voice-Copilot-submission.pdf). It covers the home-visit workflow, users, speech services, evaluation and launch plan.
+
+Reports have a separate **Print / PDF** action using the selected stored-record date range.

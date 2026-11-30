@@ -233,7 +233,7 @@ Severity: 🔴 critical (breaks the demo or loses credibility), 🟠 high, 🟡 
   - prepared transcripts as one-tap buttons;
   - a local `pnpm start` with a seeded database in case of a network failure.
 - [x] **8.5** A one-page pitch PDF: problem, how it works, safety principles, free-tier cost per ASHA per month, pilot plan (50 ASHAs, 1 PHC, 8 weeks) and next steps (Bhashini, ABDM, SMS DLT).
-- *Status:* 8.2–8.5 done 2026-11-28. Docs rewritten to match the code; the demo script uses the rules page and Reports instead of FHIR/rule matrix (Phase 7 not built); pitch at `docs/pitch/ASHA-Voice-Copilot-pitch.pdf` (cost is an estimate from Sarvam list prices). 8.1 deployed 2026-11-28 at https://asha-voice-copilotai.vercel.app (Supabase + Sarvam + Telegram); checked: sign-in guards, ASHA scoping, urgent visit → Telegram sent in about 3 s, acknowledge, dashboard. Not yet checked: Android microphone over HTTPS.
+- *Status:* 8.2–8.5 done 2026-11-28. Docs rewritten to match the code; the demo script uses the rules page and Reports instead of FHIR/rule matrix (Phase 7 not built); pitch at `docs/pitch/ASHA-Voice-Copilot-submission.pdf` (cost is an estimate from Sarvam list prices). 8.1 deployed 2026-11-28 at https://asha-voice-copilotai.vercel.app (Supabase + Sarvam + Telegram); checked: sign-in guards, ASHA scoping, urgent visit → Telegram sent in about 3 s, acknowledge, dashboard. Not yet checked: Android microphone over HTTPS.
 
 ---
 
